@@ -37,6 +37,12 @@ The mentor reads an owner-scoped evidence snapshot and vetted educational materi
 Exercise settings, error contracts and CORS with Pytest, deterministic engines with seeded fixtures, and SQL transactions with PostgreSQL concurrency tests. Compare ledger and replay results exactly. Use Vitest for frontend contracts and Playwright for keyboard access and critical routes. Later feature gates include historical cutoff fixtures, partial-fill/cancellation races, accessible chart tables and interrupted-month resume tests.
 
 
+## F7 stock practice
+
+The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /markets/screener. The practice-inr-v1 stock calendar contains one synthetic Wednesday session sampled every 15 minutes, 09:15 through 15:30 IST. The final quotation closes the exercise. Fundamentals are fixed opening inputs. Only published news and samples through the active tick reach the browser. Practice 6 starts at 1,000 and weights the six percentage changes equally. No licensed historical coverage is implied.
+
+For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
+
 ## F6 shared paper markets
 
 Next proxies /api/markets/{market} to FastAPI. A dedicated 30-day HttpOnly SameSite Strict guest cookie identifies two independent books by digest and market. There is no life transfer endpoint. Migration 0002_markets creates practice_books and practice_events. Each request locks its own book inside one PostgreSQL transaction, replays ordered commands against practice-inr-v1 and checks transfers against stored postings. The opening endowment is a deterministic versioned input. Resets append a new command. Only the active exercise is visible after reset. Commands carry a UUID and expected revision. A retry returns the original result. The preview runs on a discarded projection.

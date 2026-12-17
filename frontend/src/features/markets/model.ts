@@ -1,6 +1,15 @@
 import type { Tick } from "./quote-chart";
 export type Market = "stocks" | "crypto";
 export type Quote = Tick & {
+  averageCost: string | null;
+  basis: string;
+  realized: string;
+  unrealized: string;
+  pe?: string;
+  pb?: string;
+  cap?: string;
+  eps?: string;
+  yieldPct?: string;
   symbol: string;
   name: string;
   group: string;
@@ -38,6 +47,14 @@ export type Order = {
 };
 export type Preview = Order & { fee: string; total: string; fill: Fill | null };
 export type Account = {
+  invested: string;
+  realized: string;
+  unrealized: string;
+  research?: {
+    index: string;
+    reportsAt: string;
+    news: { time: string; text: string }[];
+  };
   market: Market;
   revision: number;
   version: string;

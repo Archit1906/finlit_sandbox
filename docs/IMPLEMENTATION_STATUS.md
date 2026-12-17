@@ -10,12 +10,18 @@
 - [x] Phase 3 (F4) dashboard and financial management.
 - [x] Phase 3 (F5) life simulation workspace.
 - [x] Phase 3 (F6) shared trading infrastructure.
-- [ ] F7 stocks.
+- [x] Phase 3 (F7) synthetic stock workspace.
 - [ ] F8 crypto.
 - [ ] F9 intelligence and F10 mentor and learning.
 - [ ] F11 remaining screens and F12 quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F7 verification record — 17 December 2026
+
+The stock desk includes six fictional equities, whole-share execution, a synthetic index, timed news, fundamentals, sector and valuation screening, quote replay and a five-sample moving average. Independent synthetic coverage is recorded as in progress. Historical exchange data, candles, volume, corporate actions and broader analytics remain open. P2 backtesting and derivatives remain deferred.
+
+README build, typecheck, lint, formatting, 7 frontend unit tests and inventory passed. PostgreSQL pytest passed 29 tests including weighted partial sale, full liquidation, publication cutoffs and session close. Edge production markets.spec.ts passed all three tests including keyboard access, dark narrow reflow, reduced motion, contrast scans and a stock trade. The desktop stock workspace was visually inspected.
 
 ## F6 verification record — 17 December 2026
 
@@ -226,19 +232,19 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 13.1 | Stock market simulation modes | P0 | Planned |
-| 13.2 | Virtual trading account | P0 | Planned |
-| 13.3 | Stock marketplace | P0 | Planned |
-| 13.4 | Advanced interactive charts | P0 | Planned |
-| 13.5 | Technical analysis indicators | P1 | Planned |
-| 13.6 | Stock order execution engine | P0 | Planned |
-| 13.7 | Watchlist management | P0 | Planned |
-| 13.8 | Fundamental analysis dashboard | P1 | Planned |
-| 13.9 | Stock screener | P1 | Planned |
-| 13.10 | Portfolio and holdings dashboard | P0 | Planned |
-| 13.11 | Market replay engine | P1 | Planned |
-| 13.12 | Trading journal | P1 | Planned |
-| 13.13 | Trading performance analytics | P1 | Planned |
+| 13.1 | Stock market simulation modes | P0 | In progress |
+| 13.2 | Virtual trading account | P0 | In progress |
+| 13.3 | Stock marketplace | P0 | In progress |
+| 13.4 | Advanced interactive charts | P0 | In progress |
+| 13.5 | Technical analysis indicators | P1 | In progress |
+| 13.6 | Stock order execution engine | P0 | In progress |
+| 13.7 | Watchlist management | P0 | In progress |
+| 13.8 | Fundamental analysis dashboard | P1 | In progress |
+| 13.9 | Stock screener | P1 | In progress |
+| 13.10 | Portfolio and holdings dashboard | P0 | In progress |
+| 13.11 | Market replay engine | P1 | In progress |
+| 13.12 | Trading journal | P1 | In progress |
+| 13.13 | Trading performance analytics | P1 | In progress |
 | 13.14 | Corporate actions engine | P1 | Planned |
 | 13.15 | Trading strategy backtesting | P2 | Deferred |
 | 13.16 | Intraday and F&O educational simulator | P2 | Deferred |

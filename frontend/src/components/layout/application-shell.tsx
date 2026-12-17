@@ -32,6 +32,8 @@ function Sidebar({
   const current = destinations.find(
     (item) =>
       item.href === pathname ||
+      (item.href.startsWith("/markets/") &&
+        pathname.startsWith(`${item.href}/`)) ||
       (item.href === "/simulation" && pathname.startsWith("/simulation/")),
   );
   const [expanded, setExpanded] = useState(current?.group ?? "Overview");
@@ -141,6 +143,7 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
   const current = destinations.find(
     (item) =>
       item.href === path ||
+      (item.href.startsWith("/markets/") && path.startsWith(`${item.href}/`)) ||
       (item.href === "/simulation" && path.startsWith("/simulation/")),
   );
   const [compact, setCompact] = useState(false);

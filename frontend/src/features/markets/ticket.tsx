@@ -11,11 +11,13 @@ import {
 } from "./model";
 
 export function Ticket({
+  pause,
   account,
   row,
   send,
   busy,
 }: {
+  pause: () => void;
   account: Account;
   row: Quote;
   send: (payload: Action) => Promise<void>;
@@ -89,6 +91,7 @@ export function Ticket({
       ) : (
         <form
           onSubmit={async (e) => {
+            pause();
             e.preventDefault();
             setLoading(true);
             setError("");
@@ -161,6 +164,7 @@ export function Ticket({
                   : "[0-9]{1,10}"
               }
               value={quantity}
+              onFocus={pause}
               onChange={(e) => setQuantity(e.target.value)}
             />
             {kind === "Limit" && (

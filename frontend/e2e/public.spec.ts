@@ -120,6 +120,6 @@ for (const [mode, route] of [
       ),
     ).toEqual([{ name: "Practice", mode }]);
     await page.getByRole("link", { name: "Open workspace preview" }).click();
-    await expect(page).toHaveURL(new RegExp(`/workspace/markets/${route}$`));
+    await expect(page).toHaveURL(new RegExp(`/markets/${route}$`));
   });
 }

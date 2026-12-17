@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect, type CSSProperties, type ReactNode } from "react";
+import { useState, useEffect, useEffectEvent, type CSSProperties } from "react";
+import { Stocks } from "./stocks";
 import { Star } from "lucide-react";
 import { formatINR as inr, formatChange } from "@/lib/financial-display";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -9,24 +10,16 @@ import { Skeleton } from "@/components/ui/feedback";
 import { QuoteChart } from "./quote-chart";
 import { Ticket } from "./ticket";
 import { Activity } from "./activity";
-import {
-  call,
-  type Market,
-  type Account,
-  type Action,
-  type Quote,
-} from "./model";
+import { call, type Market, type Account, type Action } from "./model";
 
 export function Desk({
   market,
   initial = "",
   section = "",
-  extra,
 }: {
   market: Market;
   initial?: string;
   section?: string;
-  extra?: (a: Account, q: Quote, pick: (s: string) => void) => ReactNode;
 }) {
   const [account, update] = useState<Account>();
   const [symbol, setSymbol] = useState(initial);
@@ -42,9 +35,17 @@ export function Desk({
   const [mobile, show] = useState(
     ["orders", "journal"].includes(section) ? "Orders" : "Chart",
   );
-  const [busy, lock] = useState(false);
-  const [message, announce] = useState("");
   const [error, fail] = useState("");
+  const [busy, lock] = useState(false);
+  const [playing, play] = useState(false);
+  const [speed, setSpeed] = useState("1");
+  const advance = useEffectEvent(() => send({ action: "advance" }));
+  useEffect(() => {
+    if (!playing || busy || !account || account.end || error) return;
+    const timer = setTimeout(advance, 3000 / Number(speed));
+    return () => clearTimeout(timer);
+  }, [playing, busy, account, error, speed]);
+  const [message, announce] = useState("");
   const [left, resizeLeft] = useState(260);
   const [right, resizeRight] = useState(320);
   const [list, displayList] = useState(true);
@@ -89,6 +90,7 @@ export function Desk({
     try {
       const next = await call<Account>(market, { ...payload, revision });
       update(next);
+      if (next.end || payload.action === "reset") play(false);
       if (payload.action === "submit") {
         select("Orders");
         announce(`Order #${next.orders[0].id} · ${next.orders[0].status}`);
@@ -140,7 +142,7 @@ export function Desk({
         <h1>{market === "stocks" ? "Stock Market" : "Crypto Market"}</h1>
         <nav aria-label="Practice accounts">
           <Link
-            href="/markets?market=stocks"
+            href="/markets/stocks"
             aria-current={market === "stocks" ? "page" : undefined}
           >
             Stocks
@@ -189,6 +191,25 @@ export function Desk({
         >
           {account.end ? "Replay complete" : "Next quote"}
         </Button>
+        <button
+          type="button"
+          disabled={account.end}
+          onClick={() => play(!playing)}
+        >
+          {playing && !account.end ? "Pause replay" : "Play replay"}
+        </button>
+        <select
+          className="control replay-speed"
+          aria-label="Replay speed"
+          value={speed}
+          onChange={(e) => setSpeed(e.target.value)}
+        >
+          {["1", "2", "4"].map((s) => (
+            <option key={s} value={s}>
+              {s}×
+            </option>
+          ))}
+        </select>
         <details className="layout-options">
           <summary>Panels</summary>
           <label>
@@ -332,10 +353,17 @@ export function Desk({
               {inr(row.price)} · {formatChange(row.change)}
             </strong>
           </div>
-          <QuoteChart points={row.points} symbol={row.symbol} />
-          {extra?.(account, row, pick)}
+          <QuoteChart
+            key={row.symbol + account.version}
+            points={row.points}
+            symbol={row.symbol}
+          />
+          {market === "stocks" && (
+            <Stocks account={account} row={row} pick={pick} section={section} />
+          )}
         </section>
         <Ticket
+          pause={() => play(false)}
           key={`${row.symbol}-${revision}`}
           account={account}
           row={row}

@@ -5,7 +5,6 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text
 
 from app.core.settings import Settings
 from app.engines.markets import Book
@@ -89,3 +88,28 @@ def test_precision_isolation_and_reset(client):
     assert client.get(crypto).json() == first
     assert client.get("/api/v1/markets/life").status_code == 422
     assert Decimal(first["cash"]) + Decimal(first["fills"][0]["total"]) == Decimal("100000")
+
+
+def test_stock_research_and_weighted_average(client):
+    def issue(data):
+        response = client.post(stocks, json=data)
+        response.raise_for_status()
+        return response.json()
+
+    start = issue(command(quantity="2"))
+    assert len(start["research"]["news"]) == 2
+    issue(command(1, "advance"))
+    current = issue(command(2, quantity="1"))
+    cost = Decimal(current["invested"])
+    sale = issue(command(3, side="Sell", quantity="1"))
+    assert Decimal(sale["invested"]) == cost - (cost / 3).quantize(Decimal("0.01"))
+    closed = issue(command(4, side="Sell", quantity="2"))
+    assert closed["invested"] == closed["unrealized"] == "0.00"
+    assert closed["realized"] == closed["change"]
+    later = issue(command(5, "advance"))
+    assert len(later["research"]["news"]) == 3
+    assert all(item["time"] <= later["time"] for item in later["research"]["news"])
+    for revision in range(6, 17):
+        later = issue(command(revision, "advance"))
+    assert later["end"] and later["time"] == "01 Jul 2026 15:30 IST"
+    assert client.post(stocks, json=command(17)).status_code == 422

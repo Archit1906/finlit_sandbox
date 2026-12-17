@@ -37,17 +37,29 @@ export function Activity({
           </button>
         ))}
       </div>
+      {tab === "Holdings" && (
+        <div className="desk-row">
+          <span>Invested {inr(account.invested)}</span>
+          <span>Realized {inr(account.realized)}</span>
+          <span>Unrealized {inr(account.unrealized)}</span>
+        </div>
+      )}
       {tab === "Holdings" &&
         (holdings.length ? (
           <table>
             <caption>Positions at displayed midpoint</caption>
             <thead>
               <tr>
-                {["Symbol", "Available", "Reserved", "Mark", "Value"].map(
-                  (h) => (
-                    <th key={h}>{h}</th>
-                  ),
-                )}
+                {[
+                  "Symbol",
+                  "Available",
+                  "Reserved",
+                  "Avg. cost",
+                  "Mark",
+                  "Value",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -56,6 +68,7 @@ export function Activity({
                   <th>{q.symbol}</th>
                   <td>{q.free}</td>
                   <td>{q.held}</td>
+                  <td>{q.averageCost ? inr(q.averageCost) : "—"}</td>
                   <td>{inr(q.price)}</td>
                   <td>{inr(q.value)}</td>
                 </tr>

@@ -1,5 +1,7 @@
 """Deterministic paper execution. All balances are derived from transfers."""
 from decimal import Decimal as D, ROUND_DOWN
+from app.engines.equities import research
+from app.engines.performance import performance
 
 from app.engines.quotes import CATALOG, END, START, VERSION, money, published, quote, stamp
 
@@ -152,7 +154,11 @@ class Book:
             row.update(free=units(free), held=units(reserved), value=money(value),
                        askSize=units(self.depth(row, "Buy")), bidSize=units(self.depth(row, "Sell")))
             quotes.append(row)
-        return dict(market=self.market, version=VERSION, revision=revision,
+        analysis = research(quotes, self.tick) if self.market == "stocks" else None
+        totals = performance(quotes, self.fills)
+        if D(totals["realized"]) + D(totals["unrealized"]) != equity - SEED:
+            raise ValueError("Performance reconciliation failed")
+        return dict(market=self.market, version=VERSION, revision=revision, research=analysis, **totals,
                     time=stamp(self.market, self.tick), end=self.tick == END,
                     cash=money(cash), held=money(held), equity=money(equity),
                     change=money(equity - SEED), quotes=quotes, watch=self.watch,

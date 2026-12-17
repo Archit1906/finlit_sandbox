@@ -127,7 +127,7 @@ export function deleteProfile(id: string) {
     sessionStorage.removeItem("finlit.activeLife");
 }
 export function destination(mode: string, id?: string) {
-  if (mode === "Stock practice") return "/workspace/markets/stocks";
+  if (mode === "Stock practice") return "/markets/stocks";
   if (mode === "Crypto practice") return "/workspace/markets/crypto";
   return id ? `/dashboard?profile=${encodeURIComponent(id)}` : "/dashboard";
 }

@@ -62,5 +62,10 @@ def published(market, symbol, tick):
     data = [quote(market, symbol, index) for index in range(tick + 1)]
     current = data[-1]
     current["change"] = money((D(current["price"]) / D(data[0]["price"]) - 1) * 100)
-    current["points"] = [dict(time=row["time"], price=row["price"]) for row in data]
+    points = []
+    for i, row in enumerate(data):
+        window = data[i - 4:i + 1] if i >= 4 else []
+        average = money(sum(D(p["price"]) for p in window) / 5) if window else None
+        points.append(dict(time=row["time"], price=row["price"], average=average))
+    current["points"] = points
     return current

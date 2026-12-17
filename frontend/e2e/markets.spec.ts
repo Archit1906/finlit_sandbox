@@ -16,6 +16,34 @@ async function audit(page: Page) {
     .toEqual([]);
 }
 
+test("Equity research, replay and execution", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/markets/stocks/ARUN");
+  const desk = page.locator(".desk");
+  await desk.getByText("Stock screener", { exact: true }).click();
+  await desk.getByLabel("Sector").selectOption("Banking");
+  await expect(desk.getByRole("link", { name: "Open NAV" })).toBeVisible();
+  await expect(desk.getByRole("link", { name: "Open INK" })).toHaveCount(0);
+  await audit(page);
+  await desk.getByText("Stock screener", { exact: true }).click();
+  await desk.getByText("SMA 5", { exact: true }).click();
+  await desk.getByText("Session news").click();
+  await expect(desk).not.toContainText("maintenance delay");
+  await desk.getByText("Next quote").click();
+  await expect(desk).toContainText("Next quote published");
+  await desk.getByText("Next quote", { exact: true }).click();
+  await expect(desk).toContainText("maintenance delay");
+  await desk.getByLabel("Shares").fill("2");
+  await desk.getByText("Preview order").click();
+  await desk.getByText("Confirm order").click();
+  await expect(desk).toContainText("Order #3 · Executed");
+  await desk.getByRole("button", { name: "Holdings" }).click();
+  await expect(desk.locator(".activity")).toContainText("Unrealized −₹0.40");
+  await page.screenshot({
+    path: test.info().outputPath("stocks.png"),
+    fullPage: true,
+  });
+});
 for (const theme of ["light", "dark"] as const) {
   test(`Shared practice desk in ${theme}`, async ({ page }) => {
     test.setTimeout(90000);

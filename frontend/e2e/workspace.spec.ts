@@ -33,6 +33,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect(nav).toHaveCSS("width", "64px");
     await nav.getByRole("button", { name: "Markets" }).click();
     await nav.getByRole("link", { name: "Stock Market" }).click();
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
     await expect(
       nav.getByRole("link", { name: "Stock Market" }),
     ).toHaveAttribute("aria-current", "page");
@@ -40,7 +41,7 @@ for (const theme of ["light", "dark"] as const) {
       page.getByRole("navigation", { name: "Breadcrumb" }),
     ).toContainText("Stock Market");
     await page.keyboard.press("Control+k");
-    const search = page.getByRole("combobox");
+    const search = page.getByRole("dialog").getByRole("combobox");
     await expect(search).toBeFocused();
     await search.fill("zzzzz");
     await expect(page.getByText("No matching destinations")).toBeVisible();
@@ -70,7 +71,7 @@ for (const theme of ["light", "dark"] as const) {
       theme === "dark" ? "light" : "dark",
     );
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Account" }).click();
+    await page.getByRole("button", { name: "Account", exact: true }).click();
     await page
       .getByRole("dialog")
       .getByRole("link", { name: "Settings" })
