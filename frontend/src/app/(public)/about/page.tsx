@@ -19,7 +19,9 @@ export default function About() {
       </p>
       <h2 id="privacy">Privacy</h2>
       <p>
-        Practice profiles are saved in this browser. Anyone using the same
+        Practice profiles and plans are saved in this browser. The planning
+        service receives fictional amounts, category labels and goal details to
+        calculate summaries. It does not save them. Anyone using the same
         browser can open them. Use a nickname and fictional amounts. Keep
         passwords, bank details and personal identifiers out of the sandbox.
       </p>

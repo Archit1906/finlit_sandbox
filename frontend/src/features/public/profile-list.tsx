@@ -49,13 +49,15 @@ export function ProfileList() {
           </summary>
           <Review setup={setup} />
           <div className="actions">
-            <Link className="action" href={destination(setup.mode)}>
-              Open workspace preview
+            <Link className="action" href={destination(setup.mode, id)}>
+              {setup.mode === "Financial life"
+                ? "Open dashboard"
+                : "Open workspace preview"}
             </Link>
             <ConfirmDialog
               trigger="Delete profile"
               title={`Delete ${setup.name}?`}
-              description="This removes the saved setup from this browser."
+              description="This removes the saved setup and any budget and goals from this browser."
               confirmLabel="Delete"
               onConfirm={() => {
                 try {

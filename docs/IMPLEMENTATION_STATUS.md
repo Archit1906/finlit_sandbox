@@ -7,13 +7,23 @@
 - [x] Phase 3 (F1) shared design system. See the F1 verification record.
 - [x] Phase 3 (F2) application shell.
 - [x] Phase 3 (F3) public pages and browser-local practice onboarding.
-- [ ] F4 dashboard and financial management.
+- [x] Phase 3 (F4) dashboard and financial management.
 - [ ] F5 life workspace.
 - [ ] F6 shared trading infrastructure, F7 stocks and F8 crypto.
 - [ ] F9 intelligence and F10 mentor and learning.
 - [ ] F11 remaining screens and F12 quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F4 verification record — 17 December 2026
+
+The dashboard, profile, budget, goals, debt, insurance, events and integrated portfolio pages share the application shell. Budgets and goal targets persist per local life profile. A stateless FastAPI endpoint computes opening balances, allocations and goal progress. Only the example household includes history, obligations, holdings and policy details.
+
+Features 2.4, 3.1, 3.2, 3.6, 4.3, 5.3 and 6.4 have initial interfaces. Their simulation and ledger integrations remain open. The inventory contains 84 planned, 11 in progress and 19 deferred entries. F5 has not started.
+
+The README frontend typecheck, lint, formatting, build and 7 Vitest tests passed. The backend suite passed 18 tests including precision, concurrent replay, validation and independent market exclusion. Dependency checks and offline Alembic SQL generation passed. No database mutation was introduced. Live PostgreSQL, manual screen-reader and cross-browser verification remain outstanding.
+
+With the API on port 8000, PLAYWRIGHT_PRODUCTION=1 and PLAYWRIGHT_CHANNEL=msedge, npm.cmd --prefix frontend run test:e2e -- --workers=1 passed 22 tests. The 16 F4 axe scans covered all eight pages in light desktop and dark 320px layouts with reduced motion. Checks included keyboard chart selection, table access, retry, allocation totals, goal persistence, profile isolation and deletion. Desktop and mobile dashboards were visually inspected. The inventory script matched 14 modules and 114 entries.
 
 ## F3 verification record — 17 December 2026
 
@@ -69,7 +79,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 2.1 | Time-accelerated simulation | P0 | Planned |
 | 2.2 | Monthly financial processing engine | P0 | Planned |
 | 2.3 | Virtual banking system | P0 | Planned |
-| 2.4 | Financial command centre | P0 | Planned |
+| 2.4 | Financial command centre | P0 | In progress |
 | 2.5 | Dynamic income and career progression | P1 | Planned |
 | 2.6 | Inflation engine | P0 | Planned |
 | 2.7 | Save and resume simulation | P0 | Planned |
@@ -78,12 +88,12 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 3.1 | Monthly budget allocation | P0 | Planned |
-| 3.2 | Expense tracking | P0 | Planned |
+| 3.1 | Monthly budget allocation | P0 | In progress |
+| 3.2 | Expense tracking | P0 | In progress |
 | 3.3 | Lifestyle decision system | P1 | Planned |
 | 3.4 | Recurring expense management | P1 | Planned |
 | 3.5 | Emergency fund management | P0 | Planned |
-| 3.6 | Goal-based savings | P0 | Planned |
+| 3.6 | Goal-based savings | P0 | In progress |
 | 3.7 | Budget alerts | P1 | Planned |
 
 ### Module 4: Investment and market simulator
@@ -92,7 +102,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 |---|---|---|---|
 | 4.1 | Multi-asset investment marketplace | P0 | Planned |
 | 4.2 | Historical market data engine | P0 | Planned |
-| 4.3 | Investment portfolio management | P0 | Planned |
+| 4.3 | Investment portfolio management | P0 | In progress |
 | 4.4 | SIP investment engine | P0 | Planned |
 | 4.5 | Lump-sum investment | P0 | Planned |
 | 4.6 | Portfolio diversification analysis | P1 | Planned |
@@ -107,7 +117,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 |---|---|---|---|
 | 5.1 | Virtual credit card system | P0 | Planned |
 | 5.2 | Buy Now, Pay Later simulator | P0 | Planned |
-| 5.3 | Loan and EMI system | P0 | Planned |
+| 5.3 | Loan and EMI system | P0 | In progress |
 | 5.4 | Virtual creditworthiness score | P1 | Planned |
 | 5.5 | Debt repayment strategy simulator | P1 | Planned |
 | 5.6 | Debt trap warning system | P0 | Planned |
@@ -119,7 +129,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 6.1 | Dynamic life event engine | P0 | Planned |
 | 6.2 | Interactive crisis decisions | P0 | Planned |
 | 6.3 | Chain reaction system | P1 | Planned |
-| 6.4 | Insurance simulator | P1 | Planned |
+| 6.4 | Insurance simulator | P1 | In progress |
 | 6.5 | Recession survival mode | P1 | Planned |
 | 6.6 | Financial recovery engine | P1 | Planned |
 

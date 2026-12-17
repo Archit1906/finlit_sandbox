@@ -7,8 +7,8 @@ export default function Directory() {
     <>
       <h1>Workspace directory</h1>
       <p>
-        Explore the planned tools in each section. Destinations open in preview
-        mode.
+        Open your financial dashboard and planning tools. Future destinations
+        show a preview.
       </p>
       <div className="directory-grid">
         {groups.map(({ title, icon: Icon, items }) => (

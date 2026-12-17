@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { destinations, groups } from "@/components/layout/navigation";
@@ -7,14 +7,14 @@ type Props = { params: Promise<{ destination: string[] }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
   return destinations.map((item) => ({
-    destination: item.href.split("/").slice(2),
+    destination: item.preview.split("/").slice(2),
   }));
 }
 async function resolveDestination({ params }: Props) {
   const { destination } = await params;
   return (
     destinations.find(
-      (item) => item.href === `/workspace/${destination.join("/")}`,
+      (item) => item.preview === `/workspace/${destination.join("/")}`,
     ) ?? notFound()
   );
 }
@@ -23,6 +23,7 @@ export async function generateMetadata(props: Props) {
 }
 export default async function DestinationPreview(props: Props) {
   const current = await resolveDestination(props);
+  if (current.preview !== current.href) redirect(current.href);
   const group = groups.find((group) => group.title === current.group);
   return (
     <>

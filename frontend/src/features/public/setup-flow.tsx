@@ -31,6 +31,7 @@ const titles = [
   "Profile saved",
 ];
 export function SetupFlow({ register = false }: { register?: boolean }) {
+  const [savedId, setSavedId] = useState<string>();
   const [step, setStep] = useState(0);
   const [setup, setSetup] = useState(initial);
   const [error, setError] = useState("");
@@ -84,7 +85,7 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
     }
     if (step === 5) {
       try {
-        saveProfile(setup);
+        setSavedId(saveProfile(setup));
       } catch {
         setError(
           "Could not save this profile. Check your entries and browser storage, then retry.",
@@ -112,8 +113,8 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
             under Practice profiles.
           </p>
           <div className="actions">
-            <Link href={destination(setup.mode)} className="action">
-              Open workspace preview
+            <Link href={destination(setup.mode, savedId)} className="action">
+              {life ? "Open dashboard" : "Open workspace preview"}
             </Link>
             <Link href="/login">Practice profiles</Link>
           </div>
@@ -123,9 +124,10 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
           {step === 0 && (
             <>
               <p>
-                Use a fictional nickname. Your setup stays in this browser and
-                is visible to anyone who uses it. Email and Google accounts are
-                coming later.
+                Use a fictional nickname. Your setup is saved in this browser
+                and is visible to anyone who uses it. The planning API processes
+                fictional figures when you open the dashboard. Email and Google
+                accounts are coming later.
               </p>
               <Field
                 label="Nickname"

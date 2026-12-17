@@ -96,7 +96,7 @@ for (const theme of ["light", "dark"] as const) {
       .getByRole("link", { name: "Budget Planner" })
       .click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page).toHaveURL(/workspace\/budget$/);
+    await expect(page).toHaveURL(/\/budget$/);
     await page.setViewportSize({ width: 1100, height: 760 });
     await expect(
       page.getByRole("button", { name: "Expand sidebar" }),
@@ -113,7 +113,9 @@ test("directory exposes only approved guest previews", async ({
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(new Set(paths).size).toBe(27);
   for (const path of paths) {
-    expect(path).toMatch(/^\/workspace\//);
+    expect(path).toMatch(
+      /^\/(workspace\/|dashboard$|profile$|budget$|debt$|insurance$|goals$|events$|markets\/portfolio$)/,
+    );
     expect((await request.get(path as string)).status()).toBe(200);
   }
   for (const path of [

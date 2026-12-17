@@ -226,7 +226,7 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
                 <Link href="/">Public home</Link>
               </Popover.Close>
               <Popover.Close asChild>
-                <Link href="/workspace/profile">Financial Profile</Link>
+                <Link href="/profile">Financial Profile</Link>
               </Popover.Close>
               <Popover.Close asChild>
                 <Link href="/workspace/settings">Settings</Link>

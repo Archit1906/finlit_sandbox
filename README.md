@@ -47,7 +47,7 @@ backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 12
 npm.cmd --prefix frontend run dev
 ```
 
-Open [FinLit Sandbox](http://127.0.0.1:3000) to compare the three payment choices. Choose **Start practising** to set up a fictional profile. Visit [Profiles](http://127.0.0.1:3000/login) to inspect saved choices, open the matching workspace preview or delete a profile. Anyone with access to this browser can open local profiles. Email and Google authentication are planned.
+Open [FinLit Sandbox](http://127.0.0.1:3000) to compare the three payment choices. Choose **Start practising** to set up a fictional profile. Visit [Profiles](http://127.0.0.1:3000/login) to inspect saved choices, open the life dashboard or a market preview or delete a profile. Anyone with access to this browser can open local profiles. Email and Google authentication are planned.
 
 The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
 
@@ -78,7 +78,7 @@ python scripts/check_inventory.py
 git status --short --branch
 ```
 
-For the browser test use an installed Edge browser on Windows, or install Playwright Chromium with `npx.cmd playwright install chromium` from frontend and omit the channel setting.
+Keep FastAPI running on port 8000 for the planner tests. For the browser test use an installed Edge browser on Windows, or install Playwright Chromium with `npx.cmd playwright install chromium` from frontend and omit the channel setting.
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL='msedge'
@@ -92,9 +92,15 @@ Playwright starts its own development server on port 3100. After a successful bu
 Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
 
 
+## Financial dashboard
+
+With both servers running, open the [dashboard](http://127.0.0.1:3000/dashboard). Choose the example household for six months of illustrative activity or select a saved financial life profile for its opening snapshot. Try **Edit budget**, mark a savings allocation as a transfer and save. The unallocated amount changes while spending stays the same. Set targets and saved amounts under **Financial Goals**.
+
+Use fictional data only. The planning service receives balances, income, budget categories and goal details to calculate the display. Plans stay in this browser and are removed with their profile. Independent market profiles cannot contribute to household totals.
+
 ## Workspace preview
 
-Open [the directory](http://127.0.0.1:3000/workspace) from the foundation page. Expand a sidebar group or press Ctrl+K or Cmd+K to search destinations and related terms. Arrow keys change the active result, Enter opens it and Escape closes the palette. The directory links to navigation previews. Account and notifications represent the guest state.
+Open [the directory](http://127.0.0.1:3000/workspace) from the foundation page. Expand a sidebar group or press Ctrl+K or Cmd+K to search destinations and related terms. Arrow keys change the active result, Enter opens it and Escape closes the palette. The directory links to live financial pages and previews for later phases. Account and notifications represent the guest state.
 
 ## Shared design system
 

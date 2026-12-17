@@ -7,6 +7,17 @@ import {
   FolderOpen,
 } from "lucide-react";
 
+export const livePaths = [
+  "dashboard",
+  "profile",
+  "budget",
+  "debt",
+  "insurance",
+  "goals",
+  "events",
+  "markets/portfolio",
+];
+
 export const groups = [
   {
     title: "Overview",
@@ -76,7 +87,8 @@ export const groups = [
   icon,
   items: items.map(([label, path, keywords]) => ({
     label,
-    href: `/workspace/${path}`,
+    href: livePaths.includes(path) ? `/${path}` : `/workspace/${path}`,
+    preview: `/workspace/${path}`,
     group: title,
     keywords,
   })),

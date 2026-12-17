@@ -19,9 +19,10 @@ export default function Guide() {
       </p>
       <h2>Review your setup</h2>
       <p>
-        Check the details and save them on this device. Open the workspace
-        preview to explore the available navigation. Simulation runs and trade
-        execution are planned for later phases.
+        Save your setup on this device. Open the{" "}
+        <Link href="/dashboard">dashboard</Link> to explore the example
+        household or plan a budget and goals for your life profile. Simulation
+        runs and trade execution are planned for later phases.
       </p>
       <h2 id="resources">Resources</h2>
       <dl>

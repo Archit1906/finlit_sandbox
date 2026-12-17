@@ -37,11 +37,19 @@ The mentor reads an owner-scoped evidence snapshot and vetted educational materi
 Exercise settings, error contracts and CORS with Pytest, deterministic engines with seeded fixtures, and SQL transactions with PostgreSQL concurrency tests. Compare ledger and replay results exactly. Use Vitest for frontend contracts and Playwright for keyboard access and critical routes. Later feature gates include historical cutoff fixtures, partial-fill/cancellation races, accessible chart tables and interrupted-month resume tests.
 
 
+## F4 financial planning
+
+The shared shell serves /dashboard, /profile, /budget, /goals, /events, /debt, /insurance and /markets/portfolio. Previous directory URLs redirect to these pages. A tab remembers the selected life profile. Each plan has a separate versioned local storage key. Saving checks the original stored value and profile existence to catch stale edits. This check cannot guarantee atomic writes across tabs.
+
+Next forwards POST /api/planning/summary to FastAPI at /api/v1/planning/summary. The request carries fictional INR amounts, allocations, goal details, life mode and an example flag. No profile ID or nickname is required. The endpoint validates the payload and calls a deterministic Decimal engine. Outputs use two places with half-even rounding. Net worth includes opening cash and integrated investments less debt. Expenses reduce surplus, transfers reduce the unallocated remainder. Progress is saved divided by target in percentage points, unset for zero targets.
+
+The example uses fixed June 2026 valuations, monthly history, recent cash activity, policy and equal-principal loan schedule. Saved profiles have no assumed holdings, policy, loan terms or history. The client renders values and converts them to numbers only for chart geometry. No server records, ledger mutations, authentication or simulation clock are involved.
+
 ## F3 public pages and practice setup
 
 The public route group owns /, /about, /how-it-works, /register, /login and /onboarding. Developer checks live at /foundation. The homepage uses fixed educational outcomes from feature 6.2 and an illustrative eight-month cash chart. The visitor changes which example is displayed. No financial command or balance change occurs.
 
-Registration passes a fictional nickname through session storage to onboarding. Unsaved form values live in component state. Saving writes one versioned local record per UUID. The life flow captures a persona, decimal strings for INR amounts, difficulty, risk tolerance and goals. Custom profiles also record age and dependents. Independent market records contain only nickname and market choice. The profile picker validates stored data before rendering, supports deletion and routes to the appropriate guest preview.
+Registration passes a fictional nickname through session storage to onboarding. Unsaved form values live in component state. Saving writes one versioned local record per UUID. The life flow captures a persona, decimal strings for INR amounts, difficulty, risk tolerance and goals. Custom profiles also record age and dependents. Independent market records contain only nickname and market choice. The profile picker validates stored data before rendering, supports deletion and opens the life dashboard or an independent market preview.
 
 These profiles are accessible to anyone sharing the browser. They convey no identity, permissions or account ownership. The provider and session strategy above remains pending. A future API must authorize requests and validate every field independently before creating a run or trading account.
 

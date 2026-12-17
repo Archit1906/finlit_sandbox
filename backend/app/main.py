@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.api.health import router
+from app.api.planning import router as planning_router
 from app.core.settings import Settings
 
 logger = logging.getLogger("finlit")
@@ -22,6 +23,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                        allow_methods=["GET"], allow_credentials=False)
     api.include_router(router, prefix="/api/v1")
+    api.include_router(planning_router, prefix="/api/v1")
 
     @api.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):

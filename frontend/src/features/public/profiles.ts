@@ -122,9 +122,12 @@ export function saveProfile(setup: Setup) {
 }
 export function deleteProfile(id: string) {
   localStorage.removeItem(prefix + id);
+  localStorage.removeItem(`finlit.plan.v1.${id}`);
+  if (sessionStorage.getItem("finlit.activeLife") === id)
+    sessionStorage.removeItem("finlit.activeLife");
 }
-export function destination(mode: string) {
+export function destination(mode: string, id?: string) {
   if (mode === "Stock practice") return "/workspace/markets/stocks";
   if (mode === "Crypto practice") return "/workspace/markets/crypto";
-  return "/workspace/simulation";
+  return id ? `/dashboard?profile=${encodeURIComponent(id)}` : "/dashboard";
 }
