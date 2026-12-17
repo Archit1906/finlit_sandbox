@@ -37,6 +37,12 @@ The mentor reads an owner-scoped evidence snapshot and vetted educational materi
 Exercise settings, error contracts and CORS with Pytest, deterministic engines with seeded fixtures, and SQL transactions with PostgreSQL concurrency tests. Compare ledger and replay results exactly. Use Vitest for frontend contracts and Playwright for keyboard access and critical routes. Later feature gates include historical cutoff fixtures, partial-fill/cancellation races, accessible chart tables and interrupted-month resume tests.
 
 
+## F6 shared paper markets
+
+Next proxies /api/markets/{market} to FastAPI. A dedicated 30-day HttpOnly SameSite Strict guest cookie identifies two independent books by digest and market. There is no life transfer endpoint. Migration 0002_markets creates practice_books and practice_events. Each request locks its own book inside one PostgreSQL transaction, replays ordered commands against practice-inr-v1 and checks transfers against stored postings. The opening endowment is a deterministic versioned input. Resets append a new command. Only the active exercise is visible after reset. Commands carry a UUID and expected revision. A retry returns the original result. The preview runs on a discarded projection.
+
+Each book starts with ₹1,00,000. Stock quantities use whole shares. Crypto accepts eight decimals or INR converted at the quoted or limit price and rounded down to the unit increment. Money uses Decimal and half-even rounding to paise. Prices are synthetic midpoint observations. The server discloses only quotes through the current step. Buys consume displayed asks, sells consume bids. The book reserves cash or units before settlement, with no additional fee or slippage. Unfilled market quantity cancels. Limit orders retain holds and match in submission order at the next eligible tick. Each quote replenishes one level of depth per side. Settlement pairs venue and practice transfers by asset. Marked value never increases available cash. No real order routing or wallet credentials exist.
+
 ## F5 life simulation
 
 The /simulation library opens /simulation/new, /simulation/[id], /timeline and /summary under the run. Next proxies /api/life to the same FastAPI service at /api/v1/life. The index establishes a random HttpOnly, SameSite Strict guest cookie, Secure in production. PostgreSQL stores only its digest. All reads and commands are guest-scoped. A missing or foreign run returns 404. This is temporary browser access without account recovery or cross-device identity. No automated record expiry is implemented.

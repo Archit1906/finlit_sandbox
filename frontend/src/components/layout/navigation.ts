@@ -8,6 +8,10 @@ import {
 } from "lucide-react";
 
 export const livePaths = [
+  "markets/watchlists",
+  "markets/orders",
+  "markets/journal",
+  "markets/replay",
   "simulation",
   "dashboard",
   "profile",

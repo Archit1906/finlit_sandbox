@@ -144,12 +144,13 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
       (item.href === "/simulation" && path.startsWith("/simulation/")),
   );
   const [compact, setCompact] = useState(false);
+  const trading = path.startsWith("/markets") && path !== "/markets/portfolio";
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
     const narrow = window.matchMedia("(max-width:1279px)");
     const drawer = window.matchMedia("(max-width:1023px)");
     function resize() {
-      setCompact(narrow.matches);
+      setCompact(trading || narrow.matches);
       setMobile(false);
     }
     resize();
@@ -159,7 +160,7 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
       narrow.removeEventListener("change", resize);
       drawer.removeEventListener("change", resize);
     };
-  }, []);
+  }, [trading]);
   return (
     <div className="app-shell" data-compact={compact}>
       <a className="shell-skip" href="#workspace-content">

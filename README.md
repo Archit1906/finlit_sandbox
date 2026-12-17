@@ -93,6 +93,10 @@ Playwright starts its own development server on port 3100. After a successful bu
 Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
 
 
+## Paper trading
+
+Use the same PostgreSQL setup as Life Simulator and apply Alembic through 0002_markets. Open [Practice markets](http://127.0.0.1:3000/markets). Select an instrument, preview a market or limit order, and confirm. **Next quote** advances the synthetic exercise. The two ₹1,00,000 virtual accounts reset separately. Life funds are unavailable. Each browser shares its market books through a 30-day guest cookie. Use fictional journal notes. A reset keeps the previous event history on the server.
+
 ## Life simulation
 
 Open [Life Simulator](http://127.0.0.1:3000/simulation) and select **New simulation**. Start from the example or the opening cash and debt of a local life profile. Advance one day at a time or select a speed and press Play. At the required decision, compare payment options and confirm one. Each completed step saves automatically. Return through **Save & exit** to resume a run.

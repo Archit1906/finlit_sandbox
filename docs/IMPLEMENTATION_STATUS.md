@@ -9,11 +9,19 @@
 - [x] Phase 3 (F3) public pages and browser-local practice onboarding.
 - [x] Phase 3 (F4) dashboard and financial management.
 - [x] Phase 3 (F5) life simulation workspace.
-- [ ] F6 shared trading infrastructure, F7 stocks and F8 crypto.
+- [x] Phase 3 (F6) shared trading infrastructure.
+- [ ] F7 stocks.
+- [ ] F8 crypto.
 - [ ] F9 intelligence and F10 mentor and learning.
 - [ ] F11 remaining screens and F12 quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F6 verification record — 17 December 2026
+
+The shared /markets desk supports two independent virtual books, chart and quote table, editable watchlists, market and limit previews, reservations, fills, cancellation, positions, journal, audit-preserving resets and manual replay. Life funding remains unavailable by agreement.
+
+Applied 0002_markets to PostgreSQL 17. The README frontend build, typecheck, lint, format check, 7 unit tests, pip check, offline migration and inventory checks passed. With FINLIT_TEST_DATABASE_URL exported, pytest passed 28 tests including concurrent retries, stale revisions, balances, reservation release, clock cutoff, guest isolation and decimal precision. Production Edge with the README settings and --workers=1 markets.spec.ts passed both desk tests, including four axe scans, keyboard preview, reduced motion and 320px reflow. Manual assistive technology and additional browsers remain unverified.
 
 ## F5 verification record — 17 December 2026
 

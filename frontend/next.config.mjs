@@ -4,6 +4,10 @@ export default {
   async rewrites() {
     return [
       {
+        source: "/api/markets/:market",
+        destination: `${api.replace(/\/$/, "")}/markets/:market`,
+      },
+      {
         source: "/api/life/:path*",
         destination: `${api.replace(/\/$/, "")}/life/:path*`,
       },
