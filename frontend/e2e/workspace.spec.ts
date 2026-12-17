@@ -52,7 +52,7 @@ for (const theme of ["light", "dark"] as const) {
     );
     await audit(page);
     await search.press("Enter");
-    await expect(page).toHaveURL(/workspace\/markets\/crypto$/);
+    await expect(page).toHaveURL(/\/markets\/crypto$/);
     await page.goBack();
     await expect(
       page.getByRole("heading", { name: "Stock Market", exact: true }),

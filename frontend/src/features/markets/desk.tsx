@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState, useEffect, useEffectEvent, type CSSProperties } from "react";
 import { Stocks } from "./stocks";
+import { Crypto } from "./crypto";
 import { Star } from "lucide-react";
 import { formatINR as inr, formatChange } from "@/lib/financial-display";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -148,13 +149,17 @@ export function Desk({
             Stocks
           </Link>
           <Link
-            href="/markets?market=crypto"
+            href="/markets/crypto"
             aria-current={market === "crypto" ? "page" : undefined}
           >
             Crypto
           </Link>
         </nav>
-        <strong>Independent practice</strong>
+        <strong>
+          {market === "crypto"
+            ? "Independent virtual wallet"
+            : "Independent practice"}
+        </strong>
         <ConfirmDialog
           trigger="Reset account"
           title="Reset this practice account?"
@@ -360,6 +365,9 @@ export function Desk({
           />
           {market === "stocks" && (
             <Stocks account={account} row={row} pick={pick} section={section} />
+          )}
+          {market === "crypto" && (
+            <Crypto account={account} row={row} pick={pick} />
           )}
         </section>
         <Ticket

@@ -23,7 +23,9 @@ export default function Guide() {
         <Link href="/dashboard">dashboard</Link> to explore the example
         household or plan a budget and goals for your life profile. Try the{" "}
         <Link href="/simulation">seven-day simulation</Link> to compare payment
-        options and review your decision. Trade execution is planned.
+        options and review your decision. In the{" "}
+        <Link href="/markets">practice markets</Link>, preview virtual orders
+        against synthetic quotes. Each market has separate funds.
       </p>
       <h2 id="resources">Resources</h2>
       <dl>

@@ -9,6 +9,7 @@ import {
 
 export const livePaths = [
   "markets/stocks",
+  "markets/crypto",
   "markets/watchlists",
   "markets/orders",
   "markets/journal",

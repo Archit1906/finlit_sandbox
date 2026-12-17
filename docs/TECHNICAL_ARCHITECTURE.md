@@ -43,6 +43,10 @@ The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /marke
 
 For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
 
+## F8 synthetic crypto practice
+
+The /markets/crypto and /markets/crypto/[pair] views reuse the trading desk, command schema and execution engine. Six INR spot instruments have hourly observations spanning midnight and Saturday. A fictional price shock enters at tick 16 and partially reverses at tick 20. Wallet weights use current marked value divided by total equity. The displayed drawdown is the largest peak-to-trough percentage through the current tick for the selected asset. Heatmap sizing uses illustrative supply and current synthetic prices. A single level on each side displays remaining executable depth. There are no blockchain connections or credentials.
+
 ## F6 shared paper markets
 
 Next proxies /api/markets/{market} to FastAPI. A dedicated 30-day HttpOnly SameSite Strict guest cookie identifies two independent books by digest and market. There is no life transfer endpoint. Migration 0002_markets creates practice_books and practice_events. Each request locks its own book inside one PostgreSQL transaction, replays ordered commands against practice-inr-v1 and checks transfers against stored postings. The opening endowment is a deterministic versioned input. Resets append a new command. Only the active exercise is visible after reset. Commands carry a UUID and expected revision. A retry returns the original result. The preview runs on a discarded projection.

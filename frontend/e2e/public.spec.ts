@@ -119,7 +119,7 @@ for (const [mode, route] of [
           .map(([, v]) => JSON.parse(v)),
       ),
     ).toEqual([{ name: "Practice", mode }]);
-    await page.getByRole("link", { name: "Open workspace preview" }).click();
+    await page.getByRole("link", { name: "Open practice market" }).click();
     await expect(page).toHaveURL(new RegExp(`/markets/${route}$`));
   });
 }

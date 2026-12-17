@@ -11,11 +11,17 @@
 - [x] Phase 3 (F5) life simulation workspace.
 - [x] Phase 3 (F6) shared trading infrastructure.
 - [x] Phase 3 (F7) synthetic stock workspace.
-- [ ] F8 crypto.
+- [x] Phase 3 (F8) synthetic crypto workspace.
 - [ ] F9 intelligence and F10 mentor and learning.
 - [ ] F11 remaining screens and F12 quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F8 verification record — 17 December 2026
+
+F8 adds six synthetic INR spot pairs, wallet holdings, fractional quantity or INR entry, displayed spread and remaining depth, heatmap, illustrative supply, drawdown and a fictional weekend shock. These screens cover the synthetic practice slice. Historical feeds and integrated funding remain unavailable. Fraud training and recurring purchases are planned. Staking and leveraged products remain deferred. The inventory has 54 planned, 41 in progress and 19 deferred features. F9 has not started.
+
+The README build, typecheck, lint, formatting and 7 Vitest tests passed. With FINLIT_TEST_DATABASE_URL exported for migrated PostgreSQL 17, backend/.venv/Scripts/python -m pytest backend -q passed 30 tests including fractional sales, cost reconciliation, account isolation and the weekend release cutoff. The existing Starlette test-client deprecation warning remains. The production Edge suite with PLAYWRIGHT_PRODUCTION=1, PLAYWRIGHT_CHANNEL=msedge and npm.cmd --prefix frontend run test:e2e -- --workers=1 passed all 30 tests. Nine market axe scans included the screener, heatmap, order ticket and preview states across 1440px light and 320px dark layouts, with keyboard and reduced-motion coverage. Manual screen-reader and cross-browser reviews remain open.
 
 ## F7 verification record — 17 December 2026
 
@@ -253,20 +259,20 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 14.1 | Cryptocurrency marketplace | P0 | Planned |
-| 14.2 | Virtual crypto wallet | P0 | Planned |
-| 14.3 | Crypto spot trading | P0 | Planned |
-| 14.4 | Cryptocurrency trading pairs | P0 | Planned |
-| 14.5 | 24/7 market engine | P0 | Planned |
-| 14.6 | Advanced crypto charting | P0 | Planned |
-| 14.7 | Cryptocurrency order book and market depth | P1 | Planned |
-| 14.8 | Cryptocurrency information dashboard | P1 | Planned |
-| 14.9 | Cryptocurrency market heatmap | P1 | Planned |
+| 14.1 | Cryptocurrency marketplace | P0 | In progress |
+| 14.2 | Virtual crypto wallet | P0 | In progress |
+| 14.3 | Crypto spot trading | P0 | In progress |
+| 14.4 | Cryptocurrency trading pairs | P0 | In progress |
+| 14.5 | 24/7 market engine | P0 | In progress |
+| 14.6 | Advanced crypto charting | P0 | In progress |
+| 14.7 | Cryptocurrency order book and market depth | P1 | In progress |
+| 14.8 | Cryptocurrency information dashboard | P1 | In progress |
+| 14.9 | Cryptocurrency market heatmap | P1 | In progress |
 | 14.10 | Crypto staking simulator | P2 | Deferred |
-| 14.11 | Cryptocurrency crisis simulator | P1 | Planned |
+| 14.11 | Cryptocurrency crisis simulator | P1 | In progress |
 | 14.12 | Crypto fraud awareness | P1 | Planned |
-| 14.13 | Cryptocurrency portfolio analytics | P0 | Planned |
-| 14.14 | Cryptocurrency historical replay | P1 | Planned |
+| 14.13 | Cryptocurrency portfolio analytics | P0 | In progress |
+| 14.14 | Cryptocurrency historical replay | P1 | In progress |
 | 14.15 | Crypto DCA simulator | P1 | Planned |
 | 14.16 | Crypto futures and leverage simulator | P2 | Deferred |
 

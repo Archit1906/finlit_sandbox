@@ -128,6 +128,6 @@ export function deleteProfile(id: string) {
 }
 export function destination(mode: string, id?: string) {
   if (mode === "Stock practice") return "/markets/stocks";
-  if (mode === "Crypto practice") return "/workspace/markets/crypto";
+  if (mode === "Crypto practice") return "/markets/crypto";
   return id ? `/dashboard?profile=${encodeURIComponent(id)}` : "/dashboard";
 }

@@ -113,3 +113,27 @@ def test_stock_research_and_weighted_average(client):
         later = issue(command(revision, "advance"))
     assert later["end"] and later["time"] == "01 Jul 2026 15:30 IST"
     assert client.post(stocks, json=command(17)).status_code == 422
+
+
+def test_fractional_wallet_and_crisis_cutoff(client):
+    def post(revision, action="submit", **params):
+        data = command(revision, action, symbol="ETH-INR", **params)
+        response = client.post(crypto, json=data)
+        response.raise_for_status()
+        return response.json()
+
+    first = post(0, mode="INR", quantity="1000.00")
+    assert Decimal(first["fills"][0]["total"]) <= Decimal("1000.00")
+    assert first["scenario"] == "Normal trading"
+    assert first["time"] == "04 Jul 2026 06:00 IST"
+    assert all("sell-off" not in str(first[key]) for key in first)
+    assert Decimal(first["quotes"][1]["askSize"]) < Decimal("0.2")
+    for revision in range(1, 5):
+        state = post(revision, "advance")
+        assert state["scenario"] == ("Normal trading" if revision < 4 else "Weekend sell-off")
+    assert Decimal(state["quotes"][1]["drawdown"]) > 10
+    partial = post(5, side="Sell", quantity="0.00012345")
+    assert Decimal(partial["unrealized"]) + Decimal(partial["realized"]) == Decimal(partial["change"])
+    final = post(6, side="Sell", quantity=partial["quotes"][1]["free"])
+    assert final["invested"] == "0.00" and final["realized"] == final["change"]
+    assert client.get(stocks).json()["equity"] == "100000.00"

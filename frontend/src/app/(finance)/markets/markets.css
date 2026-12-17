@@ -293,3 +293,30 @@
 .desk .screen-controls label {
   min-width: 0;
 }
+.heatmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-block: 10px;
+}
+.desk .research .heatmap button {
+  flex-basis: 30%;
+  min-width: 90px;
+  min-height: 66px;
+  flex-direction: column;
+  gap: 4px;
+  background: color-mix(in srgb, var(--positive) 14%, var(--surface));
+}
+.desk .heatmap button[data-direction="down"] {
+  background: color-mix(in srgb, var(--negative) 14%, var(--surface));
+}
+.spot-event {
+  background: var(--secondary);
+  border-left: 3px solid var(--chart-accent);
+  margin: 12px 0;
+  padding: 10px;
+}
+.desk .research a {
+  display: block;
+  margin: 8px 0;
+}

@@ -47,7 +47,7 @@ backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 12
 npm.cmd --prefix frontend run dev
 ```
 
-Open [FinLit Sandbox](http://127.0.0.1:3000) to compare the three payment choices. Choose **Start practising** to set up a fictional profile. Visit [Profiles](http://127.0.0.1:3000/login) to inspect saved choices, open the life dashboard or a market preview or delete a profile. Anyone with access to this browser can open local profiles. Email and Google authentication are planned.
+Open [FinLit Sandbox](http://127.0.0.1:3000) to compare the three payment choices. Choose **Start practising** to set up a fictional profile. Visit [Profiles](http://127.0.0.1:3000/login) to inspect saved choices, open the dashboard or practice markets, or delete a profile. Anyone with access to this browser can open local profiles. Email and Google authentication are planned.
 
 The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
 
@@ -96,6 +96,8 @@ Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json)
 ## Paper trading
 
 Use the same PostgreSQL setup as Life Simulator and apply Alembic through 0002_markets. Open [Practice markets](http://127.0.0.1:3000/markets). Select an instrument, preview a market or limit order, and confirm. **Next quote** advances the synthetic exercise. The two ₹1,00,000 virtual accounts reset separately. Life funds are unavailable. Each browser shares its market books through a 30-day guest cookie. Use fictional journal notes. A reset keeps the previous event history on the server.
+
+Try the [stock screener](http://127.0.0.1:3000/markets/screener) or [virtual crypto wallet](http://127.0.0.1:3000/markets/crypto). The stock exercise covers one fictional session. The crypto exercise includes overnight quotes and a weekend shock. Replay controls reveal one observation at a time. No real prices, keys or orders are involved.
 
 ## Life simulation
 

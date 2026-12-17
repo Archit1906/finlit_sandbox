@@ -114,7 +114,7 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
           </p>
           <div className="actions">
             <Link href={destination(setup.mode, savedId)} className="action">
-              {life ? "Open dashboard" : "Open workspace preview"}
+              {life ? "Open dashboard" : "Open practice market"}
             </Link>
             <Link href="/login">Practice profiles</Link>
           </div>

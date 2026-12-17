@@ -52,7 +52,7 @@ export function ProfileList() {
             <Link className="action" href={destination(setup.mode, id)}>
               {setup.mode === "Financial life"
                 ? "Open dashboard"
-                : "Open workspace preview"}
+                : "Open practice market"}
             </Link>
             <ConfirmDialog
               trigger="Delete profile"

@@ -23,10 +23,13 @@ export default async function Page({
     );
   if (
     parts.length > 2 ||
-    (initial && (section !== "stocks" || !/^[A-Z]{2,12}$/.test(initial))) ||
+    (initial &&
+      !(section === "stocks" && /^[A-Z]{2,12}$/.test(initial)) &&
+      !(section === "crypto" && /^[A-Z]{2,12}-INR$/.test(initial))) ||
     ![
       "",
       "stocks",
+      "crypto",
       "screener",
       "watchlists",
       "orders",
@@ -36,8 +39,9 @@ export default async function Page({
   )
     notFound();
   const market =
-    !["stocks", "screener"].includes(section) &&
-    (await searchParams).market === "crypto"
+    section === "crypto" ||
+    (!["stocks", "screener"].includes(section) &&
+      (await searchParams).market === "crypto")
       ? "crypto"
       : "stocks";
   return (
