@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "./design-system.css";
+
+:root {
+  color-scheme: light;
+  --background: #f5f7fa;
+  --surface: #ffffff;
+  --secondary: #eef2f6;
+  --sidebar: #142b49;
+  --foreground: #182538;
+  --muted-foreground: #526174;
+  --border: #dce3eb;
+  --primary: #203d60;
+  --chart-accent: #4778ae;
+  --positive: #16804b;
+  --negative: #c43d4b;
+  --warning: #b7791f;
+  --information: #315b88;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #0b1220;
+    --surface: #111d2e;
+    --secondary: #19283c;
+    --sidebar: #101d30;
+    --foreground: #f1f5f9;
+    --muted-foreground: #9baabd;
+    --border: #29384c;
+    --primary: #4778ae;
+    --chart-accent: #85a9d2;
+    --positive: #6fcf97;
+    --negative: #f08086;
+    --warning: #e8bc66;
+    --information: #85a9d2;
+  }
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1220;
+  --surface: #111d2e;
+  --secondary: #19283c;
+  --sidebar: #101d30;
+  --foreground: #f1f5f9;
+  --muted-foreground: #9baabd;
+  --border: #29384c;
+  --primary: #4778ae;
+  --chart-accent: #85a9d2;
+  --positive: #6fcf97;
+  --negative: #f08086;
+  --warning: #e8bc66;
+  --information: #85a9d2;
+}
+@theme static {
+  --color-navy-950: #0b1220;
+  --color-navy-900: #101d30;
+  --color-navy-800: #142b49;
+  --color-navy-700: #203d60;
+  --color-navy-600: #315b88;
+  --color-navy-500: #4778ae;
+  --color-navy-300: #85a9d2;
+  --color-navy-100: #dce7f4;
+  --color-navy-50: #f0f5fb;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-secondary: var(--secondary);
+  --color-sidebar: var(--sidebar);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-chart-accent: var(--chart-accent);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-information: var(--information);
+  --font-sans: "Inter Variable", sans-serif;
+  --font-heading: "Manrope Variable", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+h1 {
+  font: 600 2rem/1.25 var(--font-heading);
+}
+p {
+  margin: 0.75rem 0 2rem;
+  color: var(--muted-foreground);
+}
+a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}

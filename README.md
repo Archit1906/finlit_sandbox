@@ -1,0 +1,110 @@
+# FinLit Sandbox
+
+A financial education platform for simulated Indian household finances and paper trading. Phase 2 establishes a verification page, API liveness, database tooling and documented implementation boundaries.
+
+## Repository
+
+```text
+.
+├── AGENTS.md, README.md, .env.example, .gitignore
+├── docs/
+│   ├── PROJECT_OVERVIEW.pdf, PROJECT_ANALYSIS.docx, COMPLETE_FEATURE_LIST.docx
+│   ├── UI_UX_SPECIFICATION.md, TECHNICAL_ARCHITECTURE.md
+│   └── DATABASE_SCHEMA.md, SIMULATION_RULES.md, IMPLEMENTATION_STATUS.md
+├── frontend/
+│   ├── src/{app,features}, src/components/{ui,layout,financial,charts}
+│   ├── src/{hooks,lib,services,stores,types,styles,mocks}
+│   └── e2e/ and frontend tool configuration
+├── backend/
+│   ├── app/{api,core,models,schemas,engines,services,repositories,utilities}
+│   ├── migrations/versions, tests/
+│   └── alembic.ini, pytest.ini, requirements.in, requirements.txt
+├── data/{stocks,crypto,economic,scenarios}
+└── scripts/check_inventory.py
+```
+
+Use the workspace directory as the repository root. The four supplied documents are retained. The overview describes the initial concept. The feature list and V2.0 UI specification expand it to include dedicated market simulators and account isolation. Example portfolios, loan rates, providers and score weights are illustrative. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for the full inventory.
+
+## Local setup on Windows
+
+Use Node 24 LTS, npm and Python 3.11. Run these commands from the repository root on first setup. The example configuration supports local liveness without database credentials.
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item frontend/.env.example frontend/.env.local
+npm.cmd --prefix frontend ci
+py -3.11 -m venv backend/.venv
+backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
+```
+
+Start each service from the root in a separate terminal.
+
+```powershell
+backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+```powershell
+npm.cmd --prefix frontend run dev
+```
+
+Open [FinLit Sandbox](http://127.0.0.1:3000) to compare the three payment choices. Choose **Start practising** to set up a fictional profile. Visit [Profiles](http://127.0.0.1:3000/login) to inspect saved choices, open the matching workspace preview or delete a profile. Anyone with access to this browser can open local profiles. Email and Google authentication are planned.
+
+The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
+
+## Configuration
+
+| Variable | Consumer | Meaning |
+|---|---|---|
+| NEXT_PUBLIC_API_BASE_URL | Next.js | Public HTTP(S) endpoint including /api/v1. Baked into the verification link during production build. |
+| FINLIT_ENVIRONMENT | API | development, test or production. Production disables interactive API documentation. |
+| FINLIT_DATABASE_URL | API and Alembic | PostgreSQL URL using postgresql+psycopg. Set credentials through the environment or ignored root .env. |
+| FINLIT_CORS_ORIGINS | API | JSON array of exact origins. Default empty. The example enables the local frontend. |
+| FINLIT_LOG_LEVEL | API | FinLit application logger threshold, DEBUG, INFO, WARNING or ERROR. |
+
+The API reads root .env independently of the launch directory. Next reads frontend/.env.local. Environment variables override example values. Never put credentials in a NEXT_PUBLIC variable. To exercise migrations, provision a dedicated PostgreSQL database and set its URL before running the online command. No domain revisions ship in Phase 2.
+
+## Verification
+
+```powershell
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run format:check
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+backend/.venv/Scripts/python -m pytest backend -q
+backend/.venv/Scripts/python -m pip check
+backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head --sql
+python scripts/check_inventory.py
+git status --short --branch
+```
+
+For the browser test use an installed Edge browser on Windows, or install Playwright Chromium with `npx.cmd playwright install chromium` from frontend and omit the channel setting.
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL='msedge'
+npm.cmd --prefix frontend run test:e2e
+```
+
+Playwright starts its own development server on port 3100. After a successful build, `npm.cmd --prefix frontend start` serves production output. To run migrations against the configured database, use `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head`.
+
+## Dependencies and next phase
+
+Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
+
+
+## Workspace preview
+
+Open [the directory](http://127.0.0.1:3000/workspace) from the foundation page. Expand a sidebar group or press Ctrl+K or Cmd+K to search destinations and related terms. Arrow keys change the active result, Enter opens it and Escape closes the palette. The directory links to navigation previews. Account and notifications represent the guest state.
+
+## Shared design system
+
+With the frontend running, open [the component reference](http://127.0.0.1:3000/design-system). The reference includes theme selection, field validation, confirmation, numeric display, chart alternatives and feedback. Usage contracts are in [technical architecture](docs/TECHNICAL_ARCHITECTURE.md).
+
+To run the accessibility checks against a production build while developing, run these commands from the repository root. The test server uses port 3100.
+
+```powershell
+npm.cmd --prefix frontend run build
+$env:PLAYWRIGHT_PRODUCTION='1'
+$env:PLAYWRIGHT_CHANNEL='msedge'
+npm.cmd --prefix frontend run test:e2e
+```

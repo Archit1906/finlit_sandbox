@@ -1,0 +1,302 @@
+# Implementation status
+
+## Phase checklist
+
+- [x] Phase 1 written design and product scope supplied. Interactive wireframes and an accessibility audit are outstanding.
+- [x] Phase 2 (F0) repository, application and verification foundation. See verification record below.
+- [x] Phase 3 (F1) shared design system. See the F1 verification record.
+- [x] Phase 3 (F2) application shell.
+- [x] Phase 3 (F3) public pages and browser-local practice onboarding.
+- [ ] F4 dashboard and financial management.
+- [ ] F5 life workspace.
+- [ ] F6 shared trading infrastructure, F7 stocks and F8 crypto.
+- [ ] F9 intelligence and F10 mentor and learning.
+- [ ] F11 remaining screens and F12 quality audit.
+
+Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F3 verification record — 17 December 2026
+
+The public pages include an interactive medical bill example. Local profiles support persona selection, finances, preferences, goals and review. Independent stock and crypto paths skip life setup. Authentication remains planned. Features 1.2–1.5 are in progress pending simulation engine integration. The inventory includes 91 planned, 4 in progress and 19 deferred entries.
+
+The F3 production build, typecheck, lint, formatting and 7 Vitest tests passed using the README commands. The production Playwright suite passed 18 tests in Edge, including 15 F3 axe scans across desktop and mobile states. Manual screen-reader and cross-browser checks remain open.
+
+## F2 verification record — 17 December 2026
+
+The /workspace directory and shared layout support all six navigation groups and 27 guest destinations. One allowlisted preview template provides route changes, breadcrumbs and active navigation. Ctrl+K and Cmd+K open destination search. Appearance uses the existing theme preferences. Account and notifications show guest state. Asset and saved-session search await their respective data sources. Product screens, authentication and role-specific navigation remain planned.
+
+| Check | Result |
+|---|---|
+| Frontend checks | From the root, npm.cmd --prefix frontend run typecheck, lint, format:check and build passed. npm.cmd --prefix frontend test passed 7 tests. |
+| Production browser tests | With PLAYWRIGHT_PRODUCTION=1 and PLAYWRIGHT_CHANNEL=msedge, npm.cmd --prefix frontend run test:e2e -- --workers=1 passed 13 tests. All 27 preview URLs returned 200. Admin, faculty and unknown previews returned 404. |
+| Accessibility | Six shell axe scans passed across the directory, filtered search and mobile drawer in both themes. Tests covered skip navigation, reduced motion, keyboard selection, Escape and focus return, history, active links, theme changes, responsive navigation and 320px reflow. |
+| Review scope | Desktop directory visually inspected at 1440px. Browser automation used Edge. Other browsers and manual screen-reader testing remain outstanding. |
+| Inventory | python scripts/check_inventory.py matched all 14 modules and 114 entries. 95 remain planned and 19 deferred. |
+
+## F1 verification record — 16 December 2026
+
+Shared V2.0 primitives are implemented under frontend/src/components and exercised at /design-system. The reference covers system/light/dark theme selection, navy and semantic colours, typography, native form controls, confirmation, feedback, exact INR and percentage display, tables and chart alternatives. Examples use illustrative data.
+
+| Check | Evidence |
+|---|---|
+| Build and static checks | Production Next build, standalone typecheck, Biome lint and Prettier check passed. |
+| Unit tests | 7 Vitest tests passed, including exact formatting beyond the JavaScript safe integer range, signed percentage display and invalid precision. |
+| Browser tests | 8 Playwright tests passed in headless Edge against the production build. |
+| Accessibility scans | Six axe scans using WCAG A/AA tags through 2.2 reported zero violations. The tested states in each theme were an invalid field with expanded chart table, the open confirmation dialog, and the 320 CSS pixel reference page. |
+| Interaction and contrast | Tests verified invalid-field focus and accessible description, initial dialog focus, forward/backward trapping, Escape, focus restoration, reduced-motion timing, theme persistence and system changes. At 320px the page fit the viewport and sampled visible controls met 24px minimum target dimensions. Focus and control-boundary tokens exceeded or met 3:1 against the page, panel and secondary surfaces in each theme. |
+| Scope of evidence | This verification covers the rendered component reference in Edge. Manual assistive-technology and cross-browser review remain outstanding. |
+
+The inventory remains at 95 planned and 19 deferred product features. Run the production browser checks using the README instructions.
+
+## Product inventory
+
+
+### Module 1: User onboarding and financial profiles
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 1.1 | User authentication | P0 | Planned |
+| 1.2 | Financial persona selection | P0 | In progress |
+| 1.3 | Custom financial profile | P1 | In progress |
+| 1.4 | Financial goal selection | P0 | In progress |
+| 1.5 | Difficulty modes | P1 | In progress |
+| 1.6 | Initial financial literacy assessment | P1 | Planned |
+
+### Module 2: Core financial life simulation
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 2.1 | Time-accelerated simulation | P0 | Planned |
+| 2.2 | Monthly financial processing engine | P0 | Planned |
+| 2.3 | Virtual banking system | P0 | Planned |
+| 2.4 | Financial command centre | P0 | Planned |
+| 2.5 | Dynamic income and career progression | P1 | Planned |
+| 2.6 | Inflation engine | P0 | Planned |
+| 2.7 | Save and resume simulation | P0 | Planned |
+
+### Module 3: Budgeting and expense management
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 3.1 | Monthly budget allocation | P0 | Planned |
+| 3.2 | Expense tracking | P0 | Planned |
+| 3.3 | Lifestyle decision system | P1 | Planned |
+| 3.4 | Recurring expense management | P1 | Planned |
+| 3.5 | Emergency fund management | P0 | Planned |
+| 3.6 | Goal-based savings | P0 | Planned |
+| 3.7 | Budget alerts | P1 | Planned |
+
+### Module 4: Investment and market simulator
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 4.1 | Multi-asset investment marketplace | P0 | Planned |
+| 4.2 | Historical market data engine | P0 | Planned |
+| 4.3 | Investment portfolio management | P0 | Planned |
+| 4.4 | SIP investment engine | P0 | Planned |
+| 4.5 | Lump-sum investment | P0 | Planned |
+| 4.6 | Portfolio diversification analysis | P1 | Planned |
+| 4.7 | Market news and economic events | P1 | Planned |
+| 4.8 | Risk and return analytics | P1 | Planned |
+| 4.9 | F&O risk demonstration | P2 | Deferred |
+| 4.10 | Historical market challenges | P1 | Planned |
+
+### Module 5: Debt, credit and loan management
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 5.1 | Virtual credit card system | P0 | Planned |
+| 5.2 | Buy Now, Pay Later simulator | P0 | Planned |
+| 5.3 | Loan and EMI system | P0 | Planned |
+| 5.4 | Virtual creditworthiness score | P1 | Planned |
+| 5.5 | Debt repayment strategy simulator | P1 | Planned |
+| 5.6 | Debt trap warning system | P0 | Planned |
+
+### Module 6: Financial shocks and life events
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 6.1 | Dynamic life event engine | P0 | Planned |
+| 6.2 | Interactive crisis decisions | P0 | Planned |
+| 6.3 | Chain reaction system | P1 | Planned |
+| 6.4 | Insurance simulator | P1 | Planned |
+| 6.5 | Recession survival mode | P1 | Planned |
+| 6.6 | Financial recovery engine | P1 | Planned |
+
+### Module 7: Financial fraud and cybersecurity awareness
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 7.1 | Interactive UPI scam simulator | P1 | Planned |
+| 7.2 | Phishing detection challenges | P1 | Planned |
+| 7.3 | Investment scam awareness | P1 | Planned |
+| 7.4 | Social engineering scenarios | P2 | Deferred |
+| 7.5 | Fraud awareness score | P1 | Planned |
+| 7.6 | Fraud recovery education | P2 | Deferred |
+
+### Module 8: Financial Health Score and behavioral analytics
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 8.1 | Dynamic Financial Health Score | P0 | Planned |
+| 8.2 | Financial decision evaluation | P0 | Planned |
+| 8.3 | Behavioral bias detection | P1 | Planned |
+| 8.4 | Financial personality classification | P2 | Deferred |
+| 8.5 | Financial health history | P0 | Planned |
+| 8.6 | Personalized vulnerability map | P1 | Planned |
+
+### Module 9: Decision replay and alternate timelines
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 9.1 | Financial decision timeline | P1 | Planned |
+| 9.2 | Rewind and replay | P1 | Planned |
+| 9.3 | What-if analysis | P1 | Planned |
+| 9.4 | Side-by-side timeline comparison | P1 | Planned |
+| 9.5 | Financial strategy benchmarking | P2 | Deferred |
+
+### Module 10: Future prediction and risk analysis laboratory
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 10.1 | Monte Carlo simulation | P1 | Planned |
+| 10.2 | Financial goal probability calculator | P1 | Planned |
+| 10.3 | Financial stress testing | P1 | Planned |
+| 10.4 | Retirement planning simulator | P2 | Deferred |
+| 10.5 | Portfolio optimization laboratory | P2 | Deferred |
+| 10.6 | Financial disaster prediction | P2 | Deferred |
+
+### Module 11: AI financial mentor
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 11.1 | Context-aware financial assistant | P1 | Planned |
+| 11.2 | AI decision explanation | P1 | Planned |
+| 11.3 | Post-simulation AI debrief | P1 | Planned |
+| 11.4 | AI-powered personalized learning | P2 | Deferred |
+| 11.5 | AI scenario generator | P2 | Deferred |
+| 11.6 | AI financial report generator | P1 | Planned |
+| 11.7 | Financial concept assistant | P1 | Planned |
+| 11.8 | AI mentor assistance modes | P2 | Deferred |
+
+### Module 12: Gamification and educational ecosystem
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 12.1 | Financial missions | P1 | Planned |
+| 12.2 | Achievement and badge system | P1 | Planned |
+| 12.3 | Financial learning academy | P1 | Planned |
+| 12.4 | Financial literacy quizzes | P1 | Planned |
+| 12.5 | Financial challenge leaderboard | P2 | Deferred |
+| 12.6 | Multiplayer financial challenges | P2 | Deferred |
+| 12.7 | Faculty and institution dashboard | P2 | Deferred |
+| 12.8 | Admin scenario management | P1 | Planned |
+| 12.9 | Course completion certificate | P2 | Deferred |
+
+### Module 13: Stock Market Simulator
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 13.1 | Stock market simulation modes | P0 | Planned |
+| 13.2 | Virtual trading account | P0 | Planned |
+| 13.3 | Stock marketplace | P0 | Planned |
+| 13.4 | Advanced interactive charts | P0 | Planned |
+| 13.5 | Technical analysis indicators | P1 | Planned |
+| 13.6 | Stock order execution engine | P0 | Planned |
+| 13.7 | Watchlist management | P0 | Planned |
+| 13.8 | Fundamental analysis dashboard | P1 | Planned |
+| 13.9 | Stock screener | P1 | Planned |
+| 13.10 | Portfolio and holdings dashboard | P0 | Planned |
+| 13.11 | Market replay engine | P1 | Planned |
+| 13.12 | Trading journal | P1 | Planned |
+| 13.13 | Trading performance analytics | P1 | Planned |
+| 13.14 | Corporate actions engine | P1 | Planned |
+| 13.15 | Trading strategy backtesting | P2 | Deferred |
+| 13.16 | Intraday and F&O educational simulator | P2 | Deferred |
+
+### Module 14: Cryptocurrency Market Simulator
+
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| 14.1 | Cryptocurrency marketplace | P0 | Planned |
+| 14.2 | Virtual crypto wallet | P0 | Planned |
+| 14.3 | Crypto spot trading | P0 | Planned |
+| 14.4 | Cryptocurrency trading pairs | P0 | Planned |
+| 14.5 | 24/7 market engine | P0 | Planned |
+| 14.6 | Advanced crypto charting | P0 | Planned |
+| 14.7 | Cryptocurrency order book and market depth | P1 | Planned |
+| 14.8 | Cryptocurrency information dashboard | P1 | Planned |
+| 14.9 | Cryptocurrency market heatmap | P1 | Planned |
+| 14.10 | Crypto staking simulator | P2 | Deferred |
+| 14.11 | Cryptocurrency crisis simulator | P1 | Planned |
+| 14.12 | Crypto fraud awareness | P1 | Planned |
+| 14.13 | Cryptocurrency portfolio analytics | P0 | Planned |
+| 14.14 | Cryptocurrency historical replay | P1 | Planned |
+| 14.15 | Crypto DCA simulator | P1 | Planned |
+| 14.16 | Crypto futures and leverage simulator | P2 | Deferred |
+
+
+## Phase 2 verification record — 16 December 2026
+
+| Check | Result |
+|---|---|
+| Dependencies | npm strict engine/peer resolution and installation succeeded. Final npm audit at install reported zero vulnerabilities. Python dry-run, installation and pip check succeeded. NumPy, Pandas and SciPy imported. |
+| Frontend development | Next dev served the verification page. Playwright on headless Edge passed the heading and keyboard-focus test. Edge required launch outside the desktop sandbox. |
+| Frontend production | Next build prerendered /. Next start served HTML whose health link reached a running FastAPI process and returned the expected JSON. |
+| Static checks | Standalone Next type generation and strict tsc, Biome lint and Prettier check passed. |
+| Foundation tests | Vitest 5 passed. Playwright 1 passed. Pytest 7 passed with one upstream Starlette deprecation warning for its HTTPX test client. |
+| API and settings | Live Uvicorn GET /api/v1/health returned HTTP 200 and {"status":"ok"}. Backend tests validated the example configuration, disallowed settings, error shape and CORS allowlist. Frontend tests covered URL construction and rejection. |
+| Database | PostgreSQL 17.9 initialized in a temporary local cluster. Alembic upgrade head completed online and emitted a valid offline transaction. The temporary server was stopped. Domain migrations await feature implementation. |
+| Documentation | Source hashes matched the initial inspection. Inventory check matched all 114 entries across 14 modules. |
+| Git | Initialized main in the existing workspace. New files are untracked. Ignore rules cover local env files, dependencies, builds and databases. |
+
+95 features are planned and 19 P2 features are deferred. No product feature is in progress, implemented or tested. At F0 handoff, Phase 3 was ready to start. Full WCAG conformance, datasets and their rights, execution conventions, financial assumptions and identity provider selection remain future validation or design decisions.
+
+## Installed versions
+
+Node 24.14.0, npm 11.9.0, Python 3.11.9 and PostgreSQL 17.9 were used for verification. Shadcn uses source configuration. Versioned frontend packages follow.
+
+- @fontsource-variable/inter 5.3.2, @fontsource-variable/manrope 5.3.2, @fontsource/ibm-plex-mono 5.3.2, @tanstack/react-query 5.108.7, clsx 2.1.1, lightweight-charts 5.4.0, lucide-react 1.92.0, motion 12.43.0, next 16.5.2, radix-ui 1.8.4, react 19.3.1, react-dom 19.3.1, recharts 3.11.3, tailwind-merge 3.7.3, zustand 5.1.0.
+- @biomejs/biome 2.6.11, @playwright/test 1.66.0, @tailwindcss/postcss 4.3.5, @types/node 24.19.5, @types/react 19.3.4, @types/react-dom 19.3.0, prettier 3.10.3, tailwindcss 4.3.5, typescript 5.9.3, vitest 4.1.12.
+
+Backend direct packages and driver wheels from the verified environment included alembic 1.20.1, fastapi 0.168.1, httpx 0.28.1, numpy 2.4.6, pandas 3.1.2, psycopg 3.3.10, psycopg-binary 3.3.10, pydantic 2.14.4, pydantic-settings 2.16.4, pytest 9.2.0, scipy 1.17.1, SQLAlchemy 2.0.59, uvicorn 0.57.0. The lockfiles include transitive versions.
+
+## Files created
+
+All four supplied source documents retained their original bytes. New versionable files are grouped by directory below.
+
+- . — .env.example, .gitignore, AGENTS.md, README.md
+- backend — alembic.ini, pytest.ini, requirements.in, requirements.txt
+- backend/app — __init__.py, main.py
+- backend/app/api — __init__.py, health.py
+- backend/app/core — __init__.py, database.py, settings.py
+- backend/app/engines — __init__.py
+- backend/app/models — __init__.py
+- backend/app/repositories — __init__.py
+- backend/app/schemas — __init__.py
+- backend/app/services — __init__.py
+- backend/app/utilities — __init__.py
+- backend/migrations — env.py, script.py.mako
+- backend/migrations/versions — .gitkeep
+- backend/tests — test_foundation.py
+- data/crypto — .gitkeep
+- data/economic — .gitkeep
+- data/scenarios — .gitkeep
+- data/stocks — .gitkeep
+- docs — DATABASE_SCHEMA.md, IMPLEMENTATION_STATUS.md, SIMULATION_RULES.md, TECHNICAL_ARCHITECTURE.md
+- frontend — .env.example, .npmrc, .prettierignore, .prettierrc.json, AGENTS.md, biome.json, components.json, package-lock.json, package.json, playwright.config.ts, postcss.config.mjs, tsconfig.json, vitest.config.ts
+- frontend/e2e — foundation.spec.ts
+- frontend/src/app — layout.tsx, page.tsx
+- frontend/src/components/charts — .gitkeep
+- frontend/src/components/financial — .gitkeep
+- frontend/src/components/layout — .gitkeep
+- frontend/src/components/ui — .gitkeep
+- frontend/src/features — .gitkeep
+- frontend/src/hooks — .gitkeep
+- frontend/src/lib — environment.test.ts, environment.ts, utils.ts
+- frontend/src/mocks — .gitkeep
+- frontend/src/services — .gitkeep
+- frontend/src/stores — .gitkeep
+- frontend/src/styles — globals.css
+- frontend/src/types — .gitkeep
+- scripts — check_inventory.py

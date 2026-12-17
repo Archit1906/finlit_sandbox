@@ -1,0 +1,49 @@
+{
+  "name": "finlit-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome lint src e2e playwright.config.ts vitest.config.ts postcss.config.mjs",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5",
+    "@fontsource-variable/manrope": "^5",
+    "@fontsource/ibm-plex-mono": "^5",
+    "@tanstack/react-query": "^5",
+    "clsx": "^2",
+    "lightweight-charts": "^5",
+    "lucide-react": "^1.92.0",
+    "motion": "^12",
+    "next": "^16.5.2",
+    "radix-ui": "^1",
+    "react": "^19",
+    "react-dom": "^19",
+    "recharts": "^3",
+    "tailwind-merge": "^3",
+    "zustand": "^5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2",
+    "@playwright/test": "^1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "~5.9.3",
+    "vitest": "^4"
+  }
+}

@@ -1,0 +1,60 @@
+# Technical architecture
+
+## Foundation boundary
+
+The App Router serves the foundation verification route and a static component reference at /design-system. Its link resolves the public API base at build time. The synchronous FastAPI application exposes GET /api/v1/health, returning HTTP 200 and {"status":"ok"} while the process can serve requests. This liveness contract is independent of PostgreSQL. The development OpenAPI document is at /openapi.json. Errors have an error object with code and message. Validation errors omit submitted values. Configuration selects allowed origins, environment and log level.
+
+## Planned module boundaries
+
+One backend deployment owns PostgreSQL. API handlers accept typed requests. Services authorize and execute commands inside a database transaction. Repositories perform scoped queries. Engines consume explicit state, clock, assumptions and random streams and return proposed effects. Adapters alone access external data. No network calls inside financial transactions.
+
+| Boundary | Responsibility |
+|---|---|
+| Identity and learning | User identity, profiles, role-scoped assessments, courses, missions and progress |
+| Life simulation | Run clock, budgets, loans, goals, policies, events, mandatory decisions and snapshots |
+| Accounting | Books, cash and asset journals, reservations, reconciliation and balance projections |
+| Markets | Instrument catalogue, point-in-time feeds, market rules, shared order lifecycle and fills |
+| Intelligence | Read models for scoring, behavior, branch comparisons, future lab and mentor evidence |
+
+Stock and crypto adapters implement calendar, permitted quantity increment, trading pair and price selection. A shared service validates context, reserves resources and posts fills. The UI uses one terminal with instrument-specific fields. Context keys include owner, account, run/branch, dataset and as-of time. Changing account invalidates account-scoped queries and unsent orders.
+
+Prefer server components for route composition. Use client components for interactive controls. TanStack Query manages server responses, Zustand transient workspace state. Recharts covers explanatory plots and Lightweight Charts price/volume. The shadcn configuration targets local components backed by Radix. Copy components into the project as needed. Theme tokens and typography precede the design-system phase.
+
+## Proposed contracts and authentication
+
+Private resources will use /api/v1 namespaces. A command such as POST /accounts/{account_id}/orders takes an idempotency key, expected state revision, instrument, side, quantity as a decimal string and order parameters. Return the authoritative order ID, status, revision and reserved amounts. Use 409 for conflicting reuse or stale state and 422 for invalid quantities. Paginate journal reads by stable sequence cursor. Encode timestamps with UTC offset, monetary values with currency and decimal strings.
+
+Plan email and Google sign-in through a reviewed identity provider. Backend verifies issuer, audience, expiry and identity before establishing a rotated, revocable session in a Secure, HttpOnly cookie. Apply same-site policy, origin and CSRF checks to cookie-authenticated mutations. Keep browser/API same-origin in production where possible. Scope each query by principal and validate run, account and branch membership. Faculty and administration require explicit roles. Provider selection, retention and session lifetime remain open.
+
+## Data, analytics and mentor
+
+Dataset manifests record version, source, rights, timezone, units, ingestion time, publication timestamps and checksum. Feed adapters return observations known at the simulation clock and explicitly signal missing or stale values. Use the same contract for labeled synthetic series. Replay pins manifests and engine versions. Statistical arrays may use floating point for estimated distributions. Only reviewed Decimal rules can create ledger postings.
+
+The mentor reads an owner-scoped evidence snapshot and vetted educational material. Include metric provenance and timestamps. Keep provider credentials in backend configuration. Generated scenarios require validation and review before publication. Give the mentor no ledger, trading, database write or payment tools.
+
+## Verification strategy
+
+Exercise settings, error contracts and CORS with Pytest, deterministic engines with seeded fixtures, and SQL transactions with PostgreSQL concurrency tests. Compare ledger and replay results exactly. Use Vitest for frontend contracts and Playwright for keyboard access and critical routes. Later feature gates include historical cutoff fixtures, partial-fill/cancellation races, accessible chart tables and interrupted-month resume tests.
+
+
+## F3 public pages and practice setup
+
+The public route group owns /, /about, /how-it-works, /register, /login and /onboarding. Developer checks live at /foundation. The homepage uses fixed educational outcomes from feature 6.2 and an illustrative eight-month cash chart. The visitor changes which example is displayed. No financial command or balance change occurs.
+
+Registration passes a fictional nickname through session storage to onboarding. Unsaved form values live in component state. Saving writes one versioned local record per UUID. The life flow captures a persona, decimal strings for INR amounts, difficulty, risk tolerance and goals. Custom profiles also record age and dependents. Independent market records contain only nickname and market choice. The profile picker validates stored data before rendering, supports deletion and routes to the appropriate guest preview.
+
+These profiles are accessible to anyone sharing the browser. They convey no identity, permissions or account ownership. The provider and session strategy above remains pending. A future API must authorize requests and validate every field independently before creating a run or trading account.
+
+## F2 application shell
+
+The /workspace layout wraps the directory and a single destination preview template. The shared navigation registry in frontend/src/components/layout/navigation.ts supplies the sidebar, directory, breadcrumbs, search index and static path allowlist. Preview paths prefix the planned destination with /workspace so later product routes can own their approved URLs. Unknown paths and privileged areas are excluded. Future private routes must verify authenticated roles on the server before exposing content or search results.
+
+The layout uses an expanded 248px sidebar at desktop widths, a 64px rail by default from 1024 to 1279px, and a modal drawer below 1024px. The toolbar reuses the shared appearance selector. Notifications and account show guest state. Search matches destination names, groups and related terms locally. Asset, lesson and saved-session records require future owner-scoped sources. No balances, account identity or market observations are synthesized.
+
+## F1 shared component contract
+
+Use frontend/src/components/ui for buttons, labeled fields, confirmation dialogs, feedback and captioned data tables. Components accept native button/input properties. Field associates labels, hints and errors with the input. ConfirmDialog uses Radix AlertDialog, starts focus on Cancel and restores it to the trigger. Supply an explicit action label and invoke a state change only on confirmation. A table column declares its heading, renderer and numeric alignment. Supply a stable row key and a descriptive caption.
+
+CurrencyValue accepts a backend-quantized INR decimal string with up to two fractional places. PercentageChange accepts a percentage-point string such as "1.24" for +1.24%. Both preserve integer precision. ChartFigure pairs a labeled visual with a summary, provenance and an expandable data table. Supply those elements from the same dataset. The reference route uses illustrative observations.
+
+The V2.0 base palette lives in globals.css. design-system.css adds semantic text, control-boundary and focus colours, type sizes, control and row dimensions, radii and motion durations. Use the ink variants for status text and reserve the original warning colour for graphics. The document follows the OS scheme until a user selects an override. A small pre-paint script restores the saved choice, and the native selector supports returning to System. Reduced motion zeroes the shared transition and dialog durations.
