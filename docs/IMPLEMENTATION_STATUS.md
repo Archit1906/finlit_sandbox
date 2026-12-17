@@ -8,12 +8,23 @@
 - [x] Phase 3 (F2) application shell.
 - [x] Phase 3 (F3) public pages and browser-local practice onboarding.
 - [x] Phase 3 (F4) dashboard and financial management.
-- [ ] F5 life workspace.
+- [x] Phase 3 (F5) life simulation workspace.
 - [ ] F6 shared trading infrastructure, F7 stocks and F8 crypto.
 - [ ] F9 intelligence and F10 mentor and learning.
 - [ ] F11 remaining screens and F12 quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F5 verification record — 17 December 2026
+
+The seven-day medical-v1 exercise supports new and saved guest runs, a financial status strip, collapsible timeline, automatic and manual advance, pause, speed, mandatory payment, preview, confirmation and summary. The example and local life opening balances use separate run journals. The broader time engine, account-based saves, dynamic events and replay remain in progress. Inventory totals are 79 planned, 16 in progress and 19 deferred. F6 has not started.
+
+| Check | Evidence |
+|---|---|
+| PostgreSQL 17 | Applied Alembic revision 0001_life to a disposable local database. With FINLIT_TEST_DATABASE_URL exported, backend/.venv/Scripts/python -m pytest backend -q passed 24 tests including concurrency, guest isolation, invalid inputs, paise precision, journal balance, replay and event release cutoff. Starlette emitted an httpx test-client deprecation warning. README pip check and offline upgrade SQL passed. |
+| Frontend | README build, typecheck, lint, format:check and 7 Vitest tests passed. With the migrated API running, PLAYWRIGHT_PRODUCTION=1 and PLAYWRIGHT_CHANNEL=msedge, npm.cmd --prefix frontend run test:e2e -- --workers=1 passed 25 tests. F5 covered stale tabs, insufficient balances, profile isolation, pause, required stops, keyboard selection, payment, resume and completion. |
+| Accessibility | Ten F5 axe scans including contrast passed across the library, setup, decision, timeline and summary at 1440px light and 320px dark with reduced motion. Both decision layouts were inspected. The fixed skip link remained above the mobile viewport at scroll offsets 0, 600 and 900 and appeared on focus. Other browsers and manual screen-reader checks remain open. |
+| Inventory | python scripts/check_inventory.py matched all 14 modules and 114 feature IDs, titles and priorities. |
 
 ## F4 verification record — 17 December 2026
 
@@ -76,13 +87,13 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 2.1 | Time-accelerated simulation | P0 | Planned |
+| 2.1 | Time-accelerated simulation | P0 | In progress |
 | 2.2 | Monthly financial processing engine | P0 | Planned |
 | 2.3 | Virtual banking system | P0 | Planned |
 | 2.4 | Financial command centre | P0 | In progress |
 | 2.5 | Dynamic income and career progression | P1 | Planned |
 | 2.6 | Inflation engine | P0 | Planned |
-| 2.7 | Save and resume simulation | P0 | Planned |
+| 2.7 | Save and resume simulation | P0 | In progress |
 
 ### Module 3: Budgeting and expense management
 
@@ -126,8 +137,8 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 6.1 | Dynamic life event engine | P0 | Planned |
-| 6.2 | Interactive crisis decisions | P0 | Planned |
+| 6.1 | Dynamic life event engine | P0 | In progress |
+| 6.2 | Interactive crisis decisions | P0 | In progress |
 | 6.3 | Chain reaction system | P1 | Planned |
 | 6.4 | Insurance simulator | P1 | In progress |
 | 6.5 | Recession survival mode | P1 | Planned |
@@ -159,7 +170,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 9.1 | Financial decision timeline | P1 | Planned |
+| 9.1 | Financial decision timeline | P1 | In progress |
 | 9.2 | Rewind and replay | P1 | Planned |
 | 9.3 | What-if analysis | P1 | Planned |
 | 9.4 | Side-by-side timeline comparison | P1 | Planned |

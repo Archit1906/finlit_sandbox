@@ -37,6 +37,14 @@ The mentor reads an owner-scoped evidence snapshot and vetted educational materi
 Exercise settings, error contracts and CORS with Pytest, deterministic engines with seeded fixtures, and SQL transactions with PostgreSQL concurrency tests. Compare ledger and replay results exactly. Use Vitest for frontend contracts and Playwright for keyboard access and critical routes. Later feature gates include historical cutoff fixtures, partial-fill/cancellation races, accessible chart tables and interrupted-month resume tests.
 
 
+## F5 life simulation
+
+The /simulation library opens /simulation/new, /simulation/[id], /timeline and /summary under the run. Next proxies /api/life to the same FastAPI service at /api/v1/life. The index establishes a random HttpOnly, SameSite Strict guest cookie, Secure in production. PostgreSQL stores only its digest. All reads and commands are guest-scoped. A missing or foreign run returns 404. This is temporary browser access without account recovery or cross-device identity. No automated record expiry is implemented.
+
+Revision 0001_life creates life_runs and life_entries. The run UUID identifies creation retries. Subsequent commands supply a UUID and expected revision. A transaction locks the owned run, checks prior receipts before rejecting stale revisions, validates the action and appends a balanced journal entry. The projection is reconstructed from signed decimal INR postings through the requested sequence. A repeated move returns the original sequence. Playback speed changes browser scheduling only. Each tick requests a single server transition.
+
+The medical-v1 exercise spans 01–07 Jul 2026. It reveals the mandatory ₹40,000 expense on 03 Jul and prevents advancement until payment. Cash and investment balances must cover a chosen payment. A sale represents immediate liquidation at the fixed illustrative value. Card and loan choices book separate principal liabilities. All four choices debit the same medical expense. No market order, revenue, interest, fee, tax or recurring posting occurs. The example uses the public exercise balances. A local financial life profile supplies only opening savings and debt. Independent market records never supply balances. The full monthly model remains subject to the open rules in SIMULATION_RULES.md.
+
 ## F4 financial planning
 
 The shared shell serves /dashboard, /profile, /budget, /goals, /events, /debt, /insurance and /markets/portfolio. Previous directory URLs redirect to these pages. A tab remembers the selected life profile. Each plan has a separate versioned local storage key. Saving checks the original stored value and profile existence to catch stale edits. This check cannot guarantee atomic writes across tabs.

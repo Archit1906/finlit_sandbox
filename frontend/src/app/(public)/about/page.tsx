@@ -14,8 +14,9 @@ export default function About() {
       <p>
         Compare the choices in the{" "}
         <Link href="/#scenario">medical bill example</Link>, set up a fictional
-        profile and explore the workspace directory. The full life simulator,
-        trading tools and mentor are planned.
+        profile and try a week in the{" "}
+        <Link href="/simulation">Life Simulator</Link>. Trading tools and the
+        mentor are planned.
       </p>
       <h2 id="privacy">Privacy</h2>
       <p>
@@ -28,7 +29,10 @@ export default function About() {
       <p>
         Delete individual profiles under{" "}
         <Link href="/login">Practice profiles</Link>. Clearing site data also
-        removes profiles and your theme preference.
+        removes profiles and your theme preference. The simulator separately
+        saves run names, opening balances and actions on the server. A 30-day
+        guest cookie grants access in this browser. Clearing it loses access
+        without deleting the server records.
       </p>
       <h2 id="terms">Terms of use</h2>
       <p>

@@ -21,8 +21,9 @@ export default function Guide() {
       <p>
         Save your setup on this device. Open the{" "}
         <Link href="/dashboard">dashboard</Link> to explore the example
-        household or plan a budget and goals for your life profile. Simulation
-        runs and trade execution are planned for later phases.
+        household or plan a budget and goals for your life profile. Try the{" "}
+        <Link href="/simulation">seven-day simulation</Link> to compare payment
+        options and review your decision. Trade execution is planned.
       </p>
       <h2 id="resources">Resources</h2>
       <dl>

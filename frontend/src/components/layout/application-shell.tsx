@@ -29,7 +29,11 @@ function Sidebar({
   expand?: (title: string) => void;
 }) {
   const pathname = usePathname();
-  const current = destinations.find((item) => item.href === pathname);
+  const current = destinations.find(
+    (item) =>
+      item.href === pathname ||
+      (item.href === "/simulation" && pathname.startsWith("/simulation/")),
+  );
   const [expanded, setExpanded] = useState(current?.group ?? "Overview");
   useEffect(() => {
     if (current) setExpanded(current.group);
@@ -86,9 +90,7 @@ function Sidebar({
                     <li key={item.href}>
                       <Link
                         onClick={close}
-                        aria-current={
-                          pathname === item.href ? "page" : undefined
-                        }
+                        aria-current={current === item ? "page" : undefined}
                         href={item.href}
                       >
                         {item.label}
@@ -136,7 +138,11 @@ function ToolbarPanel({
 
 export function ApplicationShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const current = destinations.find((item) => item.href === path);
+  const current = destinations.find(
+    (item) =>
+      item.href === path ||
+      (item.href === "/simulation" && path.startsWith("/simulation/")),
+  );
   const [compact, setCompact] = useState(false);
   const [mobile, setMobile] = useState(false);
   useEffect(() => {

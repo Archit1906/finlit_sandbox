@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 export const livePaths = [
+  "simulation",
   "dashboard",
   "profile",
   "budget",

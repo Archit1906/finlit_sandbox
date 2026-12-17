@@ -37,7 +37,7 @@ py -3.11 -m venv backend/.venv
 backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
 ```
 
-Start each service from the root in a separate terminal.
+For the Life Simulator, set FINLIT_DATABASE_URL in the ignored root .env to a dedicated PostgreSQL database, then run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head`. Start each service from the root in a separate terminal.
 
 ```powershell
 backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
@@ -58,6 +58,7 @@ The [foundation verification page](http://127.0.0.1:3000/foundation) links to [A
 | NEXT_PUBLIC_API_BASE_URL | Next.js | Public HTTP(S) endpoint including /api/v1. Baked into the verification link during production build. |
 | FINLIT_ENVIRONMENT | API | development, test or production. Production disables interactive API documentation. |
 | FINLIT_DATABASE_URL | API and Alembic | PostgreSQL URL using postgresql+psycopg. Set credentials through the environment or ignored root .env. |
+| FINLIT_TEST_DATABASE_URL | Pytest | Export a migrated, disposable PostgreSQL URL in the test process environment to enable five integration cases. Without it those cases skip. |
 | FINLIT_CORS_ORIGINS | API | JSON array of exact origins. Default empty. The example enables the local frontend. |
 | FINLIT_LOG_LEVEL | API | FinLit application logger threshold, DEBUG, INFO, WARNING or ERROR. |
 
@@ -78,7 +79,7 @@ python scripts/check_inventory.py
 git status --short --branch
 ```
 
-Keep FastAPI running on port 8000 for the planner tests. For the browser test use an installed Edge browser on Windows, or install Playwright Chromium with `npx.cmd playwright install chromium` from frontend and omit the channel setting.
+Keep FastAPI running on port 8000 against a migrated test database for the planning and simulation tests. Playwright creates guest runs. For the browser test use an installed Edge browser on Windows, or install Playwright Chromium with `npx.cmd playwright install chromium` from frontend and omit the channel setting.
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL='msedge'
@@ -91,6 +92,12 @@ Playwright starts its own development server on port 3100. After a successful bu
 
 Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
 
+
+## Life simulation
+
+Open [Life Simulator](http://127.0.0.1:3000/simulation) and select **New simulation**. Start from the example or the opening cash and debt of a local life profile. Advance one day at a time or select a speed and press Play. At the required decision, compare payment options and confirm one. Each completed step saves automatically. Return through **Save & exit** to resume a run.
+
+Use fictional data. The exercise has a separate virtual book. Its server records survive deletion of the source profile. Access depends on a 30-day browser cookie. Clearing the cookie loses access, and anyone sharing that browser can open the runs. Production requires HTTPS.
 
 ## Financial dashboard
 
