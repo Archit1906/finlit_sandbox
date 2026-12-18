@@ -25,6 +25,16 @@ A financial education platform for simulated Indian household finances and paper
 
 Use the workspace directory as the repository root. The four supplied documents are retained. The overview describes the initial concept. The feature list and V2.0 UI specification expand it to include dedicated market simulators and account isolation. Example portfolios, loan rates, providers and score weights are illustrative. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for the full inventory.
 
+## Daily startup on Windows
+
+After the one-time setup below, double-click [start.bat](start.bat) in the project folder. Keep the FinLit console open while you work. Your default browser opens [FinLit Sandbox](http://127.0.0.1:3000) after the database and both servers respond. A second launch reuses healthy servers. You can create a desktop shortcut to the batch file. Keep the file itself in the repository.
+
+Press **Ctrl+C** in the original console to stop the services it launched. Confirm with **Y** if Windows asks. Independently started servers stay running. To start without a browser, run `.\start.bat --no-browser` in PowerShell.
+
+PostgreSQL should start automatically with Windows. If it stays stopped, open `services.msc` and start PostgreSQL. The launcher checks your configured database and migration version without editing the database. It uses ports 3000 and 8000 and leaves unrelated listeners alone. Check the console if startup fails.
+
+The launcher builds the production frontend on first use or after frontend input changes. Restart it after code changes. For live editing, use the two manual commands below instead.
+
 ## Local setup on Windows
 
 Use Node 24 LTS, npm and Python 3.11. Run these commands from the repository root on first setup. The example configuration supports local liveness without database credentials.
@@ -67,6 +77,7 @@ The API reads root .env independently of the launch directory. Next reads fronte
 ## Verification
 
 ```powershell
+backend/.venv/Scripts/python -m unittest scripts.test_start_local
 npm.cmd --prefix frontend run typecheck
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend run format:check

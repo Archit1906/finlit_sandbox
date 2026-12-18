@@ -19,6 +19,12 @@
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
 
+## Windows startup verification
+
+The root start.bat launches the guest app after one-time local setup. An existing Next development server on 3001 blocked a second development instance. The launcher now uses the production build on 3000. A cold start with start.bat --no-browser built all 55 static pages, started both servers and verified the proxied library. The API connected to local PostgreSQL on 5432 at revision 0004_learning. Running the batch file again from the scripts directory requested the default browser and reused both processes, leaving port 3001 untouched. No physical reboot or visual browser check was performed.
+
+backend/.venv/Scripts/python -m unittest scripts.test_start_local passed three tests for build freshness, service reuse and port conflicts. The backend suite passed 45 tests against isolated PostgreSQL with the existing Starlette warning. pip check, offline Alembic SQL generation and python scripts/check_inventory.py passed. No inventory statuses changed.
+
 ## F12 verification record — 18 December 2026
 
 The [quality audit](QUALITY_AUDIT.md) covers route titles, command search, breakpoints, accessibility, financial tests, guest access and error recovery. The health explanation now reflects separate fraud practice. The approved score formula is unchanged. No broader product status follows from the audit. python scripts/check_inventory.py matched 14 modules and 114 entries, with 28 planned, 58 in progress, 8 tested and 20 deferred including provider-dependent administration.

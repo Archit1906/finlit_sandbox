@@ -43,6 +43,12 @@ The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /marke
 
 For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
 
+## Windows launcher
+
+The root batch file resolves its own directory and invokes scripts/start_local.py with the backend virtual environment. It checks PostgreSQL through the existing Settings and engine, reads the Alembic head and waits briefly for local database startup. It never installs packages or runs migrations. It starts Uvicorn and the installed Next.js production CLI on loopback, reusing responding instances. The frontend build is refreshed when missing or older than source, public assets or configuration inputs.
+
+The launcher probes backend health and the FinLit directory, then checks the homepage and proxied life library before requesting the default browser. Its console supervises only processes it started. Development servers and unrelated listeners are never stopped. Use the README development commands when live reload is needed.
+
 ## F12 navigation and quality checks
 
 The command palette filters locally. Opening it loads public synthetic instrument identifiers and curated lesson terms from GET /api/v1/education/directory, plus only the current guest's session names and IDs from the existing private life index. The public projection excludes prices, answer keys and account state. Browser queries are never sent to a search service. Closing aborts pending requests and clears dynamic results. A failed source leaves static navigation available. The application validates run ownership again at the destination.
