@@ -2,7 +2,23 @@ import { notFound } from "next/navigation";
 import { Life } from "@/features/life/life";
 import "../life.css";
 
-export const metadata = { title: "Life Simulator" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ parts?: string[] }>;
+}) {
+  const [id, view] = (await params).parts ?? [];
+  const label = !id
+    ? "Life Simulator"
+    : id === "new"
+      ? "New simulation"
+      : view === "timeline"
+        ? "Simulation timeline"
+        : view === "summary"
+          ? "Simulation summary"
+          : "Simulation workspace";
+  return { title: `${label} | FinLit Sandbox` };
+}
 export default async function Page({
   params,
 }: {

@@ -49,6 +49,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.goto(`/intelligence/health?run=${id}`);
     const panel = page.locator(".insights");
     await expect(panel).toContainText("77.27");
+    await expect(panel).toContainText("Fraud practice is tracked separately");
     await expect(page.locator(".app-shell")).toHaveCSS(
       "transition-duration",
       "0s",

@@ -1,4 +1,5 @@
 import { Mentor } from "@/features/learning/mentor";
+export const metadata = { title: "AI Mentor | FinLit Sandbox" };
 export default async function Page({
   searchParams,
 }: {

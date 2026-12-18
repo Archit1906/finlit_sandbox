@@ -1,0 +1,29 @@
+# Phase 3 F12 quality audit
+
+18 December 2026 · Guest release · V2.0
+
+## Scope and evidence
+
+Use the [README verification commands](../README.md#verification) with both services on loopback and a migrated disposable PostgreSQL database. Run the [production browser commands](../README.md#cross-browser-quality-checks) sequentially. Tests create fictional runs. The [implementation tracker](IMPLEMENTATION_STATUS.md) records the outcomes separately from product coverage.
+
+| Area | Reproducible evidence | Limits |
+| --- | --- | --- |
+| Routing | quality.spec.ts checks 45 public and guest URLs for HTTP 200, visible main headings, distinct page titles and uncaught page errors. workspace.spec.ts checks the directory and hidden preview paths. | Dynamic paths use representative instruments and a lesson. HTTP availability of a deferred screen indicates an explanation only. |
+| Responsive layout | quality.spec.ts resizes dashboard, stocks, academy and settings in both themes at 320, 767, 768, 1023, 1024, 1279, 1280, 1439 and 1440 CSS pixels. It checks document width and navigation mode. | Desktop browser emulation does not establish physical touch-device behavior. |
+| Accessibility | Axe scans across feature suites, focus-ring and control contrast tests, keyboard dialogs, focus return, reduced motion, drawer, print media and keyboard command search. | Manual screen-reader use, zoom and text spacing, physical print and tagged PDF accessibility remain unverified. |
+| Guest isolation | test_life.py, test_learning.py and test_markets.py exercise independent guest contexts. library.spec.ts checks staff requests carrying claimed roles. | No trusted sign-in provider is configured. Guest cookies are bearer credentials and browser profiles are shared on a device. |
+| Financial integrity | PostgreSQL suite covers decimal boundaries, ledger replay, competing commands, retries, decisions, synthetic quote cutoff and branch isolation. | Synthetic instruments and a single life event limit conclusions about real markets or longer-term behavior. |
+| Recovery | Library request failure and retry, static search fallback, mentor failure, stale revisions and rejected practice orders. | Offline writes and background notifications are unavailable. |
+| Dependencies | npm audit, pip check, production build and offline Alembic SQL generation. | pip check tests package compatibility only. This audit does not certify production security or load capacity. |
+
+## Findings and changes
+
+- Generic and inherited browser titles obscured the current task. Route-specific titles distinguish markets, intelligence views, lessons and simulation steps.
+- The keyboard palette indexed navigation only. It now includes public assets, concepts and owned run names. Closing clears the temporary index. A failed request leaves navigation available.
+- The health breakdown implied that completing fraud practice affected the life score. It now describes the approved separation. No scoring formula changed.
+- A keyboard test could submit before run evidence arrived. The test waits for the mentor action to be enabled. The saved-session test uses the accessible status combobox name.
+- Running two browser suites simultaneously caused resource contention and timeouts. The documented workflow runs them sequentially.
+
+## Release boundaries
+
+The audit covers the current guest implementation. Keep privileged routes closed pending identity integration. Before public deployment, review retention and session expiry, browser data on shared devices, guest-library pagination, real-device and assistive-technology behavior, and backup and restore procedures. No real funds, credentials, live trading, external AI provider or institutional records are required for this audit.

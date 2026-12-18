@@ -9,6 +9,7 @@ from pydantic import Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.engines import academy, mentor
+from app.engines.quotes import CATALOG
 from app.schemas.planning import Amount, Input
 from app.services import debrief, learning
 
@@ -42,6 +43,18 @@ def query(request, response, token, operation, *args):
         return operation(request.app.state.engine, sha256(token.encode()).hexdigest(), *args)
     except SQLAlchemyError as exc:
         raise HTTPException(503, "Learning storage unavailable.") from exc
+
+
+@router.get("/directory")
+def directory():
+    # Only public instrument identities and lesson terms, never quotes or answers.
+    return [
+        dict(section=market, code=symbol, label=f"{name} ({symbol})", terms=group)
+        for market, rows in CATALOG.items() for symbol, name, group, *_ in rows
+    ] + [
+        dict(section="learn", code=key, label=value[0], terms=value[-1])
+        for key, value in academy.LESSONS.items()
+    ]
 
 
 @router.get("/catalog")

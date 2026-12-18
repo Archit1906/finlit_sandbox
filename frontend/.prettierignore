@@ -3,5 +3,6 @@ node_modules
 next-env.d.ts
 package-lock.json
 test-results
+test-results-firefox
 playwright-report
 *.tsbuildinfo

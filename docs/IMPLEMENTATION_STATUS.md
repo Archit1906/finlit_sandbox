@@ -2,7 +2,7 @@
 
 ## Phase checklist
 
-- [x] Phase 1 written design and product scope supplied. Interactive wireframes and an accessibility audit are outstanding.
+- [x] Phase 1 written design and product scope supplied. Interactive wireframes and manual accessibility checks remain open. See F12 for automated evidence.
 - [x] Phase 2 (F0) repository, application and verification foundation. See verification record below.
 - [x] Phase 3 (F1) shared design system. See the F1 verification record.
 - [x] Phase 3 (F2) application shell.
@@ -15,9 +15,17 @@
 - [x] Phase 3 (F9) intelligence for the medical exercise and Future Laboratory.
 - [x] Phase 3 (F10) local mentor, academy and fraud practice.
 - [x] Phase 3 (F11) guest workspace and staff access boundaries.
-- [ ] Phase 3 (F12) quality audit.
+- [x] Phase 3 (F12) quality audit of the guest release.
 
-Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## F12 verification record — 18 December 2026
+
+The [quality audit](QUALITY_AUDIT.md) covers route titles, command search, breakpoints, accessibility, financial tests, guest access and error recovery. The health explanation now reflects separate fraud practice. The approved score formula is unchanged. No broader product status follows from the audit. python scripts/check_inventory.py matched 14 modules and 114 entries, with 28 planned, 58 in progress, 8 tested and 20 deferred including provider-dependent administration.
+
+With FINLIT_TEST_DATABASE_URL configured on migrated PostgreSQL 17, backend/.venv/Scripts/python -m pytest backend -q passed 45 tests. The existing Starlette TestClient warning remains. README pip check, offline Alembic SQL generation, production build, typecheck, lint, format:check and 7 Vitest tests passed. npm.cmd --prefix frontend audit --audit-level=high reported zero vulnerabilities.
+
+Production Playwright ran with PLAYWRIGHT_PRODUCTION=1. Overlapping suites initially caused timeouts and exposed a race in the mentor keyboard test. After waiting for the action to be enabled, all 41 Firefox cases passed with PLAYWRIGHT_FIREFOX=1 and --workers=1. After the final health text, search wrapping and offline assertions, all 41 Edge cases passed with PLAYWRIGHT_CHANNEL=msedge and --workers=2. The final Firefox rerun passed all 11 cases in quality.spec.ts, intelligence.spec.ts and workspace.spec.ts. Automated checks include 45 routes and nine viewport widths across four representative screens in both themes. Manual accessibility and real-device checks remain open.
 
 ## F11 verification record — 18 December 2026
 

@@ -1,6 +1,6 @@
 # FinLit Sandbox
 
-A financial education platform for simulated Indian household finances and paper trading. Phase 2 establishes a verification page, API liveness, database tooling and documented implementation boundaries.
+A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, independent synthetic markets, a scenario laboratory, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
 ## Repository
 
@@ -62,7 +62,7 @@ The [foundation verification page](http://127.0.0.1:3000/foundation) links to [A
 | FINLIT_CORS_ORIGINS | API | JSON array of exact origins. Default empty. The example enables the local frontend. |
 | FINLIT_LOG_LEVEL | API | FinLit application logger threshold, DEBUG, INFO, WARNING or ERROR. |
 
-The API reads root .env independently of the launch directory. Next reads frontend/.env.local. Environment variables override example values. Never put credentials in a NEXT_PUBLIC variable. To exercise migrations, provision a dedicated PostgreSQL database and set its URL before running the online command. No domain revisions ship in Phase 2.
+The API reads root .env independently of the launch directory. Next reads frontend/.env.local. Environment variables override example values. Never put credentials in a NEXT_PUBLIC variable. Provision a dedicated PostgreSQL database and set its URL before running the online migration through head.
 
 ## Verification
 
@@ -88,7 +88,24 @@ npm.cmd --prefix frontend run test:e2e
 
 Playwright starts its own development server on port 3100. After a successful build, `npm.cmd --prefix frontend start` serves production output. To run migrations against the configured database, use `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head`.
 
-## Dependencies and next phase
+## Cross-browser quality checks
+
+Build once and run the following from the repository root with the API connected to a migrated test database. Run suites sequentially to keep memory use down. Edge uses port 3100 and Firefox uses 3101. The Firefox browser install is needed only once per Playwright version.
+
+```powershell
+frontend/node_modules/.bin/playwright.cmd install firefox
+$env:PLAYWRIGHT_PRODUCTION='1'
+$env:PLAYWRIGHT_CHANNEL='msedge'
+$env:PLAYWRIGHT_FIREFOX='0'
+npm.cmd --prefix frontend run test:e2e -- --workers=1
+$env:PLAYWRIGHT_FIREFOX='1'
+npm.cmd --prefix frontend run test:e2e -- --workers=1
+$env:PLAYWRIGHT_FIREFOX='0'
+```
+
+Append `quality.spec.ts` to either browser command for route titles, keyboard search and responsive boundaries. See the [quality audit](docs/QUALITY_AUDIT.md) for coverage and open manual checks.
+
+## Dependencies
 
 Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
 
@@ -131,9 +148,9 @@ With both servers running, open the [dashboard](http://127.0.0.1:3000/dashboard)
 
 Use fictional data only. The planning service receives balances, income, budget categories and goal details to calculate the display. Plans stay in this browser and are removed with their profile. Independent market profiles cannot contribute to household totals.
 
-## Workspace preview
+## Workspace navigation
 
-Open [the directory](http://127.0.0.1:3000/workspace) from the foundation page. Expand a sidebar group or press Ctrl+K or Cmd+K to search destinations and related terms. Arrow keys change the active result, Enter opens it and Escape closes the palette. The directory links to live financial pages and previews for later phases. Account and notifications represent the guest state.
+Open [the directory](http://127.0.0.1:3000/workspace) from the foundation page. Expand a sidebar group or press Ctrl+K or Cmd+K to search destinations, instruments, lesson concepts and your guest simulations. Arrow keys change the active result, Enter opens it and Escape closes the palette. The directory includes a deferred leaderboard notice. Staff areas are excluded.
 
 ## Shared design system
 

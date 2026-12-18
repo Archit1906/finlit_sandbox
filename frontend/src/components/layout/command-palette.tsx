@@ -5,16 +5,85 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchDestinations } from "./navigation";
 
+type Match = { href: string; group: string; label: string; keywords: string };
+async function suggestions(signal: AbortSignal) {
+  const get = async (path: string) => {
+    const response = await fetch(path, { signal, cache: "no-store" });
+    if (!response.ok) throw new Error("Directory unavailable");
+    return response.json();
+  };
+  const [catalog, runs] = await Promise.allSettled([
+    get("/api/education/directory"),
+    get("/api/life"),
+  ]);
+  const entries: Match[] = [];
+  if (catalog.status === "fulfilled")
+    for (const item of catalog.value) {
+      if (
+        !["learn", "stocks", "crypto"].includes(item.section) ||
+        !/^[a-zA-Z-]+$/.test(item.code)
+      )
+        continue;
+      const lesson = item.section === "learn";
+      entries.push({
+        href: lesson
+          ? `/learn/${item.code}`
+          : `/markets/${item.section}/${item.code}`,
+        group: lesson ? "Concept" : "Practice asset",
+        label: item.label,
+        keywords: item.terms,
+      });
+    }
+  if (runs.status === "fulfilled")
+    for (const run of runs.value) {
+      if (/^[a-f0-9-]{36}$/.test(run.id))
+        entries.push({
+          href: `/simulation/${run.id}`,
+          group: "Saved simulation",
+          label: run.name,
+          keywords: "",
+        });
+    }
+  return {
+    entries,
+    partial: catalog.status === "rejected" || runs.status === "rejected",
+  };
+}
+
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const router = useRouter();
   const list = useRef<HTMLDivElement>(null);
-  const results = searchDestinations(query);
+  const [extra, setExtra] = useState<{ entries: Match[]; partial: boolean }>();
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const results: Match[] = searchDestinations(query);
+  if (query.trim() && extra)
+    results.push(
+      ...extra.entries.filter((item) =>
+        words.every((word) =>
+          `${item.label} ${item.keywords}`.toLowerCase().includes(word),
+        ),
+      ),
+    );
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    suggestions(controller.signal)
+      .then((value) => {
+        if (!controller.signal.aborted) setExtra(value);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setExtra({ entries: [], partial: true });
+      });
+    return () => controller.abort();
+  }, [open]);
   function changeOpen(next: boolean) {
     setOpen(next);
     if (!next) {
+      setExtra(undefined);
       setQuery("");
       setActive(0);
     }
@@ -65,7 +134,7 @@ export function CommandPalette() {
                 results.length ? `result-${active}` : undefined
               }
               aria-label="Search destinations"
-              placeholder="Search destinations"
+              placeholder="Pages, assets, concepts and runs"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -123,8 +192,13 @@ export function CommandPalette() {
           >
             {results.length
               ? `${results.length} destinations`
-              : "No matching destinations"}
+              : !extra
+                ? "Searching…"
+                : "No matching destinations"}
           </div>
+          {extra?.partial && (
+            <small role="status">Some practice results are unavailable.</small>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

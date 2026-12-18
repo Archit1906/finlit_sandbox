@@ -3,7 +3,24 @@ import { Reports } from "@/features/intelligence/reports";
 import { Laboratory } from "@/features/intelligence/laboratory";
 import "../insights.css";
 
-export const metadata = { title: "Financial intelligence" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ parts: string[] }>;
+}) {
+  const pages: Record<string, string> = {
+    health: "Financial Health",
+    behavior: "Behavioral Analytics",
+    replay: "Decision Replay",
+    lab: "Future Laboratory",
+    "lab/monte-carlo": "Monte Carlo simulation",
+    "lab/stress-test": "Stress test",
+  };
+  const path = (await params).parts.join("/");
+  return {
+    title: `${Object.hasOwn(pages, path) ? pages[path] : "Financial intelligence"} | FinLit Sandbox`,
+  };
+}
 export default async function Page({
   params,
   searchParams,

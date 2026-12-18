@@ -43,6 +43,12 @@ The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /marke
 
 For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
 
+## F12 navigation and quality checks
+
+The command palette filters locally. Opening it loads public synthetic instrument identifiers and curated lesson terms from GET /api/v1/education/directory, plus only the current guest's session names and IDs from the existing private life index. The public projection excludes prices, answer keys and account state. Browser queries are never sent to a search service. Closing aborts pending requests and clears dynamic results. A failed source leaves static navigation available. The application validates run ownership again at the destination.
+
+Page titles use route-level descriptions, with public ticker codes where relevant. Simulation names and private balances stay out of browser titles. The production Playwright setup supports Edge and Firefox with separate ports and ignored result directories. See [the audit](QUALITY_AUDIT.md) for reproducible coverage and limits.
+
 ## F11 guest workspace and staff boundary
 
 GET /api/v1/life/library uses the life guest cookie. The service replays the owner's medical-v1 journals from one PostgreSQL statement, sorted by creation time and revision, and returns only run ID, name, date, revision, branch flag and status. The guest library is currently unpaginated. A report selector accepts IDs only from that list. The existing owner-checked run endpoint supplies both opening and current balances for the print view. A finished exercise also links to the separately authorized PDF. No independent practice book enters a life report.

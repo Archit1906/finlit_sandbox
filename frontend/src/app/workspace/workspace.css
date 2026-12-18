@@ -266,6 +266,7 @@
   padding: 8px;
 }
 .shell-palette [role="option"] {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;

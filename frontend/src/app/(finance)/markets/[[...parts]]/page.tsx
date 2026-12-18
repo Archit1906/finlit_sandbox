@@ -2,7 +2,29 @@ import { notFound } from "next/navigation";
 import { Desk } from "@/features/markets/desk";
 import "../markets.css";
 
-export const metadata = { title: "Practice markets" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ parts?: string[] }>;
+}) {
+  const [section = "", asset] = (await params).parts ?? [];
+  const titles: Record<string, string> = {
+    stocks: "Stock Market",
+    crypto: "Crypto Market",
+    watchlists: "Watchlists",
+    orders: "Orders",
+    journal: "Trading Journal",
+    replay: "Market Replay",
+    screener: "Stock screener",
+    backtesting: "Strategy backtesting",
+  };
+  const label = Object.hasOwn(titles, section)
+    ? titles[section]
+    : "Practice markets";
+  return {
+    title: `${(asset && /^[A-Z-]{2,16}$/.test(asset) ? `${asset} · ` : "") + label} | FinLit Sandbox`,
+  };
+}
 export default async function Page({
   params,
   searchParams,

@@ -11,6 +11,14 @@ from test_life import guest, move, start
 root = "/api/v1/education/"
 
 
+def test_directory_contains_only_public_descriptors():
+    response = TestClient(app).get(root + "directory")
+    assert not response.cookies
+    rows = response.json()
+    assert {"ARUN", "BTC-INR", "reserves"} <= {r["code"] for r in rows}
+    assert all(set(r) == {"section", "code", "label", "terms"} for r in rows)
+
+
 def test_contributions_and_retrieval():
     client = TestClient(app)
     url = root + "calculate"

@@ -112,9 +112,9 @@ for (const theme of ["light", "dark"] as const) {
     await page.keyboard.press("Escape");
     await expect(open).toBeFocused();
     await page.goto(`/intelligence/mentor?run=${id}`);
-    await page
-      .getByRole("button", { name: "Explain my decision" })
-      .press("Enter");
+    const explain = page.getByRole("button", { name: "Explain my decision" });
+    await expect(explain).toBeEnabled();
+    await explain.press("Enter");
     await expect(page.locator(".study-answer")).toContainText("20000.00");
     await page.getByLabel("Your question").fill("What is inflation?");
     await page.getByLabel("Your question").press("Enter");

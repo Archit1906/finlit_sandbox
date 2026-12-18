@@ -34,7 +34,7 @@ const exercises = [
   "A monthly contribution record is needed.",
   "Individual holdings are needed.",
   "Compare a payment that avoids borrowing.",
-  "A completed fraud exercise is needed.",
+  "Fraud practice is tracked separately from this score.",
 ];
 type Run = { id: string; name: string };
 type Values = {
