@@ -27,6 +27,17 @@ class Move(Input):
     key: UUID
 
 
+class Inspect(Input):
+    action: Literal["inspect"] = "inspect"
+
+
+class Fork(Input):
+    action: Literal["fork"] = "fork"
+    key: UUID
+    revision: int = Field(strict=True, ge=0)
+    choice: Literal["savings", "sale", "credit", "loan"]
+
+
 def dispatch(request, response, run_id=None, command=None):
     response.headers["Cache-Control"] = "private, no-store"
     token = request.cookies.get("finlit_life")
@@ -54,4 +65,14 @@ def read(request: Request, response: Response, run_id: UUID):
 
 @router.post("/{run_id}")
 def update(request: Request, response: Response, run_id: UUID, command: Start | Move):
+    return dispatch(request, response, run_id, command)
+
+
+@router.get("/{run_id}/insights")
+def report(request: Request, response: Response, run_id: UUID):
+    return dispatch(request, response, run_id, Inspect())
+
+
+@router.post("/{run_id}/insights")
+def fork(request: Request, response: Response, run_id: UUID, command: Fork):
     return dispatch(request, response, run_id, command)

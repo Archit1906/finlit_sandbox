@@ -395,6 +395,9 @@ function Workspace({
               : "No payment recorded."}
           </p>
           <Impact before={run.history[0].balances} after={run.balances} />
+          <Link href={`/intelligence/health?run=${run.id}`}>
+            Inspect financial health →
+          </Link>
         </section>
       ) : (
         <>

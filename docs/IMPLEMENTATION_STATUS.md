@@ -12,10 +12,21 @@
 - [x] Phase 3 (F6) shared trading infrastructure.
 - [x] Phase 3 (F7) synthetic stock workspace.
 - [x] Phase 3 (F8) synthetic crypto workspace.
-- [ ] F9 intelligence and F10 mentor and learning.
+- [x] Phase 3 (F9) intelligence for the medical exercise and Future Laboratory.
+- [ ] F10 mentor and learning.
 - [ ] F11 remaining screens and F12 quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F9 verification record — 18 December 2026
+
+The six intelligence routes cover health history, payment evidence, independent replay branches and a seeded Future Laboratory with goal and expense scenarios. Medical-v1 supports one payment decision. Scores show at most 55 weighted points of coverage. Saving habits, diversification and fraud awareness await evidence. Behavioral analysis is limited to counts and consequences. Retirement, optimization and other P2 features remain deferred. F10 has not started.
+
+Applied 0003_branches on isolated PostgreSQL 17. With FINLIT_TEST_DATABASE_URL set, backend/.venv/Scripts/python -m pytest backend -q passed 40 tests. Coverage includes point-in-time alternatives, precision, journal replay, concurrent duplicate forks, guest isolation, source preservation, seed reproducibility and input bounds. The Starlette httpx test-client deprecation warning remains. README pip check, offline Alembic, production build, typecheck, lint, formatting and 7 Vitest tests passed.
+
+Eight axe scans passed in production Edge across health, behavior, replay and the stress result in light desktop and dark 320px layouts. Tests cover keyboard score selection, scrollable monthly results, reduced motion, contrast, branch creation and stale-result clearing. Manual screen-reader and additional browser checks remain open. All six local routes returned 200. python scripts/check_inventory.py matched all 14 modules and 114 entries.
+
+With PLAYWRIGHT_PRODUCTION=1 and PLAYWRIGHT_CHANNEL=msedge, npm.cmd --prefix frontend run test:e2e -- --workers=1 passed all 32 browser tests. Inventory totals are 43 planned, 52 in progress and 19 deferred.
 
 ## F8 verification record — 17 December 2026
 
@@ -179,30 +190,30 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 8.1 | Dynamic Financial Health Score | P0 | Planned |
-| 8.2 | Financial decision evaluation | P0 | Planned |
-| 8.3 | Behavioral bias detection | P1 | Planned |
+| 8.1 | Dynamic Financial Health Score | P0 | In progress |
+| 8.2 | Financial decision evaluation | P0 | In progress |
+| 8.3 | Behavioral bias detection | P1 | In progress |
 | 8.4 | Financial personality classification | P2 | Deferred |
-| 8.5 | Financial health history | P0 | Planned |
-| 8.6 | Personalized vulnerability map | P1 | Planned |
+| 8.5 | Financial health history | P0 | In progress |
+| 8.6 | Personalized vulnerability map | P1 | In progress |
 
 ### Module 9: Decision replay and alternate timelines
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
 | 9.1 | Financial decision timeline | P1 | In progress |
-| 9.2 | Rewind and replay | P1 | Planned |
-| 9.3 | What-if analysis | P1 | Planned |
-| 9.4 | Side-by-side timeline comparison | P1 | Planned |
+| 9.2 | Rewind and replay | P1 | In progress |
+| 9.3 | What-if analysis | P1 | In progress |
+| 9.4 | Side-by-side timeline comparison | P1 | In progress |
 | 9.5 | Financial strategy benchmarking | P2 | Deferred |
 
 ### Module 10: Future prediction and risk analysis laboratory
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 10.1 | Monte Carlo simulation | P1 | Planned |
-| 10.2 | Financial goal probability calculator | P1 | Planned |
-| 10.3 | Financial stress testing | P1 | Planned |
+| 10.1 | Monte Carlo simulation | P1 | In progress |
+| 10.2 | Financial goal probability calculator | P1 | In progress |
+| 10.3 | Financial stress testing | P1 | In progress |
 | 10.4 | Retirement planning simulator | P2 | Deferred |
 | 10.5 | Portfolio optimization laboratory | P2 | Deferred |
 | 10.6 | Financial disaster prediction | P2 | Deferred |

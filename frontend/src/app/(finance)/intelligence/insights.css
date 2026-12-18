@@ -1,0 +1,192 @@
+.insights {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.insights h1 {
+  font: 650 1.9rem/1.3 var(--font-heading);
+}
+.insights h2,
+.insight-tabs,
+.insight-meta,
+.insights .revision,
+.insights .sample {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.insights h3 {
+  font-weight: 600;
+  margin-top: 22px;
+}
+.insights small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.insight-meta,
+.insights .revision {
+  justify-content: space-between;
+}
+.insight-meta {
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.insight-tabs {
+  border-bottom: 1px solid var(--border);
+  gap: 6px 20px;
+  margin: 14px 0 20px;
+  flex-wrap: wrap;
+}
+.insight-tabs a {
+  display: inline-block;
+  padding: 10px 0;
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+  color: var(--muted-foreground);
+}
+.insight-tabs a[aria-current],
+.insight-tabs a:hover {
+  color: var(--foreground);
+  border-color: var(--chart-accent);
+}
+.insight-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(340px, 1.65fr) minmax(
+      210px,
+      1fr
+    );
+  gap: 16px;
+}
+.insight-grid.lab {
+  grid-template-columns: minmax(216px, 1fr) minmax(340px, 2fr) minmax(
+      200px,
+      1fr
+    );
+}
+.insights .big-score {
+  font: 650 2.65rem/1.35 var(--font-heading);
+  letter-spacing: -0.04em;
+  margin: 18px 0;
+}
+.big-score small {
+  display: inline;
+  letter-spacing: normal;
+  font-size: 1rem;
+}
+#workspace-content .insights p {
+  margin: 12px 0 18px;
+}
+.insights .measure,
+.insights .revision {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.insights .revision {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 4px;
+}
+.insights .revision:hover,
+.insights .revision[aria-pressed="true"] {
+  background: var(--secondary);
+  box-shadow: inset 3px 0 var(--chart-accent);
+}
+.insights .field {
+  margin: 12px 0;
+}
+.insights fieldset,
+.insights label,
+.insights .control {
+  max-width: 100%;
+  min-width: 0;
+}
+.insights .control {
+  width: 100%;
+}
+.insights progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--chart-accent);
+  margin-bottom: 8px;
+}
+.insights .bar {
+  height: 14px;
+  margin: 6px 0;
+  background: var(--chart-accent);
+}
+.insights .bar + .bar {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--comparison) 0 4px,
+    var(--secondary) 4px 6px
+  );
+}
+.insights table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 13px;
+}
+.insights th,
+.insights td {
+  padding: 10px 3px;
+  border-bottom: 1px solid var(--border);
+}
+.insights caption {
+  font-weight: 600;
+}
+.insights .bands {
+  max-height: 340px;
+  overflow: auto;
+}
+.insights .bands table {
+  table-layout: auto;
+  white-space: nowrap;
+}
+.insights .bands th,
+.insights .bands td {
+  padding-inline: 8px;
+}
+.insights .bands thead {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.insights summary,
+.insights .sample {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.insights .fan {
+  height: 300px;
+}
+@media (max-width: 1250px) {
+  .insights .insight-grid {
+    grid-template-columns: minmax(210px, 1fr) minmax(300px, 1.7fr);
+  }
+  .insight-grid > :last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 767px) {
+  .insights .insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .insights .panel {
+    padding: 14px;
+  }
+  .insights table {
+    font-size: 12px;
+  }
+  .insights .fan {
+    height: 220px;
+  }
+  .insight-tabs {
+    font-size: 13px;
+  }
+}

@@ -3,6 +3,7 @@ from fastapi import HTTPException
 
 from app.engines import life
 from app.repositories import life as repo
+from app.services.insights import inspect_run
 
 
 def execute(engine, owner, run_id, command=None):
@@ -21,6 +22,8 @@ def execute(engine, owner, run_id, command=None):
         if run["version"] != life.VERSION:
             raise HTTPException(409, "Exercise version unavailable.")
         entries = repo.entries(db, run_id)
+        if command and command.action in ("inspect", "fork"):
+            return inspect_run(db, owner, run, entries, command)
         if command and command.action == "open":
             if command.name != run["name"] or initial != entries[0]["postings"]:
                 raise HTTPException(409, "Run identifier already used.")

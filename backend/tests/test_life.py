@@ -82,3 +82,37 @@ def test_isolation_concurrency_and_precision(guest):
             assert submit(move(method, 2)) == 409
         assert sorted(pool.map(submit, [move("credit", 2), move("loan", 2)])) == [200, 409]
     assert client.get(url).json()["balances"]["worth"] == "-0.02"
+
+
+def test_branch_reconciliation_and_isolation(guest):
+    client, url = guest
+    endpoint = url + "/insights"
+    client.post(url, json=start).raise_for_status()
+    opening = client.get(endpoint).json()
+    assert opening["history"][0]["coverage"] == 45
+    assert opening["alternatives"] == {}
+    payload = dict(key=str(uuid4()), choice="credit", revision=0)
+    assert client.post(endpoint, json=payload).status_code == 409
+    for revision, action in enumerate(["advance", "advance", "savings", "advance"]):
+        client.post(url, json=move(action, revision)).raise_for_status()
+    source = client.get(url).json()
+    report = client.get(endpoint).json()
+    assert report["history"][3]["score"] == "77.27"
+    assert report["history"][3]["coverage"] == 55
+    assert client.post(endpoint, json=payload).status_code == 409
+    payload["revision"] = 4
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(lambda _: client.post(endpoint, json=payload), range(4)))
+    assert all(r.json() == {"id": payload["key"]} for r in results)
+    child = "/api/v1/life/" + payload["key"]
+    assert client.get(child).json()["balances"] == report["alternatives"]["credit"]["balances"]
+    assert client.get(child).json()["history"][:3] == source["history"][:3]
+    assert client.post(endpoint, json={**payload, "choice": "loan"}).status_code == 409
+    client.post(child, json=move("advance", 4)).raise_for_status()
+    assert client.get(url).json() == source
+    assert len(client.get(endpoint).json()["branches"]) == 1
+    assert len(client.get(endpoint).json()["evidence"]) == 1
+    with TestClient(client.app) as other:
+        other.get("/api/v1/life")
+        assert other.get(child + "/insights").status_code == 404
+        assert other.post(endpoint, json=payload).status_code == 404

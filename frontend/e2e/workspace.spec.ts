@@ -115,7 +115,7 @@ test("directory exposes only approved guest previews", async ({
   expect(new Set(paths).size).toBe(27);
   for (const path of paths) {
     expect(path).toMatch(
-      /^\/(workspace\/|simulation$|dashboard$|profile$|budget$|debt$|insurance$|goals$|events$|markets\/(portfolio|watchlists|journal|replay|stocks|crypto)$)/,
+      /^\/(workspace\/|simulation$|dashboard$|profile$|budget$|debt$|insurance$|goals$|events$|intelligence\/(health|behavior|replay|lab)$|markets\/(portfolio|watchlists|journal|replay|stocks|crypto)$)/,
     );
     expect((await request.get(path as string)).status()).toBe(200);
   }

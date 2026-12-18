@@ -58,7 +58,7 @@ The [foundation verification page](http://127.0.0.1:3000/foundation) links to [A
 | NEXT_PUBLIC_API_BASE_URL | Next.js | Public HTTP(S) endpoint including /api/v1. Baked into the verification link during production build. |
 | FINLIT_ENVIRONMENT | API | development, test or production. Production disables interactive API documentation. |
 | FINLIT_DATABASE_URL | API and Alembic | PostgreSQL URL using postgresql+psycopg. Set credentials through the environment or ignored root .env. |
-| FINLIT_TEST_DATABASE_URL | Pytest | Export a migrated, disposable PostgreSQL URL in the test process environment to enable five integration cases. Without it those cases skip. |
+| FINLIT_TEST_DATABASE_URL | Pytest | Export a migrated, disposable PostgreSQL URL in the test process environment to enable the integration cases. Without it those cases skip. |
 | FINLIT_CORS_ORIGINS | API | JSON array of exact origins. Default empty. The example enables the local frontend. |
 | FINLIT_LOG_LEVEL | API | FinLit application logger threshold, DEBUG, INFO, WARNING or ERROR. |
 
@@ -92,6 +92,12 @@ Playwright starts its own development server on port 3100. After a successful bu
 
 Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
 
+
+## Financial intelligence
+
+Apply migrations through 0003_branches and run both services. Start a [life exercise](http://127.0.0.1:3000/simulation/new), advance to 03 Jul and pay the bill. Open [Financial Health](http://127.0.0.1:3000/intelligence/health) to inspect each revision, then review [Behavioral Analytics](http://127.0.0.1:3000/intelligence/behavior) or [Decision Replay](http://127.0.0.1:3000/intelligence/replay). A saved alternative appears as a separate run. Only original runs count toward observed payment patterns.
+
+The [Future Laboratory](http://127.0.0.1:3000/intelligence/lab) also works without a saved run. Change the example amounts, horizon, annual assumptions and one-time cost. Run 1,000 paths to compare goal outcomes and inspect monthly values. All inputs are fictional and results are conditional on the selected assumptions.
 
 ## Paper trading
 

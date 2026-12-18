@@ -43,6 +43,14 @@ The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /marke
 
 For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
 
+## F9 intelligence
+
+The health, behavior and replay views read GET /api/v1/life/{id}/insights using the existing guest cookie. The service checks ownership and reconstructs each checkpoint from the life journal. The selected payment becomes available only when committed. The behavior panel counts payments from the guest's original medical-v1 exercises, cites runs and revisions and excludes alternate branches. It draws no conclusions about psychological traits. Market orders and profile plans never enter these scores.
+
+POST to the same endpoint takes a branch UUID, expected revision and alternative payment. Within one locked transaction it checks the source version and revision, copies the prefix, revalidates the alternative and replays subsequent day advances to the source cursor. Migration 0003_branches stores parent, child, source revision, pre-decision revision and choice. Identical retries return the original child. Conflicting reuse and unavailable choices fail. Both journals remain independently resumable.
+
+The Future Laboratory posts bounded fictional inputs to /api/v1/lab. The stateless server returns monthly bands, one example path, a paired no-expense median and counts of outcomes. It does not write to guest records. See SIMULATION_RULES.md for assumptions and versions.
+
 ## F8 synthetic crypto practice
 
 The /markets/crypto and /markets/crypto/[pair] views reuse the trading desk, command schema and execution engine. Six INR spot instruments have hourly observations spanning midnight and Saturday. A fictional price shock enters at tick 16 and partially reverses at tick 20. Wallet weights use current marked value divided by total equity. The displayed drawdown is the largest peak-to-trough percentage through the current tick for the selected asset. Heatmap sizing uses illustrative supply and current synthetic prices. A single level on each side displays remaining executable depth. There are no blockchain connections or credentials.

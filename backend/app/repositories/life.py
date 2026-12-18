@@ -35,3 +35,36 @@ def append(db, run_id, revision, key, action, postings):
         VALUES (:id,:revision,:key,:action,CAST(:postings AS jsonb))
     """), dict(id=run_id, revision=revision, key=key, action=action,
                postings=json.dumps(postings)))
+
+
+def link(db, child, parent, revision, fork, choice):
+    db.execute(text("""
+        INSERT INTO life_branches(child,parent,source_revision,fork_revision,choice)
+        VALUES (:child,:parent,:revision,:fork,:choice)
+    """), dict(child=child, parent=parent, revision=revision, fork=fork, choice=choice))
+
+
+def branch(db, child, owner):
+    return db.execute(text("""
+        SELECT b.* FROM life_branches b JOIN life_runs r ON r.id=b.child
+        WHERE b.child=:child AND r.owner_digest=:owner
+    """), dict(child=child, owner=owner)).mappings().first()
+
+
+def branches(db, parent, owner):
+    return [dict(row) for row in db.execute(text("""
+        SELECT b.child,b.choice,b.source_revision FROM life_branches b
+        JOIN life_runs r ON r.id=b.child
+        WHERE b.parent=:parent AND r.owner_digest=:owner ORDER BY r.created_at
+    """), dict(parent=parent, owner=owner)).mappings()]
+
+
+def decisions(db, owner, version):
+    return [dict(row) for row in db.execute(text("""
+        SELECT r.id,r.name,e.action,e.revision FROM life_runs r
+        JOIN life_entries e ON r.id=e.run_id
+        LEFT JOIN life_branches b ON r.id=b.child
+        WHERE r.owner_digest=:owner AND r.version=:version AND b.child IS NULL
+        AND e.action IN ('savings','sale','credit','loan')
+        ORDER BY r.created_at DESC,r.id
+    """), dict(owner=owner, version=version)).mappings()]
