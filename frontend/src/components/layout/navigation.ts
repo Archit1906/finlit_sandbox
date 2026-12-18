@@ -8,6 +8,10 @@ import {
 } from "lucide-react";
 
 export const livePaths = [
+  "reports",
+  "settings",
+  "saved-simulations",
+  "notifications",
   "intelligence/mentor",
   "learn",
   "learn/quizzes",
@@ -97,6 +101,7 @@ export const groups = [
     items: [
       ["Reports", "reports", "summary"],
       ["Saved Simulations", "saved-simulations", "sessions"],
+      ["Notifications", "notifications", "decisions inbox"],
       ["Settings", "settings", "preferences"],
     ],
   },

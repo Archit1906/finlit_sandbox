@@ -6,10 +6,7 @@ export default function Directory() {
   return (
     <>
       <h1>Workspace directory</h1>
-      <p>
-        Open your financial dashboard and planning tools. Future destinations
-        show a preview.
-      </p>
+      <p>Find your practice tools, saved simulations and reports.</p>
       <div className="directory-grid">
         {groups.map(({ title, icon: Icon, items }) => (
           <section key={title}>

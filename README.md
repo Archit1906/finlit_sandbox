@@ -93,6 +93,12 @@ Playwright starts its own development server on port 3100. After a successful bu
 Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
 
 
+## Guest workspace
+
+Use [Saved Simulations](http://127.0.0.1:3000/saved-simulations) to find original exercises and replay branches. Continue a paused session or review a pending decision. [Reports](http://127.0.0.1:3000/reports) compares opening and current balances and supports browser printing. Completed runs also offer a PDF. [Notifications](http://127.0.0.1:3000/notifications) lists decisions and completed reports when opened. [Settings](http://127.0.0.1:3000/settings) controls appearance and completion notices on this browser. Guest access to /faculty and /admin returns HTTP 403 until verified staff access exists.
+
+Run the production browser checks below with `-- --workers=1 library.spec.ts workspace.spec.ts` for the workspace subset.
+
 ## Mentor and learning
 
 Install the pinned backend requirements including ReportLab. Apply the README migration command through `0004_learning` and run both services. The [local mentor](http://127.0.0.1:3000/intelligence/mentor) needs no API key. Ask about a concept or select an owned life exercise. Use **Ask mentor** during a simulation to pause and inspect it. Complete 07 Jul to download the PDF from the summary or mentor.

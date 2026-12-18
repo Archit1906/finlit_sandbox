@@ -23,7 +23,11 @@ export function ThemeSelect() {
     }
     sync();
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    window.addEventListener("finlit-theme-change", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("finlit-theme-change", sync);
+    };
   }, []);
   return (
     <label className="theme-select">
@@ -38,6 +42,7 @@ export function ThemeSelect() {
           try {
             if (value === "system") localStorage.removeItem(key);
             else localStorage.setItem(key, value);
+            window.dispatchEvent(new Event("finlit-theme-change"));
           } catch {}
         }}
       >

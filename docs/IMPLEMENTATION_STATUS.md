@@ -14,9 +14,18 @@
 - [x] Phase 3 (F8) synthetic crypto workspace.
 - [x] Phase 3 (F9) intelligence for the medical exercise and Future Laboratory.
 - [x] Phase 3 (F10) local mentor, academy and fraud practice.
-- [ ] F11 remaining screens and F12 quality audit.
+- [x] Phase 3 (F11) guest workspace and staff access boundaries.
+- [ ] Phase 3 (F12) quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F11 verification record — 18 December 2026
+
+Saved Simulations supports search, status filtering, branch labels, resume and summary links. Reports displays journal balances, payment evidence and print controls. Notifications shows decisions and report availability, with revision-specific read flags. Settings shares theme selection with the toolbar and controls completion notices. Guest-only saves leave account-backed 2.7 in progress. Staff routes deny guests at the server. The approved provider dependency keeps 12.8 deferred alongside 12.7. No privileged tools are available.
+
+With FINLIT_TEST_DATABASE_URL set on migrated PostgreSQL 17, backend/.venv/Scripts/python -m pytest backend -q passed 44 tests including owner isolation and library status through every journal revision. The existing Starlette TestClient deprecation warning remains. pip check and offline Alembic SQL generation passed. No database change is needed.
+
+Frontend build, typecheck, lint, format:check and 7 unit tests passed. With PLAYWRIGHT_CHANNEL=msedge and PLAYWRIGHT_PRODUCTION=1 run npm.cmd --prefix frontend run test:e2e -- --workers=1 workspace.spec.ts library.spec.ts. Five navigation cases passed. Two library cases initially timed out on an exact text selector. After switching to the accessible combobox name, all three library cases passed. Eight new axe scans cover four screens at light 1440px and dark 320px. Checks include keyboard resume, reduced motion, print layout, read persistence, error recovery and server denial of asserted staff roles. python scripts/check_inventory.py matched 14 modules and 114 entries.
 
 ## F10 verification record — 18 December 2026
 
@@ -254,7 +263,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 12.5 | Financial challenge leaderboard | P2 | Deferred |
 | 12.6 | Multiplayer financial challenges | P2 | Deferred |
 | 12.7 | Faculty and institution dashboard | P2 | Deferred |
-| 12.8 | Admin scenario management | P1 | Planned |
+| 12.8 | Admin scenario management | P1 | Deferred |
 | 12.9 | Course completion certificate | P2 | Deferred |
 
 ### Module 13: Stock Market Simulator

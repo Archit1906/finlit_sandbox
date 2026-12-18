@@ -1,4 +1,5 @@
 from decimal import Decimal
+from itertools import groupby
 from fastapi import HTTPException
 
 from app.engines import life
@@ -9,6 +10,14 @@ from app.services.insights import inspect_run
 def execute(engine, owner, run_id, command=None):
     with engine.begin() as db:
         if run_id is None:
+            if command and command.action == "library":
+                result = []
+                for run_key, rows in groupby(repo.library(db, owner, life.VERSION), lambda r: r["id"]):
+                    entries = list(rows)
+                    state = life.replay(entries)
+                    result.append(dict(id=run_key, name=entries[0]["name"], branch=entries[0]["branch"],
+                                       date=state["date"], revision=state["revision"], status=state["status"]))
+                return result
             return [dict(row) for row in repo.runs(db, owner)]
         if command and command.action == "open":
             values = (Decimal("60000"), Decimal("120000"), Decimal("0")) if command.source == "example" else (

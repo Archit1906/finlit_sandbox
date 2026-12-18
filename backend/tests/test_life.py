@@ -41,6 +41,22 @@ def move(action, revision):
 start = dict(action="open", source="example", name="Test")
 
 
+def test_library_is_private_and_tracks_committed_state(guest):
+    client, url = guest
+    path = "/api/v1/life/library"
+    assert client.get(path).json() == []
+    client.post(url, json=start).raise_for_status()
+    for revision, action in enumerate(["advance", "advance", "loan"] + ["advance"] * 4):
+        state = client.post(url, json=move(action, revision)).json()
+        response = client.get(path)
+        assert response.headers["cache-control"] == "private, no-store"
+        assert response.json() == [dict(id=url.split("/")[-1], name="Test", branch=False,
+                                        revision=revision + 1, date=state["date"], status=state["status"])]
+    with TestClient(client.app) as other:
+        assert other.get(path).json() == []
+        assert other.get(url).status_code == 404
+
+
 @pytest.mark.parametrize("method,field,value", [
     ("savings", "cash", "20000.00"), ("sale", "investments", "80000.00"),
     ("credit", "debt", "40000.00"), ("loan", "debt", "40000.00"),

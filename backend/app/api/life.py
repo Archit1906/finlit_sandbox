@@ -31,6 +31,10 @@ class Inspect(Input):
     action: Literal["inspect"] = "inspect"
 
 
+class Library(Input):
+    action: Literal["library"] = "library"
+
+
 class Fork(Input):
     action: Literal["fork"] = "fork"
     key: UUID
@@ -56,6 +60,11 @@ def dispatch(request, response, run_id=None, command=None):
 @router.get("")
 def index(request: Request, response: Response):
     return dispatch(request, response)
+
+
+@router.get("/library")
+def library(request: Request, response: Response):
+    return dispatch(request, response, command=Library())
 
 
 @router.get("/{run_id}")

@@ -235,7 +235,9 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
             </ToolbarPanel>
             <ToolbarPanel label="Notifications" icon={<Bell size={19} />}>
               <strong>Notifications</strong>
-              <p>No notifications in this preview.</p>
+              <Popover.Close asChild>
+                <Link href="/notifications">Review decisions and reports</Link>
+              </Popover.Close>
             </ToolbarPanel>
             <ToolbarPanel label="Account" icon={<UserRound size={19} />}>
               <strong>Guest preview</strong>
@@ -249,7 +251,7 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
                 <Link href="/profile">Financial Profile</Link>
               </Popover.Close>
               <Popover.Close asChild>
-                <Link href="/workspace/settings">Settings</Link>
+                <Link href="/settings">Settings</Link>
               </Popover.Close>
             </ToolbarPanel>
           </div>

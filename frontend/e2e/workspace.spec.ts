@@ -58,9 +58,7 @@ for (const theme of ["light", "dark"] as const) {
       page.getByRole("heading", { name: "Stock Market", exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Notifications" }).click();
-    await expect(
-      page.getByText("No notifications in this preview."),
-    ).toBeVisible();
+    await expect(page.getByText("Review decisions and reports")).toBeVisible();
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Appearance" }).click();
     await page
@@ -76,7 +74,7 @@ for (const theme of ["light", "dark"] as const) {
       .getByRole("dialog")
       .getByRole("link", { name: "Settings" })
       .click();
-    await expect(page).toHaveURL(/workspace\/settings$/);
+    await expect(page).toHaveURL(/\/settings$/);
   });
   test(`drawer in ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
@@ -112,10 +110,10 @@ test("directory exposes only approved guest previews", async ({
   const paths = await page
     .locator("main li a")
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-  expect(new Set(paths).size).toBe(27);
+  expect(new Set(paths).size).toBe(28);
   for (const path of paths) {
     expect(path).toMatch(
-      /^\/(workspace\/|simulation$|dashboard$|profile$|budget$|debt$|insurance$|goals$|events$|learn(\/(fraud|missions|achievements|leaderboard))?$|intelligence\/(health|behavior|replay|lab|mentor)$|markets\/(portfolio|watchlists|journal|replay|stocks|crypto)$)/,
+      /^\/(notifications$|settings$|reports$|saved-simulations$|simulation$|dashboard$|profile$|budget$|debt$|insurance$|goals$|events$|learn(\/(fraud|missions|achievements|leaderboard))?$|intelligence\/(health|behavior|replay|lab|mentor)$|markets\/(portfolio|watchlists|journal|replay|stocks|crypto)$)/,
     );
     expect((await request.get(path as string)).status()).toBe(200);
   }

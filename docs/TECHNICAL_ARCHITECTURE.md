@@ -43,6 +43,14 @@ The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /marke
 
 For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
 
+## F11 guest workspace and staff boundary
+
+GET /api/v1/life/library uses the life guest cookie. The service replays the owner's medical-v1 journals from one PostgreSQL statement, sorted by creation time and revision, and returns only run ID, name, date, revision, branch flag and status. The guest library is currently unpaginated. A report selector accepts IDs only from that list. The existing owner-checked run endpoint supplies both opening and current balances for the print view. A finished exercise also links to the separately authorized PDF. No independent practice book enters a life report.
+
+The notification inbox reflects the last loaded simulation snapshot. Browser storage records read flags per run and revision and an optional preference to hide completions. Pending decisions stay visible. No background delivery is implied. The toolbar and settings share theme storage. Notifications are reachable through the bell and workspace navigation.
+
+The application has no trusted staff principal. Next.js handlers deny /admin and /faculty with HTTP 403 and no-store for all guests, including requests that assert a role. Staff workspaces and scenario management require a future verified identity provider. No client role switch or private staff data is shipped.
+
 ## F10 local mentor and learning
 
 The education router shares FastAPI and the existing database engine. Concept retrieval ranks curated academy-v1 terms by inverse document frequency. Beginner responses explain the idea, intermediate responses include an example and advanced responses add a reflection exercise. Unknown requests fall back to available topics. No provider, external model, tools or financial writes are involved. The view keeps up to 20 exchanges in memory and clears them on context change. The API stores no mentor prompts or generated reports.

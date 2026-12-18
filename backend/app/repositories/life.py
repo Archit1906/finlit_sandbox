@@ -22,6 +22,17 @@ def runs(db, owner):
     """), dict(owner=owner)).mappings().all()
 
 
+def library(db, owner, version):
+    # One statement keeps the journal and branch labels on the same snapshot.
+    return db.execute(text("""
+        SELECT r.id, r.name, b.child IS NOT NULL AS branch, e.action, e.postings
+        FROM life_runs r JOIN life_entries e ON e.run_id=r.id
+        LEFT JOIN life_branches b ON b.child=r.id
+        WHERE r.owner_digest=:owner AND r.version=:version
+        ORDER BY r.created_at DESC, r.id, e.revision
+    """), dict(owner=owner, version=version)).mappings()
+
+
 def entries(db, run_id):
     return db.execute(text("""
         SELECT revision,request_id,action,postings FROM life_entries
