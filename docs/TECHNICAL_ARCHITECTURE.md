@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 4.0 architecture review
+
+The [verified baseline and proposed dependencies](PHASE_4_BASELINE_AUDIT.md) distinguish the seven current PostgreSQL tables from the target schema. Local profiles and the three cookie domains have separate ownership boundaries. Preserve legacy IDs, journal ordering and versioned semantics during future integration. Identity, claim rules, monetary policy and cutover remain review decisions. No Phase 4 runtime changes have been made.
+
 ## Foundation boundary
 
 The App Router serves the foundation verification route and a static component reference at /design-system. Its link resolves the public API base at build time. The synchronous FastAPI application exposes GET /api/v1/health, returning HTTP 200 and {"status":"ok"} while the process can serve requests. This liveness contract is independent of PostgreSQL. The development OpenAPI document is at /openapi.json. Errors have an error object with code and message. Validation errors omit submitted values. Configuration selects allowed origins, environment and log level.

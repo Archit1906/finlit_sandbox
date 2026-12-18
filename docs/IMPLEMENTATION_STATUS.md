@@ -16,8 +16,15 @@
 - [x] Phase 3 (F10) local mentor, academy and fraud practice.
 - [x] Phase 3 (F11) guest workspace and staff access boundaries.
 - [x] Phase 3 (F12) quality audit of the guest release.
+- [x] Phase 4.0 baseline audit and architecture review. Awaiting review before 4.1.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.0 verification record — 18 December 2026
+
+The [baseline audit](PHASE_4_BASELINE_AUDIT.md) records the guest release at eb429a3. Documentation only. All 14 modules and 114 feature IDs retain their existing statuses. The proposed later subphases require separate approval. No product or database migration was implemented.
+
+Against isolated PostgreSQL 17.9 at 0004_learning, 45 backend tests and 3 launcher tests passed. The Starlette TestClient warning remains. Dependency compatibility, offline SQL generation, inventory, typecheck, lint, checkout formatting, 7 Vitest tests and production build passed. The Windows archive had a CRLF-only formatting discrepancy across 109 checked files. Its normalized content matched the checkout. The production suite passed 41 cases on Edge and the same 41 on Firefox using a temporary API on port 18000. Commands, limitations and the life replay validation gap are in the audit.
 
 ## Windows startup verification
 
