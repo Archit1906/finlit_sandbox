@@ -43,6 +43,14 @@ The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /marke
 
 For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
 
+## F10 local mentor and learning
+
+The education router shares FastAPI and the existing database engine. Concept retrieval ranks curated academy-v1 terms by inverse document frequency. Beginner responses explain the idea, intermediate responses include an example and advanced responses add a reflection exercise. Unknown requests fall back to available topics. No provider, external model, tools or financial writes are involved. The view keeps up to 20 exchanges in memory and clears them on context change. The API stores no mentor prompts or generated reports.
+
+Run questions and PDF requests authenticate the life guest cookie, lock the owned row and replay medical-v1 through its committed revision. The response omits owner identifiers, labels and other books. Only recorded decisions unlock alternatives. Health-v1 retains its original coverage. A finished run unlocks an in-memory ReportLab summary with balances, payment, observed scores, counterfactuals and a practice prompt. Goals and longer-term patterns are unavailable for this exercise.
+
+Academy attempts use an independent guest cookie, one transaction per submission and a per-owner advisory lock to order concurrent retries. The server validates the question, choice and version before grading. First answers determine accuracy, any correct answer completes a check and repeat errors remain visible. Missions and badges derive from passed checks. No trading activity or health scores enter progress. Cash goal calculations use validated decimal INR and round the required contribution count up to whole months.
+
 ## F9 intelligence
 
 The health, behavior and replay views read GET /api/v1/life/{id}/insights using the existing guest cookie. The service checks ownership and reconstructs each checkpoint from the life journal. The selected payment becomes available only when committed. The behavior panel counts payments from the guest's original medical-v1 exercises, cites runs and revisions and excludes alternate branches. It draws no conclusions about psychological traits. Market orders and profile plans never enter these scores.

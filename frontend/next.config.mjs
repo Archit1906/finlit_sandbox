@@ -3,6 +3,10 @@ const api =
 export default {
   async rewrites() {
     return [
+      {
+        source: "/api/education/:path*",
+        destination: `${api.replace(/\/$/, "")}/education/:path*`,
+      },
       { source: "/api/lab", destination: `${api.replace(/\/$/, "")}/lab` },
       {
         source: "/api/markets/:market",

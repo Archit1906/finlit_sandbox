@@ -93,9 +93,17 @@ Playwright starts its own development server on port 3100. After a successful bu
 Exact JavaScript versions are in [package-lock.json](frontend/package-lock.json). The Python 3.11 environment is pinned in [requirements.txt](backend/requirements.txt) with direct version constraints in [requirements.in](backend/requirements.in). Fonts ship locally. Shadcn is configured through components.json with local source ownership and Radix primitives. Biome handles linting, Prettier formatting. Future agents should begin with [AGENTS.md](AGENTS.md) and the [V2.0 design specification](docs/UI_UX_SPECIFICATION.md).
 
 
+## Mentor and learning
+
+Install the pinned backend requirements including ReportLab. Apply the README migration command through `0004_learning` and run both services. The [local mentor](http://127.0.0.1:3000/intelligence/mentor) needs no API key. Ask about a concept or select an owned life exercise. Use **Ask mentor** during a simulation to pause and inspect it. Complete 07 Jul to download the PDF from the summary or mentor.
+
+Start at the [academy](http://127.0.0.1:3000/learn) for lessons, glossary, a savings calculator and checks. The [fraud simulator](http://127.0.0.1:3000/learn/fraud) uses fictional messages and fixed responses. First answers determine practice accuracy. A successful retry earns completion and leaves the first result intact. The guest cookie lasts 30 days. Clearing it loses access. Questions stay out of the database. Keep credentials and personal information out of all exercises.
+
+Run `backend/.venv/Scripts/python -m pytest backend/tests/test_learning.py -q` against the migrated test database. For browser coverage use the production test settings below with `npm.cmd --prefix frontend run test:e2e -- --workers=1 learning.spec.ts`.
+
 ## Financial intelligence
 
-Apply migrations through 0003_branches and run both services. Start a [life exercise](http://127.0.0.1:3000/simulation/new), advance to 03 Jul and pay the bill. Open [Financial Health](http://127.0.0.1:3000/intelligence/health) to inspect each revision, then review [Behavioral Analytics](http://127.0.0.1:3000/intelligence/behavior) or [Decision Replay](http://127.0.0.1:3000/intelligence/replay). A saved alternative appears as a separate run. Only original runs count toward observed payment patterns.
+Apply migrations through head and run both services. Start a [life exercise](http://127.0.0.1:3000/simulation/new), advance to 03 Jul and pay the bill. Open [Financial Health](http://127.0.0.1:3000/intelligence/health) to inspect each revision, then review [Behavioral Analytics](http://127.0.0.1:3000/intelligence/behavior) or [Decision Replay](http://127.0.0.1:3000/intelligence/replay). A saved alternative appears as a separate run. Only original runs count toward observed payment patterns.
 
 The [Future Laboratory](http://127.0.0.1:3000/intelligence/lab) also works without a saved run. Change the example amounts, horizon, annual assumptions and one-time cost. Run 1,000 paths to compare goal outcomes and inspect monthly values. All inputs are fictional and results are conditional on the selected assumptions.
 

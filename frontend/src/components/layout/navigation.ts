@@ -8,6 +8,13 @@ import {
 } from "lucide-react";
 
 export const livePaths = [
+  "intelligence/mentor",
+  "learn",
+  "learn/quizzes",
+  "learn/fraud",
+  "learn/missions",
+  "learn/achievements",
+  "learn/leaderboard",
   "intelligence/health",
   "intelligence/behavior",
   "intelligence/replay",

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { MentorDrawer } from "@/features/learning/mentor";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import {
@@ -346,6 +347,7 @@ function Workspace({
           <small>Life Simulator · Virtual INR</small>
           <h1>{run.name}</h1>
         </div>
+        <MentorDrawer id={run.id} pause={() => play(false)} />
         <div className="life-status" role="status">
           <CalendarDays aria-hidden size={17} />
           {run.date}
@@ -398,6 +400,17 @@ function Workspace({
           <Link href={`/intelligence/health?run=${run.id}`}>
             Inspect financial health →
           </Link>
+          {done && (
+            <div>
+              <Link href={`/intelligence/mentor?run=${run.id}`}>
+                Review with mentor →
+              </Link>
+              {" · "}
+              <a href={`/api/education/debrief/${run.id}`} download>
+                Download debrief PDF
+              </a>
+            </div>
+          )}
         </section>
       ) : (
         <>

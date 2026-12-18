@@ -1,5 +1,7 @@
 # Proposed PostgreSQL schema
 
+Migration `0004_learning` adds `learning_attempts`. The identity sequence orders first answers and retries within each owner digest and content version. Each immutable attempt stores a question code, choice index, server verdict and request UUID. Uniqueness on owner and request prevents double counting. The learning history index supports guest progress reads. This table contains no life IDs, conversation text, credentials or financial postings. Expiry of browser access does not delete stored attempts.
+
 Phase 2 provides empty SQLAlchemy metadata and an Alembic environment. The following model guides future migrations. Use UUID primary keys, UTC timestamptz for instants and explicit simulation period/sequence for ordering.
 
 | Owner | Entities and relationships | Constraints and indexes |

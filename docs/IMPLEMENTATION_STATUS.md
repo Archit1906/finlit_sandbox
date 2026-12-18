@@ -13,10 +13,22 @@
 - [x] Phase 3 (F7) synthetic stock workspace.
 - [x] Phase 3 (F8) synthetic crypto workspace.
 - [x] Phase 3 (F9) intelligence for the medical exercise and Future Laboratory.
-- [ ] F10 mentor and learning.
+- [x] Phase 3 (F10) local mentor, academy and fraud practice.
 - [ ] F11 remaining screens and F12 quality audit.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 entries staged after core stability. Foundation tests confer no product-feature status.
+
+## F10 verification record — 18 December 2026
+
+The approved local mentor retrieves curated lessons without external inference. Its full view and simulation drawer explain one owned medical-v1 run at a time. Conversation history lasts only in the current view. The completion PDF covers balances, the single payment, alternatives, score evidence and a learning challenge. Life goals and long-term behavior are unavailable. Items 11.1, 11.3 and 11.6 remain partial for those reasons.
+
+Eight short lessons have topic checks. Ten fictional scenarios include a legitimate receipt, UPI requests, phishing, investment pressure and crypto fraud. First-attempt accuracy, retries and mistakes persist separately from F9. Three learning missions award badges for passing checks. Broader financial objectives and case studies remain open under 12.1–12.3. Leaderboards and other P2 work remain deferred. F11 has not started.
+
+Applied 0004_learning to isolated PostgreSQL 17. With FINLIT_TEST_DATABASE_URL configured, backend/.venv/Scripts/python -m pytest backend -q passed 43 tests, including test_learning.py for precision, local retrieval, rejected fields, duplicate concurrent submissions, ownership, decision cutoff, score isolation and reproducible PDF bytes. The Starlette test-client deprecation warning remains. pip check, offline Alembic SQL generation, frontend typecheck, lint, format:check, seven Vitest tests and production build passed.
+
+The production Edge learning.spec.ts tests passed in light 1440px and dark 320px layouts. Ten axe scans covered the academy, lesson, fraud practice, mentor drawer and full conversation. The tests exercise keyboard input, focus restoration, reflow, reduced motion, contrast, the savings calculator, quiz and badge progress, all ten scenarios, retry persistence, decision explanation, concept lookup, PDF download and service failure. Eight page types and the catalog API returned HTTP 200 locally. Manual screen-reader, additional browser and PDF accessibility audits remain open.
+
+With PLAYWRIGHT_PRODUCTION=1 and PLAYWRIGHT_CHANNEL=msedge, npm.cmd --prefix frontend run test:e2e -- --workers=1 passed all 34 tests. python scripts/check_inventory.py matched 14 modules and 114 feature IDs. Totals are 29 planned, 58 in progress, 8 tested and 19 deferred.
 
 ## F9 verification record — 18 December 2026
 
@@ -179,11 +191,11 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 7.1 | Interactive UPI scam simulator | P1 | Planned |
-| 7.2 | Phishing detection challenges | P1 | Planned |
-| 7.3 | Investment scam awareness | P1 | Planned |
+| 7.1 | Interactive UPI scam simulator | P1 | Tested |
+| 7.2 | Phishing detection challenges | P1 | Tested |
+| 7.3 | Investment scam awareness | P1 | Tested |
 | 7.4 | Social engineering scenarios | P2 | Deferred |
-| 7.5 | Fraud awareness score | P1 | Planned |
+| 7.5 | Fraud awareness score | P1 | Tested |
 | 7.6 | Fraud recovery education | P2 | Deferred |
 
 ### Module 8: Financial Health Score and behavioral analytics
@@ -222,23 +234,23 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 11.1 | Context-aware financial assistant | P1 | Planned |
-| 11.2 | AI decision explanation | P1 | Planned |
-| 11.3 | Post-simulation AI debrief | P1 | Planned |
+| 11.1 | Context-aware financial assistant | P1 | In progress |
+| 11.2 | AI decision explanation | P1 | Tested |
+| 11.3 | Post-simulation AI debrief | P1 | In progress |
 | 11.4 | AI-powered personalized learning | P2 | Deferred |
 | 11.5 | AI scenario generator | P2 | Deferred |
-| 11.6 | AI financial report generator | P1 | Planned |
-| 11.7 | Financial concept assistant | P1 | Planned |
+| 11.6 | AI financial report generator | P1 | In progress |
+| 11.7 | Financial concept assistant | P1 | Tested |
 | 11.8 | AI mentor assistance modes | P2 | Deferred |
 
 ### Module 12: Gamification and educational ecosystem
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 12.1 | Financial missions | P1 | Planned |
-| 12.2 | Achievement and badge system | P1 | Planned |
-| 12.3 | Financial learning academy | P1 | Planned |
-| 12.4 | Financial literacy quizzes | P1 | Planned |
+| 12.1 | Financial missions | P1 | In progress |
+| 12.2 | Achievement and badge system | P1 | In progress |
+| 12.3 | Financial learning academy | P1 | In progress |
+| 12.4 | Financial literacy quizzes | P1 | Tested |
 | 12.5 | Financial challenge leaderboard | P2 | Deferred |
 | 12.6 | Multiplayer financial challenges | P2 | Deferred |
 | 12.7 | Faculty and institution dashboard | P2 | Deferred |
@@ -281,7 +293,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 14.9 | Cryptocurrency market heatmap | P1 | In progress |
 | 14.10 | Crypto staking simulator | P2 | Deferred |
 | 14.11 | Cryptocurrency crisis simulator | P1 | In progress |
-| 14.12 | Crypto fraud awareness | P1 | Planned |
+| 14.12 | Crypto fraud awareness | P1 | Tested |
 | 14.13 | Cryptocurrency portfolio analytics | P0 | In progress |
 | 14.14 | Cryptocurrency historical replay | P1 | In progress |
 | 14.15 | Crypto DCA simulator | P1 | Planned |
