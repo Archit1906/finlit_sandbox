@@ -240,7 +240,9 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
               </Popover.Close>
             </ToolbarPanel>
             <ToolbarPanel label="Account" icon={<UserRound size={19} />}>
-              <strong>Guest preview</strong>
+              <Popover.Close asChild>
+                <Link href="/account">Account and sign out</Link>
+              </Popover.Close>
               <Popover.Close asChild>
                 <Link href="/login">Practice profiles</Link>
               </Popover.Close>

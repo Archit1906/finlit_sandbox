@@ -16,9 +16,20 @@
 - [x] Phase 3 (F10) local mentor, academy and fraud practice.
 - [x] Phase 3 (F11) guest workspace and staff access boundaries.
 - [x] Phase 3 (F12) quality audit of the guest release.
-- [x] Phase 4.0 baseline audit and architecture review. Awaiting review before 4.1.
+- [x] Phase 4.0 baseline audit and architecture review.
+- [ ] Phase 4.1 authentication and persistent identity. Local implementation complete. Live verification pending.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.1 verification record — 18 December 2026
+
+The [provider review and setup](AUTHENTICATION_DECISION.md) records approval of Auth.js, Google and Resend. Registration uses verified passwordless sign-in. Accounts use persistent UUIDs, separate provider identities, bounded revocable sessions and server-side role checks. Faculty and admin routes stay closed. Each guest cookie can claim its domain once, with separate selectable workspaces. Local financial profiles can only be copied as unverified drafts. Account access defaults off until both services are configured.
+
+- PostgreSQL 17, isolated test database. Alembic upgraded from 0004_learning through 0006_passwordless. Offline SQL generation passed. The approved local finlit upgrade added eight tables with unchanged row counts in the six existing domain tables, including the existing practice book.
+- `backend/.venv/Scripts/python -m pytest backend -q` passed 50 tests with FINLIT_TEST_DATABASE_URL set. Covers expiry, invalid sessions, disabled users, logout, revocation, origin checks, roles, account and branch isolation, stale contexts, concurrent duplicate claims, draft validation and guest regressions. Existing Starlette TestClient deprecation warning remains. Launcher unittest passed 3 tests and pip check passed.
+- Isolated frontend copy with the test API on 18000. The README typecheck, lint, format check, Vitest (7 tests) and production build passed. Production dependency audit found zero vulnerabilities after removing the optional SMTP dependency.
+- Production Playwright with one worker passed 43 tests each in Edge and Firefox. Initial failures exposed missing Origin headers in fixture writes and a guest button selector that also matched Google. Both were corrected. Repeated `identity.spec.ts` on the final API passed 2/2 in each browser with the expanded claim, select and logout flow. Includes keyboard access, 320px reflow, reduced motion and automated accessibility checks in both themes. The inventory script confirmed 14 modules and 114 IDs.
+- Live provider, production TLS, email deliverability, real Google consent, multi-device revocation and manual accessibility verification remain open. The browser fixture uses a seeded challenge and synthetic identities. The Auth.js integration uses a pinned beta. Feature 1.1 remains In progress. No later phase has started.
 
 ## Phase 4.0 verification record — 18 December 2026
 
@@ -149,7 +160,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 1.1 | User authentication | P0 | Planned |
+| 1.1 | User authentication | P0 | In progress |
 | 1.2 | Financial persona selection | P0 | In progress |
 | 1.3 | Custom financial profile | P1 | In progress |
 | 1.4 | Financial goal selection | P0 | In progress |

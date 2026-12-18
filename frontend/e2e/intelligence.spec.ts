@@ -30,6 +30,7 @@ for (const theme of ["light", "dark"] as const) {
     const id = randomUUID(),
       url = `/api/life/${id}`;
     const create = await page.request.post(url, {
+      headers: { Origin: new URL(page.url()).origin },
       data: { action: "open", source: "example", name: "July exercise" },
     });
     expect(create.ok()).toBeTruthy();
@@ -41,6 +42,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(
         (
           await page.request.post(url, {
+            headers: { Origin: new URL(page.url()).origin },
             data: { action, revision, key: randomUUID() },
           })
         ).ok(),

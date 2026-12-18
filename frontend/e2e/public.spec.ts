@@ -51,7 +51,7 @@ test("life profile validates custom inputs, goes back and can be reopened and de
 }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Start practising" }).click();
-  const next = page.getByRole("button", { name: "Continue" });
+  const next = page.getByRole("button", { name: "Continue", exact: true });
   await page.getByLabel("Nickname").fill("Riya");
   await next.click();
   await expect(page.getByLabel("Financial life")).toBeChecked();

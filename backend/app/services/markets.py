@@ -6,8 +6,9 @@ from app.repositories import markets
 from app.schemas.markets import Command
 
 
-def execute(engine, owner, market, command):
+def execute(engine, credentials, market, command):
     with engine.begin() as db:
+        owner = credentials.owner(db, "practice")
         record = markets.lock(db, owner, market, VERSION)
         if record["version"] != VERSION:
             raise HTTPException(409, "Unsupported exercise version.")

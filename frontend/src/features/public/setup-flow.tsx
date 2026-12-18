@@ -126,8 +126,8 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
               <p>
                 Use a fictional nickname. Your setup is saved in this browser
                 and is visible to anyone who uses it. The planning API processes
-                fictional figures when you open the dashboard. Email and Google
-                accounts are coming later.
+                fictional figures when you open the dashboard. This setup stays
+                local when you sign in.
               </p>
               <Field
                 label="Nickname"

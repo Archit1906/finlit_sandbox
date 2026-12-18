@@ -52,7 +52,7 @@ export function Preferences() {
     <div className="finance hub">
       <header className="finance-header">
         <div>
-          <span>Guest workspace</span>
+          <span>Practice workspace</span>
           <h1>Settings</h1>
         </div>
       </header>
@@ -88,14 +88,16 @@ export function Preferences() {
         <div role="status">{notice}</div>
       </section>
       <section className="panel">
-        <h2>Guest data</h2>
+        <h2>Profiles and account access</h2>
         <p>
           Practice profiles live in this browser. Guest cookies grant access to
-          server records for up to 30 days. Clearing cookies removes access and
-          leaves those records on the server.
+          unclaimed records for up to 30 days. Clearing cookies removes guest
+          access and leaves those records on the server. Claimed records require
+          sign-in. Signing out leaves local profiles on this device.
         </p>
         <div className="hub-actions">
           <Link href="/login">Manage practice profiles</Link>
+          <Link href="/account">Account and sign out</Link>
           <Link href="/saved-simulations">Find saved simulations</Link>
         </div>
       </section>
@@ -166,7 +168,7 @@ export function Library({
     <div className="finance hub">
       <header className="finance-header hub-hide">
         <div>
-          <span>Guest workspace · Life Simulator</span>
+          <span>Practice workspace · Life Simulator</span>
           <h1>{view}</h1>
         </div>
         <div className="hub-actions">

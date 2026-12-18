@@ -35,6 +35,7 @@ for (const theme of ["light", "dark"] as const) {
     expect(
       (
         await page.request.post(url, {
+          headers: { Origin: new URL(page.url()).origin },
           data: { action: "open", source: "example", name: "Medical exercise" },
         })
       ).ok(),
@@ -56,6 +57,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(
         (
           await page.request.post(url, {
+            headers: { Origin: new URL(page.url()).origin },
             data: { action, revision, key: randomUUID() },
           })
         ).ok(),

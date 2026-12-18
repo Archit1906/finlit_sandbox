@@ -31,8 +31,7 @@ export function ProfileList() {
       <h1>Practice profiles</h1>
       <p>
         Open a profile saved in this browser. Anyone on this device with access
-        to this browser can use it. Email and Google sign-in are still in
-        development.
+        to this browser can use it. Signing in does not move local profiles.
       </p>
       {error ? (
         <p role="alert">

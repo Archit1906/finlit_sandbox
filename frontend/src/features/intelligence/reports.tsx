@@ -1,4 +1,5 @@
 "use client";
+import { privateRequest } from "../../lib/private-request";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,7 @@ type Report = Run & {
 };
 
 async function read<T>(path: string, body?: object): Promise<T> {
-  const res = await fetch(`/api/life${path}`, {
+  const res = await privateRequest(`/api/life${path}`, {
     cache: "no-store",
     ...(body
       ? {
@@ -76,7 +77,7 @@ async function read<T>(path: string, body?: object): Promise<T> {
     throw new Error(
       res.status === 409
         ? "Run changed. Refresh to compare the latest decision."
-        : "Could not load the exercise. Check your connection and guest access.",
+        : "Could not load the exercise. Check your connection and workspace.",
     );
   return res.json();
 }

@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     database_url: SecretStr = SecretStr("postgresql+psycopg://localhost:5432/finlit")
     cors_origins: list[str] = Field(default_factory=list)
+    auth_enabled: bool = False
+    app_origin: str = "http://127.0.0.1:3000"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     @field_validator("database_url")
@@ -31,6 +33,15 @@ class Settings(BaseSettings):
         if url.drivername != "postgresql+psycopg" or not url.database:
             raise ValueError("Expected a named PostgreSQL database with the psycopg driver")
         return value
+
+    @field_validator("app_origin")
+    @classmethod
+    def validate_origin(cls, origin: str) -> str:
+        cls.validate_origins([origin])
+        url = urlsplit(origin)
+        if url.scheme != "https" and url.hostname not in {"127.0.0.1", "localhost"}:
+            raise ValueError("HTTPS required outside loopback")
+        return origin
 
     @field_validator("cors_origins")
     @classmethod

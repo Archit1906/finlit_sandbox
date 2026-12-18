@@ -1,5 +1,11 @@
 # Proposed PostgreSQL schema
 
+## Phase 4.1 implemented schema
+
+Revision `0005_identity` adds app_users, user_identities, app_sessions, account_contexts, session_contexts and auth_limits. A UUID user owns a unique provider and subject pair through each identity. Student is the database default. Status and role are constrained. Session credentials are stored as SHA-256 digests of opaque random tokens. A partial unique index limits personal contexts to one per user and domain. Unique domain and owner pairs and composite foreign keys bind each claim receipt and each selection to the right user and session. The claimed_from reference preserves audit evidence.
+
+Revision `0006_passwordless` adds email_challenges and profile_drafts. Only successful consumption deletes a matching unexpired single-use challenge. Drafts are validated JSON copies with a per-user content fingerprint and source session. No existing financial, branch or learning records are rewritten. Neither migration supports automatic rollback. Removing claim links would reopen guest access. See [operations and retention](AUTHENTICATION_DECISION.md).
+
 Migration `0004_learning` adds `learning_attempts`. The identity sequence orders first answers and retries within each owner digest and content version. Each immutable attempt stores a question code, choice index, server verdict and request UUID. Uniqueness on owner and request prevents double counting. The learning history index supports guest progress reads. This table contains no life IDs, conversation text, credentials or financial postings. Expiry of browser access does not delete stored attempts.
 
 Phase 2 provides empty SQLAlchemy metadata and an Alembic environment. The following model guides future migrations. Use UUID primary keys, UTC timestamptz for instants and explicit simulation period/sequence for ordering.

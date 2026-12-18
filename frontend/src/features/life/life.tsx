@@ -1,4 +1,5 @@
 "use client";
+import { privateRequest } from "../../lib/private-request";
 import Link from "next/link";
 import { MentorDrawer } from "@/features/learning/mentor";
 import { useRouter } from "next/navigation";
@@ -49,7 +50,7 @@ type Run = Listing & {
 };
 
 async function request<T>(id = "", payload?: object): Promise<T> {
-  const response = await fetch(id ? `/api/life/${id}` : "/api/life", {
+  const response = await privateRequest(id ? `/api/life/${id}` : "/api/life", {
     cache: "no-store",
     ...(payload
       ? {

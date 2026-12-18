@@ -57,7 +57,11 @@ backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 12
 npm.cmd --prefix frontend run dev
 ```
 
-Open [FinLit Sandbox](http://127.0.0.1:3000) to compare the three payment choices. Choose **Start practising** to set up a fictional profile. Visit [Profiles](http://127.0.0.1:3000/login) to inspect saved choices, open the dashboard or practice markets, or delete a profile. Anyone with access to this browser can open local profiles. Email and Google authentication are planned.
+Open [FinLit Sandbox](http://127.0.0.1:3000) to compare the three payment choices. Choose **Start practising** to set up a fictional profile. Visit [Profiles](http://127.0.0.1:3000/login) to inspect saved choices, open the dashboard or practice markets, or delete a profile. Anyone with access to this browser can open local profiles.
+
+## Optional account sign-in
+
+Guest mode works without external providers. Existing installations need `npm.cmd --prefix frontend ci` and `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` before restarting both services. Keep the existing environment files. See [Auth.js setup and verification](docs/AUTHENTICATION_DECISION.md#setup) for Google, Resend, database permissions and the two server configurations. The [account page](http://127.0.0.1:3000/account) controls sign-out, separate workspace claims and unverified financial drafts. Use the same sign-in method each time.
 
 The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
 
@@ -97,7 +101,7 @@ $env:PLAYWRIGHT_CHANNEL='msedge'
 npm.cmd --prefix frontend run test:e2e
 ```
 
-Playwright starts its own development server on port 3100. After a successful build, `npm.cmd --prefix frontend start` serves production output. To run migrations against the configured database, use `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head`.
+Playwright starts its own development server on port 3100. Start the test API with `FINLIT_ENVIRONMENT=test` against a disposable database to allow the two loopback Playwright origins. [Identity test settings](docs/AUTHENTICATION_DECISION.md#verification) enable the optional callback test. After a successful build, `npm.cmd --prefix frontend start` serves production output. To run migrations against the configured database, use `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head`.
 
 ## Cross-browser quality checks
 

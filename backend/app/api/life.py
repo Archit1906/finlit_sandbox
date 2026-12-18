@@ -1,5 +1,3 @@
-from hashlib import sha256
-from secrets import token_urlsafe
 from typing import Literal
 from uuid import UUID
 
@@ -7,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import Field
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.services.access import Credentials
 from app.schemas.planning import Amount, Input
 from app.services.life import execute
 
@@ -44,15 +43,8 @@ class Fork(Input):
 
 def dispatch(request, response, run_id=None, command=None):
     response.headers["Cache-Control"] = "private, no-store"
-    token = request.cookies.get("finlit_life")
-    if not token:
-        if run_id is not None:
-            raise HTTPException(404, "Run unavailable.")
-        token = token_urlsafe(32)
-        response.set_cookie("finlit_life", token, httponly=True, samesite="strict",
-                            secure=request.app.state.production, max_age=2592000)
     try:
-        return execute(request.app.state.engine, sha256(token.encode()).hexdigest(), run_id, command)
+        return execute(request.app.state.engine, Credentials(request, response, run_id is None), run_id, command)
     except SQLAlchemyError as exc:
         raise HTTPException(503, "Simulation storage unavailable. Check PostgreSQL and migrations.") from exc
 

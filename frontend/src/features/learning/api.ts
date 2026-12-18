@@ -1,5 +1,6 @@
+import { privateRequest } from "../../lib/private-request";
 export async function read<T>(path: string, data?: object): Promise<T> {
-  const result = await fetch(
+  const result = await privateRequest(
     `/api/${path}`,
     data
       ? {

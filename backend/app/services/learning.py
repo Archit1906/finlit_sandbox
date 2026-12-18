@@ -1,12 +1,14 @@
 from fastapi import HTTPException
+from app.services.access import owned_run
 
 from app.engines import academy, life, mentor
 from app.repositories import learning, life as runs
 
 
-def study(engine, owner, command=None):
+def study(engine, credentials, command=None):
     result = {}
     with engine.begin() as db:
+        owner = credentials.owner(db, "learning")
         if command:
             item = academy.QUESTIONS.get(command.question)
             if command.version != academy.VERSION:
@@ -21,11 +23,10 @@ def study(engine, owner, command=None):
         return dict(**result, progress=learning.progress(db, owner, academy.VERSION))
 
 
-def context(engine, owner, run_id):
+def context(engine, credentials, run_id):
     with engine.begin() as db:
-        run = runs.owned(db, owner, run_id)
-        if not run:
-            raise HTTPException(404, "Run unavailable.")
+        owner = credentials.owner(db, "life")
+        run = owned_run(db, owner, run_id)
         if run["version"] != life.VERSION:
             raise HTTPException(409, "Exercise version unavailable.")
         return mentor.evidence(runs.entries(db, run_id))

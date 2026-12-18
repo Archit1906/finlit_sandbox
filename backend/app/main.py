@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.api.account import router as account_router
 from app.api.health import router
 from app.api.education import router as education_router
 from app.api.lab import router as lab_router
@@ -27,6 +28,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                   openapi_url="/openapi.json" if development else None, redoc_url=None)
     api.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                        allow_methods=["GET"], allow_credentials=False)
+    if not development and (any(not o.startswith("https://") for o in settings.cors_origins)
+                            or settings.auth_enabled and not settings.app_origin.startswith("https://")):
+        raise ValueError("Production requires HTTPS")
+    api.state.settings = settings
+    api.state.secure = not development or settings.app_origin.startswith("https://")
+
+    @api.middleware("http")
+    async def browser_boundary(request: Request, call_next):
+        origin = request.headers.get("origin")
+        account = request.url.path.startswith("/api/v1/account")
+        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+            allowed = {settings.app_origin}
+            if settings.environment == "test":
+                allowed.update({"http://127.0.0.1:3100", "http://127.0.0.1:3101"})
+            if ((origin is not None and origin not in allowed)
+                    or (not origin and (account or settings.auth_enabled or not development))
+                    or request.headers.get("sec-fetch-site") == "cross-site"
+                    or request.headers.get("content-type", "").split(";")[0] != "application/json"):
+                return JSONResponse({"error": {"code": "forbidden", "message": "Request denied."}},
+                                    status_code=403)
+        response = await call_next(request)
+        if account:
+            response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    api.include_router(account_router, prefix="/api/v1")
     api.include_router(router, prefix="/api/v1")
     api.include_router(education_router, prefix="/api/v1")
     api.include_router(lab_router, prefix="/api/v1")

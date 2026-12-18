@@ -1,14 +1,16 @@
 from decimal import Decimal
 from itertools import groupby
 from fastapi import HTTPException
+from app.services.access import owned_run
 
 from app.engines import life
 from app.repositories import life as repo
 from app.services.insights import inspect_run
 
 
-def execute(engine, owner, run_id, command=None):
+def execute(engine, credentials, run_id, command=None):
     with engine.begin() as db:
+        owner = credentials.owner(db, "life")
         if run_id is None:
             if command and command.action == "library":
                 result = []
@@ -25,9 +27,7 @@ def execute(engine, owner, run_id, command=None):
             initial = life.opening(*values)
             if repo.create(db, owner, run_id, command.name, life.VERSION):
                 repo.append(db, run_id, 0, run_id, "open", initial)
-        run = repo.owned(db, owner, run_id)
-        if not run:
-            raise HTTPException(404, "Run unavailable.")
+        run = owned_run(db, owner, run_id)
         if run["version"] != life.VERSION:
             raise HTTPException(409, "Exercise version unavailable.")
         entries = repo.entries(db, run_id)

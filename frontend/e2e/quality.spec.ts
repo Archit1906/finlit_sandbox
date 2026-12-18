@@ -95,6 +95,7 @@ test("Keyboard lookup opens assets, concepts and owned sessions", async ({
   expect(
     (
       await page.request.post(`/api/life/${id}`, {
+        headers: { Origin: new URL(page.url()).origin },
         data: { action: "open", source: "example", name: "Autumn practice" },
       })
     ).ok(),

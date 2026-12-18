@@ -130,3 +130,7 @@ Use frontend/src/components/ui for buttons, labeled fields, confirmation dialogs
 CurrencyValue accepts a backend-quantized INR decimal string with up to two fractional places. PercentageChange accepts a percentage-point string such as "1.24" for +1.24%. Both preserve integer precision. ChartFigure pairs a labeled visual with a summary, provenance and an expandable data table. Supply those elements from the same dataset. The reference route uses illustrative observations.
 
 The V2.0 base palette lives in globals.css. design-system.css adds semantic text, control-boundary and focus colours, type sizes, control and row dimensions, radii and motion durations. Use the ink variants for status text and reserve the original warning colour for graphics. The document follows the OS scheme until a user selects an override. A small pre-paint script restores the saved choice, and the native selector supports returning to System. Reduced motion zeroes the shared transition and dialog durations.
+
+## Phase 4.1 identity boundary
+
+The [approved Auth.js design](AUTHENTICATION_DECISION.md) supersedes earlier provider proposals. Next.js owns Google and email callbacks with a narrow PostgreSQL adapter. FastAPI independently verifies opaque sessions and account status in the same transaction as each protected operation. Ownership resolution supplies one domain digest to existing repositories. Neither frontend roles nor owner IDs grant access. Staff routes remain closed. Guest and signed-in mode share the same engines and retain separate journals.

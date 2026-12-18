@@ -1,3 +1,4 @@
+import { privateRequest } from "../../lib/private-request";
 import type { Tick } from "./quote-chart";
 export type Market = "stocks" | "crypto";
 export type Quote = Tick & {
@@ -78,7 +79,7 @@ export type Account = {
 };
 export type Action = { action: string; [field: string]: string | number };
 export async function call<T>(market: Market, body?: Action): Promise<T> {
-  const response = await fetch(`/api/markets/${market}`, {
+  const response = await privateRequest(`/api/markets/${market}`, {
     cache: "no-store",
     ...(body
       ? {
