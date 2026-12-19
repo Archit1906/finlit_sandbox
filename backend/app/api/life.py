@@ -20,6 +20,14 @@ class Start(Input):
     debt: Amount = "0"
 
 
+class ProfileStart(Input):
+    action: Literal["open"]
+    source: Literal["account"]
+    name: str = Field(max_length=48, pattern=r"\S")
+    profile_id: UUID
+    version: int = Field(strict=True, ge=1, le=2147483647)
+
+
 class Move(Input):
     action: Literal["advance", "savings", "sale", "credit", "loan"]
     revision: int = Field(strict=True, ge=0)
@@ -65,7 +73,7 @@ def read(request: Request, response: Response, run_id: UUID):
 
 
 @router.post("/{run_id}")
-def update(request: Request, response: Response, run_id: UUID, command: Start | Move):
+def update(request: Request, response: Response, run_id: UUID, command: Start | ProfileStart | Move):
     return dispatch(request, response, run_id, command)
 
 

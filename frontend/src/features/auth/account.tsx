@@ -120,6 +120,11 @@ export function Account() {
               Sign out everywhere
             </Button>
           </div>
+          <h2>Financial profiles</h2>
+          <p>
+            <Link href="/profile">Manage saved profiles</Link> ·{" "}
+            <Link href="/onboarding">Create a profile</Link>
+          </p>
           <h2>Practice workspaces</h2>
           <p>
             Each sign-in starts with your personal workspaces. Switching changes

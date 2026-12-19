@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 from app.engines import life, insights
-from app.repositories import life as repo
+from app.repositories import life as repo, profiles
 
 
 def inspect_run(db, owner, run, entries, command):
@@ -22,6 +22,7 @@ def inspect_run(db, owner, run, entries, command):
     name = f'{run["name"][:31]} · {command.choice} branch'
     if not repo.create(db, owner, command.key, name, run["version"]):
         raise HTTPException(409, "Branch identifier unavailable.")
+    profiles.inherit(db, run["id"], command.key)
     repo.link(db, command.key, run["id"], command.revision, index - 1, command.choice)
     # Copy only the prefix. Recompute each eligible command through the source cursor.
     replayed = list(entries[:index])

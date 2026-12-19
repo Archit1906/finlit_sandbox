@@ -1,6 +1,13 @@
 import { amounts, amountKeys, modes, type Setup } from "./profiles";
 import { CurrencyValue } from "@/components/financial/values";
-export function Review({ setup }: { setup: Setup }) {
+import type { Preferences } from "../finance/profiles";
+export function Review({
+  setup,
+  preferences,
+}: {
+  setup: Setup;
+  preferences?: Preferences;
+}) {
   return (
     <dl className="setup-review">
       <div>
@@ -17,15 +24,41 @@ export function Review({ setup }: { setup: Setup }) {
             <dt>Persona</dt>
             <dd>{setup.persona}</dd>
           </div>
-          {amountKeys.map((key) => (
-            <div key={key}>
-              <dt>{amounts[key]}</dt>
-              <dd>
-                <CurrencyValue amount={setup[key]} />
-              </dd>
-            </div>
-          ))}
-          {setup.persona === "Custom profile" && (
+          {amountKeys
+            .filter((key) => !preferences || key !== "expenses")
+            .map((key) => (
+              <div key={key}>
+                <dt>{amounts[key]}</dt>
+                <dd>
+                  <CurrencyValue amount={setup[key]} />
+                </dd>
+              </div>
+            ))}
+          {preferences && (
+            <>
+              <div>
+                <dt>Essential expenses</dt>
+                <dd>
+                  <CurrencyValue amount={preferences.essential} />
+                </dd>
+              </div>
+              <div>
+                <dt>Discretionary expenses</dt>
+                <dd>
+                  <CurrencyValue amount={preferences.discretionary} />
+                </dd>
+              </div>
+              <div>
+                <dt>Duration preference</dt>
+                <dd>{preferences.duration_days} days</dd>
+              </div>
+              <div>
+                <dt>Assistance</dt>
+                <dd>{preferences.assistance}</dd>
+              </div>
+            </>
+          )}
+          {!preferences && setup.persona === "Custom profile" && (
             <>
               <div>
                 <dt>Age</dt>

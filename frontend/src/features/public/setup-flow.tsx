@@ -4,6 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import {
+  directory,
+  settings,
+  write,
+  requestKey,
+  type Profile,
+  type Preferences,
+} from "../finance/profiles";
 import { Review } from "./review";
 import {
   initial,
@@ -37,9 +45,53 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
-  const life = setup.mode === modes[0];
+  const [session, setSession] = useState<string | null>();
+  const [editing, setEditing] = useState<Profile>();
+  const [local, setLocal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [preferences, setPreferences] = useState<Preferences>({
+    essential: "",
+    discretionary: "",
+    duration_days: 7,
+    assistance: "On demand",
+  });
+  const receipt = useRef<{ body: string; key: string } | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
-    if (register) return;
+    const abort = new AbortController();
+    const edit = register
+      ? null
+      : new URLSearchParams(location.search).get("edit");
+    directory(abort.signal)
+      .then((data) => {
+        if (abort.signal.aborted) return;
+        if (edit) {
+          const item = data?.profiles.find(
+            (p) => p.id === edit && p.state === "available",
+          );
+          if (!item) throw Error();
+          setEditing(item);
+          setSetup(settings(item.setup));
+          const { essential, discretionary, duration_days, assistance } =
+            item.setup;
+          setPreferences({
+            essential,
+            discretionary,
+            duration_days,
+            assistance,
+          });
+        }
+        setSession(data?.session_id ?? null);
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setUnavailable(true);
+      });
+    return () => abort.abort();
+  }, [register]);
+  const life = setup.mode === modes[0];
+  const account = !!session && life && !local;
+  useEffect(() => {
+    if (register || new URLSearchParams(location.search).has("edit")) return;
     try {
       const name = sessionStorage.getItem(draftKey);
       if (name?.trim() && name.length <= 40) {
@@ -60,8 +112,9 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
     setSetup({ ...setup, ...values });
     setError("");
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     if (step === 0) {
       const name = setup.name.trim();
       if (!name) {
@@ -78,6 +131,10 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
         return;
       }
       update({ name });
+      if (editing) {
+        move(2);
+        return;
+      }
     }
     if (step === 4 && !setup.goals.length) {
       setError("Select at least one goal.");
@@ -85,8 +142,44 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
     }
     if (step === 5) {
       try {
-        setSavedId(saveProfile(setup));
-      } catch {
+        if (account && session) {
+          setSaving(true);
+          const {
+            name,
+            persona,
+            income,
+            savings,
+            debt,
+            goals,
+            risk,
+            difficulty,
+          } = setup;
+          const values = {
+            name,
+            persona,
+            income,
+            savings,
+            debt,
+            goals,
+            risk,
+            difficulty,
+            ...preferences,
+          };
+          const result = await write(
+            session,
+            editing
+              ? { profile: editing, command: { action: "edit", setup: values } }
+              : { setup: values },
+            requestKey(receipt, values),
+          );
+          setSavedId(result.id);
+        } else setSavedId(saveProfile(setup));
+      } catch (reason) {
+        setSaving(false);
+        if (account && reason instanceof Error) {
+          setError(reason.message);
+          return;
+        }
         setError(
           "Could not save this profile. Check your entries and browser storage, then retry.",
         );
@@ -95,6 +188,32 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
     }
     move(step === 1 && !life ? 5 : step + 1);
   }
+  if (unavailable)
+    return (
+      <section className="public-wrap setup-flow">
+        <h1>Profile unavailable</h1>
+        <p role="alert">Check your session or open a different profile.</p>
+        <Button onClick={() => location.reload()}>Retry</Button>{" "}
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setUnavailable(false);
+            setSession(null);
+            setLocal(true);
+          }}
+        >
+          Continue as guest
+        </Button>{" "}
+        <Link href="/profile">Profiles</Link>
+      </section>
+    );
+  if (session === undefined)
+    return (
+      <section className="public-wrap setup-flow">
+        <h1>{titles[0]}</h1>
+        <p role="status">Checking profile access…</p>
+      </section>
+    );
   return (
     <section className="public-wrap setup-flow">
       {step > 0 && step < 6 && (
@@ -104,17 +223,25 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
         </p>
       )}
       <h1 tabIndex={-1} ref={heading}>
-        {titles[step]}
+        {editing && step === 0 ? "Edit account profile" : titles[step]}
       </h1>
       {step === 6 ? (
         <>
           <p>
-            Your practice profile is saved in this browser. You can review it
-            under Practice profiles.
+            {account
+              ? "Saved to your account. Existing simulations keep their original versions."
+              : "Your practice profile is saved in this browser. You can review it under Practice profiles."}
           </p>
           <div className="actions">
-            <Link href={destination(setup.mode, savedId)} className="action">
-              {life ? "Open dashboard" : "Open practice market"}
+            <Link
+              href={account ? "/profile" : destination(setup.mode, savedId)}
+              className="action"
+            >
+              {account
+                ? "Manage account profiles"
+                : life
+                  ? "Open dashboard"
+                  : "Open practice market"}
             </Link>
             <Link href="/login">Practice profiles</Link>
           </div>
@@ -124,10 +251,9 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
           {step === 0 && (
             <>
               <p>
-                Use a fictional nickname. Your setup is saved in this browser
-                and is visible to anyone who uses it. The planning API processes
-                fictional figures when you open the dashboard. This setup stays
-                local when you sign in.
+                {session
+                  ? "Use fictional details only. Financial life profiles can be saved to your account."
+                  : "Use a fictional nickname. Guest profiles are visible to anyone using this browser."}
               </p>
               <Field
                 label="Nickname"
@@ -162,6 +288,16 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
                   </label>
                 ))}
               </fieldset>
+              {session && life && (
+                <label className="choices">
+                  <input
+                    type="checkbox"
+                    checked={local}
+                    onChange={(e) => setLocal(e.target.checked)}
+                  />{" "}
+                  Save only in this browser as a guest profile
+                </label>
+              )}
             </>
           )}
           {step === 2 && (
@@ -201,20 +337,45 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
                 Enter zero where appropriate.
               </p>
               <div className="setup-fields">
-                {amountKeys.map((key) => (
-                  <Field
-                    key={key}
-                    required
-                    inputMode="decimal"
-                    autoComplete="off"
-                    pattern={moneyPattern}
-                    title="Use 1 to 12 digits and up to two decimal places."
-                    label={`${amounts[key]} (₹)`}
-                    value={setup[key]}
-                    onChange={(event) => update({ [key]: event.target.value })}
-                  />
-                ))}
-                {setup.persona === "Custom profile" && (
+                {amountKeys
+                  .filter((key) => !account || key !== "expenses")
+                  .map((key) => (
+                    <Field
+                      key={key}
+                      required
+                      inputMode="decimal"
+                      autoComplete="off"
+                      pattern={moneyPattern}
+                      title="Use 1 to 12 digits and up to two decimal places."
+                      label={`${account && key === "savings" ? "Starting capital" : account && key === "debt" ? "Opening liabilities" : amounts[key]} (₹)`}
+                      value={setup[key]}
+                      onChange={(event) =>
+                        update({ [key]: event.target.value })
+                      }
+                    />
+                  ))}
+                {account &&
+                  (["essential", "discretionary"] as const).map((key) => (
+                    <Field
+                      key={key}
+                      required
+                      pattern={moneyPattern}
+                      inputMode="decimal"
+                      label={
+                        key === "essential"
+                          ? "Essential monthly expenses (₹)"
+                          : "Discretionary monthly expenses (₹)"
+                      }
+                      value={preferences[key]}
+                      onChange={(e) =>
+                        setPreferences({
+                          ...preferences,
+                          [key]: e.target.value,
+                        })
+                      }
+                    />
+                  ))}
+                {!account && setup.persona === "Custom profile" && (
                   <>
                     <Field
                       required
@@ -269,6 +430,47 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
                   </select>
                 </label>
               </div>
+              {account && (
+                <>
+                  <div className="setup-fields">
+                    <Field
+                      type="number"
+                      label="Preferred simulation duration (days)"
+                      min={1}
+                      max={36500}
+                      required
+                      value={preferences.duration_days || ""}
+                      onChange={(e) =>
+                        setPreferences({
+                          ...preferences,
+                          duration_days: Number(e.target.value),
+                        })
+                      }
+                    />
+                    <label className="field">
+                      Assistance
+                      <select
+                        className="control"
+                        value={preferences.assistance}
+                        onChange={(e) =>
+                          setPreferences({
+                            ...preferences,
+                            assistance: e.target.value,
+                          })
+                        }
+                      >
+                        {["Guided", "On demand", "Minimal"].map((item) => (
+                          <option key={item}>{item}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <p>
+                    These preferences are saved for future simulations. The
+                    medical exercise lasts seven days.
+                  </p>
+                </>
+              )}
               <fieldset className="choices">
                 <legend>Choose one or more goals</legend>
                 {goals.map((goal) => (
@@ -293,9 +495,16 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
           {step === 5 && (
             <>
               <p>
-                Check your choices before saving this setup in your browser.
+                {account
+                  ? editing
+                    ? "Save a new version. Existing runs and separately saved plans stay unchanged."
+                    : "Save this setup to your account and make it active."
+                  : "Check your choices before saving this setup in your browser."}
               </p>
-              <Review setup={setup} />
+              <Review
+                setup={setup}
+                preferences={account ? preferences : undefined}
+              />
             </>
           )}
           {error && step !== 0 && (
@@ -307,17 +516,30 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
             {step > 0 && (
               <Button
                 variant="secondary"
-                onClick={() => move(step === 5 && !life ? 1 : step - 1)}
+                disabled={saving}
+                onClick={() =>
+                  move(
+                    editing && step === 2
+                      ? 0
+                      : step === 5 && !life
+                        ? 1
+                        : step - 1,
+                  )
+                }
               >
                 Back
               </Button>
             )}
-            <Button type="submit">
-              {step === 5
-                ? "Save profile"
-                : step === 4 || (step === 1 && !life)
-                  ? "Review setup"
-                  : "Continue"}
+            <Button type="submit" disabled={saving}>
+              {saving
+                ? "Saving…"
+                : step === 5
+                  ? editing
+                    ? "Save new version"
+                    : "Save profile"
+                  : step === 4 || (step === 1 && !life)
+                    ? "Review setup"
+                    : "Continue"}
             </Button>
             {step === 0 && <Link href="/login">Open a saved profile</Link>}
           </div>

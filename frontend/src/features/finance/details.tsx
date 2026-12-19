@@ -34,14 +34,14 @@ export function Details({
     return (
       <section className="panel detail-panel">
         <h2>Starting profile</h2>
-        <Review setup={context.setup} />
+        <Review setup={context.setup} preferences={context.current?.setup} />
         <p>
           Original setup values are shown here. The saved budget and goals can
           be edited separately.
         </p>
         <div className="actions">
           <Link href="/register">Create another profile</Link>
-          <Link href="/login">Manage profiles</Link>
+          <Link href="/login">Manage guest profiles</Link>
         </div>
       </section>
     );

@@ -1,5 +1,21 @@
 # Technical architecture
 
+## Phase 4.2 account profiles
+
+FastAPI owns financial profiles. Next forwards `/api/account/profiles` through the existing account rewrite. All endpoints require a verified session. Mutations additionally require the matching session marker, same-origin JSON and a UUID request key. Each command takes an owner-scoped PostgreSQL transaction lock, checks its receipt, verifies ownership and expected version, and commits the requested changes and receipt together. Replaying the same key returns the same profile ID and version. Reusing it for another command conflicts. Reads exclude deleted profiles.
+
+| Method | Path under /api/v1/account/profiles | Result |
+|---|---|---|
+| GET | collection | Available and archived profiles, active flag and session marker |
+| POST | collection | Create version 1 and make it active |
+| GET | /{id} | Current setup, planning override, status and usage |
+| GET | /{id}/versions | Newest-first frozen history |
+| POST | /{id} | Typed edit, plan, duplicate, select, archive, restore or delete command |
+
+The planning UI sends category amounts and targets to the existing server summary engine. Without a saved plan, it uses both opening expense categories and the profile's selected goals. Saving a plan appends a version. Later setup edits preserve the separately saved plan. A duplicate begins at version 1 and stays inactive. Selection is account-wide. An explicit guest or example view is tab-local and leaves the saved account selection intact. Unverified draft copies from Phase 4.1 remain separate.
+
+For `POST /api/v1/life/{id}`, source `account` accepts a profile UUID and version in place of browser amounts. Creation, ownership, version validation, the frozen link and balanced journal opening share a transaction. New runs require the current available version. A retry against an existing run checks the original link. Replay branches inherit it. No account profile can fund market practice.
+
 ## Phase 4.0 architecture review
 
 The [verified baseline and proposed dependencies](PHASE_4_BASELINE_AUDIT.md) distinguish the seven current PostgreSQL tables from the target schema. Local profiles and the three cookie domains have separate ownership boundaries. Preserve legacy IDs, journal ordering and versioned semantics during future integration. Identity, claim rules, monetary policy and cutover remain review decisions. No Phase 4 runtime changes have been made.

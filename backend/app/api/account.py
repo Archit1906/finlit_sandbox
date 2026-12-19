@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request, Response
 from pydantic import Field, model_validator
 
 from app.schemas.planning import Amount, Input
+from app.schemas.profiles import Difficulty, GoalChoice, Persona, Risk
 from app.services import access
 
 router = APIRouter(prefix="/account", tags=["account"])
@@ -25,18 +26,16 @@ class SignOut(Input):
 class Draft(Input):
     name: str = Field(min_length=1, max_length=40, pattern=r"\S")
     mode: Literal["Financial life"]
-    persona: Literal["College student", "Fresh graduate", "Working professional",
-                     "Freelancer", "Family breadwinner", "Entrepreneur", "Custom profile"]
+    persona: Persona
     income: Amount
     savings: Amount
     expenses: Amount
     debt: Amount
     age: str = Field(pattern=r"^([1-9][0-9]{0,2})?$")
     dependents: str = Field(pattern=r"^([0-9]{1,2})?$")
-    risk: Literal["Low", "Moderate", "High"]
-    difficulty: Literal["Beginner", "Intermediate", "Advanced", "Expert"]
-    goals: list[Literal["Emergency fund", "Vehicle", "Home", "Debt repayment",
-                        "Higher education", "Retirement"]] = Field(min_length=1, max_length=6)
+    risk: Risk
+    difficulty: Difficulty
+    goals: list[GoalChoice] = Field(min_length=1, max_length=6)
 
     @model_validator(mode="after")
     def validate_persona(self):

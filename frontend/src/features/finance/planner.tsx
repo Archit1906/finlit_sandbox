@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { requestKey, write } from "./profiles";
+import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { CurrencyValue as Money } from "@/components/financial/values";
@@ -23,6 +24,7 @@ export function Planner({
   summary: Summary;
   onSave: (value: { context: Context; summary: Summary }) => void;
 }) {
+  const receipt = useRef<{ body: string; key: string } | null>(null);
   const budget = section === "budget";
   const [draft, setDraft] = useState<Plan>(context.plan);
   const [message, setMessage] = useState("");
@@ -49,6 +51,40 @@ export function Planner({
     setError("");
     try {
       const result = await summarize(context, draft);
+      if (context.current) {
+        if (!context.account) throw Error("Sign in again to save this plan.");
+        const saved = await write(
+          context.account.session_id,
+          {
+            profile: context.current,
+            command: { action: "plan", plan: draft },
+          },
+          requestKey(receipt, { version: context.current.version, draft }),
+        );
+        const current = {
+          ...context.current,
+          plan: draft,
+          version: saved.version,
+        };
+        onSave({
+          context: {
+            ...context,
+            current,
+            account: {
+              ...context.account,
+              profiles: context.account.profiles.map((p) =>
+                p.id === saved.id ? current : p,
+              ),
+            },
+            plan: draft,
+          },
+          summary: result,
+        });
+        setMessage(
+          "Plan saved to your account. Existing simulations stay unchanged.",
+        );
+        return;
+      }
       const key = planKey(context.id);
       const raw = JSON.stringify(draft);
       if (

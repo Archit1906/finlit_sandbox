@@ -1,5 +1,20 @@
 # Proposed PostgreSQL schema
 
+## Phase 4.2 financial profiles
+
+Migration `0007_profiles` is additive. It leaves all existing runs, identity rows and guest cookies untouched. Deploy the migration before the API. Keep the schema in place for rollback until provenance and retention have been reviewed.
+
+| Table | Storage and constraints |
+|---|---|
+| financial_profiles | UUID, app_users owner, current version, creation and modification instants, state and selection. A partial unique index permits at most one active profile per user. Only available records can be active. |
+| financial_profile_versions | Append-only JSONB snapshot keyed by profile and version. A deferred foreign key ensures the profile head always exists at commit. Each entry contains a validated fictional setup and optional planning override. |
+| profile_requests | Immutable receipt keyed by user and command UUID. The fingerprint covers the target and typed command. Composite keys constrain ownership and version. |
+| life_profile_inputs | One immutable association per account-based life run or branch, referencing the exact profile version. Legacy and example runs keep their journal openings. |
+
+The setup stores non-negative virtual INR strings validated to twelve integer and two fractional digits, then normalized through Decimal to paise. Savings represent starting cash and debt represents opening liabilities. Income, essential and discretionary expenses are monthly. Persona, difficulty, risk, goal choices, preferred days (1–36,500) and assistance accompany the amounts. The account form omits age, dependents and personal banking data. Custom budget allocations and target details use the existing planning contract. No medical exercise duration or cash-flow rule changes.
+
+Deletion hides an unused profile and preserves its versions and receipts. Any simulation link blocks deletion. Archive and restore preserve access to version history. Updates and deletes on versions, receipts and run links are rejected by database triggers. No purge policy is implied.
+
 ## Phase 4.1 implemented schema
 
 Revision `0005_identity` adds app_users, user_identities, app_sessions, account_contexts, session_contexts and auth_limits. A UUID user owns a unique provider and subject pair through each identity. Student is the database default. Status and role are constrained. Session credentials are stored as SHA-256 digests of opaque random tokens. A partial unique index limits personal contexts to one per user and domain. Unique domain and owner pairs and composite foreign keys bind each claim receipt and each selection to the right user and session. The claimed_from reference preserves audit evidence.

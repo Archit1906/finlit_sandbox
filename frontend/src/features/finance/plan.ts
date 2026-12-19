@@ -1,3 +1,4 @@
+import { settings, type Directory } from "./profiles";
 import { initial, loadProfiles, type Setup } from "@/features/public/profiles";
 
 export type Allocation = {
@@ -62,10 +63,37 @@ export function blankGoal(name = ""): Goal {
   return { name, target: "0", saved: "0", deadline: "" };
 }
 export const planKey = (id: string) => `finlit.plan.v1.${id}`;
-export function getContext(id: string) {
-  const profiles = loadProfiles().filter(
-    (profile) => profile.setup.mode === "Financial life",
+export function getContext(id: string, account: Directory | null) {
+  const current = account?.profiles.find(
+    (p) => p.state === "available" && id === `account:${p.id}`,
   );
+  let profiles: ReturnType<typeof loadProfiles> = [];
+  try {
+    profiles = loadProfiles().filter(
+      (p) => p.setup.mode === "Financial life" && !p.id.startsWith("account:"),
+    );
+  } catch {
+    if (!account) throw Error("Browser storage unavailable.");
+  }
+  if (current) {
+    const setup = settings(current.setup);
+    const plan: Plan = current.plan ?? {
+      allocations: [
+        {
+          category: "Essential expenses",
+          kind: "Expense",
+          amount: current.setup.essential,
+        },
+        {
+          category: "Discretionary expenses",
+          kind: "Expense",
+          amount: current.setup.discretionary,
+        },
+      ],
+      goals: setup.goals.map(blankGoal),
+    };
+    return { id, profiles, setup, plan, raw: null, current, account };
+  }
   const setup =
     id === "example"
       ? example
@@ -89,7 +117,7 @@ export function getContext(id: string) {
           ],
           goals: setup.goals.map(blankGoal),
         };
-  return { id, profiles, setup, plan, raw };
+  return { id, profiles, setup, plan, raw, current, account };
 }
 export type Context = ReturnType<typeof getContext>;
 export async function summarize(

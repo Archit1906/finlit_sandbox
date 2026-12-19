@@ -1,0 +1,195 @@
+import AxeBuilder from "@axe-core/playwright";
+import { test, expect, type Page } from "@playwright/test";
+import { Pool } from "pg";
+import { randomToken, storage } from "../src/features/auth/adapter";
+
+async function audit(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    results.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+  ).toEqual([]);
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test(`Account profiles and frozen runs in ${theme}`, async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(120000);
+    page.setDefaultTimeout(10000);
+    const url = process.env.FINLIT_IDENTITY_TEST_DB;
+    test.skip(!url, "Requires a disposable profile database");
+    if (
+      !url ||
+      url !== process.env.AUTH_DATABASE_URL ||
+      !baseURL ||
+      baseURL !== process.env.AUTH_URL
+    )
+      throw Error("Check test database and origin");
+    const pool = new Pool({ connectionString: url });
+    const auth = storage(pool, "");
+    const email = `${randomToken()}@example.test`;
+    auth.verify("email", email, email);
+    try {
+      const user = await auth.adapter.createUser?.({
+        id: crypto.randomUUID(),
+        email,
+        emailVerified: new Date(),
+        name: "Student",
+      });
+      if (!user) throw Error("Missing test user");
+      const userId = user.id;
+      async function connect(tab: Page) {
+        const sessionToken = randomToken();
+        await auth.adapter.createSession?.({
+          sessionToken,
+          userId,
+          expires: new Date(Date.now() + 3600000),
+        });
+        await tab.context().addCookies([
+          {
+            url: baseURL,
+            name: "finlit_session",
+            value: sessionToken,
+            httpOnly: true,
+            sameSite: "Lax",
+          },
+        ]);
+      }
+      await connect(page);
+      await page.setViewportSize({
+        width: theme === "light" ? 1440 : 320,
+        height: 900,
+      });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true });
+      const next = button("Continue");
+      await page.goto("/onboarding");
+      await page.getByLabel("Nickname").fill("Mira");
+      await next.press("Enter");
+      await next.click();
+      await page.getByLabel("Custom profile").check();
+      await next.click();
+      for (const [label, amount] of [
+        ["Monthly income", "12345.67"],
+        ["Starting capital", "40000.01"],
+        ["Opening liabilities", "2.22"],
+        ["Essential monthly", "3000"],
+        ["Discretionary monthly", "1000.01"],
+      ])
+        await page.getByLabel(label).fill(amount);
+      await audit(page);
+      await next.click();
+      await page.getByLabel("Home", { exact: true }).check();
+      await page.getByLabel("Preferred simulation duration").fill("90");
+      await page
+        .getByRole("combobox", { name: "Assistance" })
+        .selectOption("Guided");
+      await button("Review setup").click();
+      await button("Save profile").click();
+      await page.getByRole("link", { name: "Manage account profiles" }).click();
+      await expect(page.getByText("Mira · v1", { exact: true })).toBeVisible();
+      await page.getByText("Version history", { exact: true }).press("Enter");
+      await expect(page.getByText(/Version 1 ·/).first()).toBeVisible();
+      await audit(page);
+      expect(
+        await page.evaluate(() =>
+          Object.keys(localStorage).filter(
+            (k) =>
+              k.startsWith("finlit.practice.") || k.startsWith("finlit.plan."),
+          ),
+        ),
+      ).toEqual([]);
+      const other = await browser.newPage({ baseURL });
+      other.setDefaultTimeout(10000);
+      try {
+        await connect(other);
+        await other.goto("/simulation/new");
+        await expect(
+          other.getByLabel("Opening balances").locator("option:checked"),
+        ).toContainText("Mira");
+        await other.getByText("Start run", { exact: true }).click();
+        await expect(other.locator(".life-strip")).toContainText("40,000.01");
+        await page.getByRole("link", { name: "Edit profile" }).click();
+        await next.click();
+        await next.click();
+        await page.getByLabel("Starting capital").fill("50000");
+        await next.click();
+        await button("Review setup").click();
+        await button("Save new version").click();
+        await page
+          .getByRole("link", { name: "Manage account profiles" })
+          .click();
+        await expect(
+          page.getByText("Mira · v2", { exact: true }),
+        ).toBeVisible();
+        await other.reload();
+        await expect(
+          other.getByText(/Frozen account profile · Mira · v1/),
+        ).toBeVisible();
+        await expect(other.locator(".life-strip")).toContainText("40,000.01");
+        await button("Duplicate").click();
+        await page.getByText("Mira (copy) · v1", { exact: true }).waitFor();
+        await button("Make active").click();
+        await expect(
+          page.getByLabel("Life profile").locator("option:checked"),
+        ).toContainText("Mira (copy)");
+        await other.goto("/profile");
+        await expect(
+          other.getByLabel("Life profile").locator("option:checked"),
+        ).toContainText("Mira (copy)");
+        const copy = page
+          .getByRole("article")
+          .filter({ hasText: "Mira (copy)" });
+        await copy.getByRole("button", { name: "Archive" }).click();
+        await copy.getByRole("button", { name: "Restore" }).waitFor();
+        await copy.getByRole("button", { name: "Delete profile" }).click();
+        await button("Delete").click();
+        await expect(
+          page.getByText("Mira (copy) · v1", { exact: true }),
+        ).toHaveCount(0);
+        await expect(
+          page.getByText("Mira · v2", { exact: true }),
+        ).toBeVisible();
+        await button("Make active").click();
+        await expect(
+          page.getByLabel("Life profile").locator("option:checked"),
+        ).toContainText("Mira · v2");
+        await page.goto("/budget");
+        await page.getByLabel("Amount (₹)").first().fill("101.23");
+        await button("Save plan").click();
+        await expect(
+          page.getByText(/Plan saved to your account/),
+        ).toBeVisible();
+        await other.goto("/budget");
+        await expect(other.getByLabel("Amount (₹)").first()).toHaveValue(
+          "101.23",
+        );
+        await expect(
+          other.getByText(/Account profile · Version 3/),
+        ).toBeVisible();
+        expect(
+          await page.evaluate(() =>
+            Object.keys(localStorage).filter((key) =>
+              key.startsWith("finlit.plan."),
+            ),
+          ),
+        ).toEqual([]);
+      } finally {
+        await other.context().close();
+      }
+    } finally {
+      await pool.end();
+    }
+  });
+}

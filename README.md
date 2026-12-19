@@ -67,6 +67,14 @@ The [foundation verification page](http://127.0.0.1:3000/foundation) links to [A
 
 ## Configuration
 
+### Financial profiles
+
+Upgrade through `0007_profiles` and restart both services. After signing in, choose [New profile](http://127.0.0.1:3000/onboarding) and select Financial life. Provide fictional INR amounts, goals and preferences. Saving activates the new profile. Use [Financial Profile](http://127.0.0.1:3000/profile) to edit, duplicate, switch, inspect versions, archive, restore or remove an unused profile. Saved budget and target changes also create versions. Removing an unused profile hides it and retains history. Archive profiles linked to runs.
+
+In [New simulation](http://127.0.0.1:3000/simulation/new), check the account profile and version before starting. The seven-day exercise uses opening cash and debt only. Expand the frozen profile in a run to review its assumptions. Guest profiles remain browser-local. No local profile is automatically uploaded.
+
+### Environment
+
 | Variable | Consumer | Meaning |
 |---|---|---|
 | NEXT_PUBLIC_API_BASE_URL | Next.js | Public HTTP(S) endpoint including /api/v1. Baked into the verification link during production build. |

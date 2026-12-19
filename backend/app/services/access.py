@@ -77,6 +77,7 @@ class Credentials:
     request: Request
     response: Response
     bootstrap: bool = False
+    actor: dict | None = None
 
     def owner(self, db, domain):
         owner = self._resolve(db, domain)
@@ -90,7 +91,8 @@ class Credentials:
     def _resolve(self, db, domain):
         key = session_key(self.request)
         if key is not None:
-            return account_context(db, identity(db, key), domain)
+            self.actor = identity(db, key)
+            return account_context(db, self.actor, domain)
         name = "finlit_" + domain
         value = self.request.cookies.get(name)
         if value and not repo.lock_guest(db, domain, digest(value)):

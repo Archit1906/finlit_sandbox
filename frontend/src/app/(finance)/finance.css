@@ -347,3 +347,37 @@
 .finance .plan-row input {
   box-sizing: border-box;
 }
+.profile-manager,
+.profile-snapshot {
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.profile-manager article {
+  padding-block: 18px;
+  border-top: 1px solid var(--border);
+}
+.profile-manager details {
+  margin-block: 12px;
+}
+.profile-manager .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.profile-manager .finance-header .action {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 16px;
+}
+.profile-snapshot summary {
+  cursor: pointer;
+  min-height: 28px;
+}
+.profile-snapshot .setup-review > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 8px;
+}

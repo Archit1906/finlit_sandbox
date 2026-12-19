@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.api.profiles import router as profiles_router
 from app.api.account import router as account_router
 from app.api.health import router
 from app.api.education import router as education_router
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response.headers["Cache-Control"] = "private, no-store"
         return response
 
+    api.include_router(profiles_router, prefix="/api/v1")
     api.include_router(account_router, prefix="/api/v1")
     api.include_router(router, prefix="/api/v1")
     api.include_router(education_router, prefix="/api/v1")

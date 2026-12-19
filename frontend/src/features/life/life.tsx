@@ -3,7 +3,15 @@ import { privateRequest } from "../../lib/private-request";
 import Link from "next/link";
 import { MentorDrawer } from "@/features/learning/mentor";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useState } from "react";
+import { Review } from "../public/review";
+import {
+  directory,
+  settings,
+  requestKey,
+  type Directory,
+  type Snapshot,
+} from "../finance/profiles";
+import { useEffect, useEffectEvent, useState, useRef } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -37,6 +45,7 @@ const methods = {
 type Method = keyof typeof methods;
 const options = Object.keys(methods) as Method[];
 type Run = Listing & {
+  snapshot?: Snapshot;
   revision: number;
   date: string;
   status: string;
@@ -82,6 +91,7 @@ function Failure({ message }: { message: string }) {
 export function Life({ id, view }: { id?: string; view?: string }) {
   const [run, setRun] = useState<Run>();
   const [list, setList] = useState<Listing[]>();
+  const [account, setAccount] = useState<Directory | null>(null);
   const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -91,11 +101,23 @@ export function Life({ id, view }: { id?: string; view?: string }) {
         const data = await request<Run>(id);
         if (active) setRun(data);
       } else {
-        const data = await request<Listing[]>();
+        const [data, saved] = await Promise.all([
+          request<Listing[]>(),
+          directory(),
+        ]);
         if (active) {
-          setProfiles(
-            loadProfiles().filter((p) => p.setup.mode === "Financial life"),
-          );
+          setAccount(saved);
+          try {
+            setProfiles(
+              loadProfiles().filter(
+                (p) =>
+                  p.setup.mode === "Financial life" &&
+                  !p.id.startsWith("account:"),
+              ),
+            );
+          } catch {
+            if (!saved) throw Error("Browser storage unavailable.");
+          }
           setList(data);
         }
       }
@@ -115,7 +137,7 @@ export function Life({ id, view }: { id?: string; view?: string }) {
         <Workspace run={run} view={view} update={setRun} />
       ) : list ? (
         id === "new" ? (
-          <NewRun profiles={profiles} />
+          <NewRun profiles={profiles} account={account} />
         ) : (
           <section className="life-library">
             <header className="finance-header">
@@ -135,8 +157,9 @@ export function Life({ id, view }: { id?: string; view?: string }) {
             </div>
             <h2>Saved runs</h2>
             <p>
-              Virtual INR · Access is tied to this browser’s 30-day guest
-              cookie. Anyone using this browser can open these runs.
+              {account
+                ? "Virtual INR · Signed-in life workspace. Profile versions are frozen when you start a run."
+                : "Virtual INR · Access is tied to this browser’s 30-day guest cookie. Anyone using this browser can open these runs."}
             </p>
             {list.length === 0 ? (
               <p>No runs yet. Your first run will appear here.</p>
@@ -162,12 +185,23 @@ export function Life({ id, view }: { id?: string; view?: string }) {
   );
 }
 
-function NewRun({ profiles }: { profiles: SavedProfile[] }) {
+function NewRun({
+  profiles,
+  account,
+}: {
+  profiles: SavedProfile[];
+  account: Directory | null;
+}) {
+  const attempt = useRef<{ body: string; key: string } | null>(null);
+  const active = account?.profiles.find((p) => p.active);
   const router = useRouter();
-  const [source, select] = useState("example");
+  const [source, select] = useState(
+    active ? `account:${active.id}` : "example",
+  );
   const [pending, busy] = useState(false);
   const [error, fail] = useState("");
-  const setup = profiles.find((p) => p.id === source)?.setup;
+  const saved = account?.profiles.find((p) => source === `account:${p.id}`);
+  const setup = saved?.setup ?? profiles.find((p) => p.id === source)?.setup;
   return (
     <section className="life-library">
       <h1>New simulation</h1>
@@ -180,17 +214,26 @@ function NewRun({ profiles }: { profiles: SavedProfile[] }) {
           const name = String(new FormData(e.currentTarget).get("name")).trim();
           busy(true);
           try {
-            const result = await request<Run>(crypto.randomUUID(), {
-              name,
-              action: "open",
-              ...(setup
-                ? {
-                    source: "Financial life",
-                    cash: setup.savings,
-                    debt: setup.debt,
-                  }
-                : { source: "example" }),
-            });
+            const result = await request<Run>(
+              requestKey(attempt, { name, source, setup }),
+              {
+                name,
+                action: "open",
+                ...(saved
+                  ? {
+                      source: "account",
+                      profile_id: saved.id,
+                      version: saved.version,
+                    }
+                  : setup
+                    ? {
+                        source: "Financial life",
+                        cash: setup.savings,
+                        debt: setup.debt,
+                      }
+                    : { source: "example" }),
+              },
+            );
             router.replace(`/simulation/${result.id}`);
           } catch (e) {
             fail(e instanceof Error ? e.message : "Unable to start.");
@@ -214,9 +257,16 @@ function NewRun({ profiles }: { profiles: SavedProfile[] }) {
             onChange={(e) => select(e.target.value)}
           >
             <option value="example">Example household</option>
+            {account?.profiles
+              .filter((p) => p.state === "available")
+              .map((p) => (
+                <option key={p.id} value={`account:${p.id}`}>
+                  Account · {p.setup.name} · v{p.version}
+                </option>
+              ))}
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.setup.name}
+                {p.setup.name} · Guest
               </option>
             ))}
           </select>
@@ -232,9 +282,9 @@ function NewRun({ profiles }: { profiles: SavedProfile[] }) {
           excluded. Credit and loan options assume approval.
         </p>
         <p>
-          Use fictional details. The server saves the run name, opening amounts
-          and actions separately from local profiles. Removing a profile leaves
-          its runs intact.
+          {saved
+            ? "Opening amounts come from the saved account version shown above. Later edits cannot change this run."
+            : "Use fictional details. Removing a guest profile leaves its runs intact."}
         </p>
         <div className="actions">
           <Button type="submit" disabled={pending}>
@@ -355,6 +405,22 @@ function Workspace({
           <strong>{playing ? "Playing" : run.status}</strong>
         </div>
       </header>
+      {run.snapshot && (
+        <details className="panel profile-snapshot">
+          <summary>
+            Frozen account profile · {run.snapshot.setup.name} · v
+            {run.snapshot.version}
+          </summary>
+          <p>
+            Opening assumptions at run creation. Later changes to this profile
+            do not affect this exercise.
+          </p>
+          <Review
+            setup={settings(run.snapshot.setup)}
+            preferences={run.snapshot.setup}
+          />
+        </details>
+      )}
       <nav aria-label="Run views">
         {[
           ["", "Workspace"],

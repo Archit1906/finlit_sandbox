@@ -4,12 +4,19 @@ import { useEffect, useState } from "react";
 import { destinations } from "@/components/layout/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
+import { directory, write, type Directory } from "./profiles";
+import { ProfileManager } from "./profile-manager";
 import { Dashboard } from "./dashboard";
 import { Planner } from "./planner";
 import { Details } from "./details";
 import { getContext, summarize, type Context, type Summary } from "./plan";
 
-const selection = "finlit.activeLife";
+function selection(account: Directory | null) {
+  const active = account?.profiles.find((p) => p.active);
+  return account
+    ? `finlit.view.${account.session_id}.${active?.id ?? "none"}`
+    : "finlit.activeLife";
+}
 export function Finance({ section }: { section: string }) {
   const [revision, reload] = useState(0);
   return (
@@ -39,15 +46,21 @@ function FinanceView({
       try {
         const url = new URL(window.location.href);
         const requested = url.searchParams.get("profile");
-        const id = requested ?? sessionStorage.getItem(selection) ?? "example";
-        const context = getContext(id);
+        const account = await directory(controller.signal);
+        const active = account?.profiles.find((p) => p.active);
+        const key = selection(account);
+        const id =
+          requested ??
+          sessionStorage.getItem(key) ??
+          (active ? `account:${active.id}` : "example");
+        const context = getContext(id, account);
         const summary = await summarize(
           context,
           context.plan,
           controller.signal,
         );
         if (controller.signal.aborted) return;
-        sessionStorage.setItem(selection, id);
+        if (!context.current) sessionStorage.setItem(key, id);
         if (requested) {
           url.searchParams.delete("profile");
           window.history.replaceState(window.history.state, "", url);
@@ -63,17 +76,32 @@ function FinanceView({
     load();
     return () => controller.abort();
   }, []);
-  function select(id: string) {
+  async function select(id: string) {
     try {
-      sessionStorage.setItem(selection, id);
+      const account = state?.context.account ?? null;
+      const target = account?.profiles.find((p) => id === `account:${p.id}`);
+      if (account && target) {
+        await write(
+          account.session_id,
+          { profile: target, command: { action: "select" } },
+          crypto.randomUUID(),
+        );
+        sessionStorage.removeItem(
+          `finlit.view.${account.session_id}.${target.id}`,
+        );
+      } else sessionStorage.setItem(selection(account), id);
       window.history.replaceState(
         window.history.state,
         "",
         window.location.pathname,
       );
       retry();
-    } catch {
-      setError("Allow browser storage to open a plan.");
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "Allow browser storage to open a plan.",
+      );
     }
   }
   if (error)
@@ -98,9 +126,11 @@ function FinanceView({
         <div>
           <h1>{title}</h1>
           <span>
-            {context.id === "example"
-              ? "Illustrative household · 30 Jun 2026"
-              : "Opening plan · Virtual INR"}
+            {context.current
+              ? `Account profile · Version ${context.current.version} · Virtual INR`
+              : context.id === "example"
+                ? "Illustrative household · 30 Jun 2026"
+                : "Guest profile · Virtual INR"}
           </span>
         </div>
         <div className="finance-controls">
@@ -112,9 +142,16 @@ function FinanceView({
               onChange={(e) => select(e.target.value)}
             >
               <option value="example">Example household</option>
+              {context.account?.profiles
+                .filter((p) => p.state === "available")
+                .map((p) => (
+                  <option key={p.id} value={`account:${p.id}`}>
+                    Account · {p.setup.name} · v{p.version}
+                  </option>
+                ))}
               {context.profiles.map((p) => (
                 <option value={p.id} key={p.id}>
-                  {p.setup.name} · {p.setup.persona}
+                  {p.setup.name} · {p.setup.persona} · Guest
                 </option>
               ))}
             </select>
@@ -128,6 +165,9 @@ function FinanceView({
           )}
         </div>
       </header>
+      {section === "profile" && context.account && (
+        <ProfileManager directory={context.account} reload={retry} />
+      )}
       {section === "dashboard" ? (
         <Dashboard {...state} />
       ) : section === "budget" || section === "goals" ? (
