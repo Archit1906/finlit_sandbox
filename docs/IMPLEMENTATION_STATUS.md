@@ -20,8 +20,19 @@
 - [ ] Phase 4.1 authentication and persistent identity. Local implementation complete. Live verification pending.
 - [x] Phase 4.2 persistent financial profiles. Verified locally using isolated account sessions.
 - [x] Phase 4.3 shared financial ledger infrastructure. Verified locally against PostgreSQL 17.
+- [x] Phase 4.4 virtual wallets and account management. Verified locally on PostgreSQL 17 and Edge.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.4 verification record — 19 December 2026
+
+Each saved profile can explicitly open a separate life wallet from its frozen savings and debt. The profile panel supports account creation, selection, filtering, archival, restoration, history and confirmed virtual transfers. Owner-scoped summaries reconcile with ledger replay. Independent stock and crypto positions use their original practice journals. Integrated trading remains unavailable. No product feature status changed.
+
+- Against isolated PostgreSQL 17 at `0009_wallets`, `backend/.venv/Scripts/python -m pytest backend -q` passed 73 tests, including eight wallet cases. The Starlette TestClient deprecation warning remains. Verified opening once, frozen inputs, zero and debt-only openings, owner and book isolation, precision, held funds, competing spends, retry conflicts, receipt failure rollback, drift rejection and historical market marks.
+- Launcher unit tests passed 3/3. Pip check, offline Alembic SQL and inventory validation passed. The 14 modules and 114 IDs remain unchanged.
+- Frontend typecheck, lint, format:check, seven Vitest cases and production build passed. Edge `npm.cmd --prefix frontend run test:e2e -- --workers=1 profiles.spec.ts` passed both scenarios with the isolated API on 8044 and Next dev on 3100. Synthetic signed-in sessions covered opening, savings creation, transfer confirmation, selection and history, keyboard interaction, reduced motion, overflow and axe checks at 1440px light and 320px dark. The first cold navigation exceeded five seconds. Both scenarios passed after allowing 30 seconds for the profile page.
+- Applied the tested migration to local finlit. Three new tables, existing counts unchanged. Restarted with `start.bat --no-browser`. Health, profile and onboarding returned 200. Unauthenticated wallet index returned 401 and missing practice context returned 403 through the Next proxy.
+- No real provider or funds used in testing. Live sign-in, Firefox, assistive technology and large-history performance were outside this verification. No personal wallet opened automatically. Stop for Phase 4.4 review.
 
 ## Phase 4.3 verification record — 19 December 2026
 

@@ -17,7 +17,7 @@ def create(db, owner, spec):
 
 def lock(db, owner, book):
     return db.execute(text("""
-        SELECT id,purpose,version,input_version,parent_id,fork_revision,revision,currency,created_at
+        SELECT id,owner_digest,purpose,version,input_version,parent_id,fork_revision,revision,currency,created_at
         FROM ledger_books WHERE id=:book AND owner_digest=:owner FOR UPDATE
     """), dict(book=book, owner=owner)).mappings().first()
 

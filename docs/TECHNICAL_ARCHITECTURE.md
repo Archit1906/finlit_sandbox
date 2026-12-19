@@ -1,5 +1,21 @@
 # Technical architecture
 
+## Phase 4.4 virtual account service
+
+FastAPI serves `/api/v1/account/wallets` through the existing Next.js `/api/account/wallets` proxy. The profile panel loads on demand. The server verifies the signed-in session, active life workspace, book purpose, profile owner and account membership. Writes require the session header and existing origin checks. The panel echoes the workspace marker and keeps a request UUID for identical retries.
+
+| Endpoint relative to wallets | Behavior |
+| --- | --- |
+| GET and POST at root | List owned references or explicitly open from profile_id, profile_version and key. A profile can fund one wallet across workspaces. |
+| GET /{book} | Return verified account balances, selection and whole-book summary. Optional kind and archived filters affect the account list only. |
+| POST /{book} | Create an optional type, select, archive, restore or transfer. Include key, current wallet version and ledger revision. Transfer accepts source and destination account UUIDs and a decimal amount. |
+| GET /{book}/accounts/{account}/history | Signed account legs, simulated tick and recording time. Use exclusive revision after and limit up to 500. Archived history remains available. |
+| GET /practice/{market} | Read the current guest or account practice context. Uses verified stock or crypto replay with through, after and limit, quote timestamps and unit holds. Never opens a life book. |
+
+The service serializes profile and wallet changes for an owner, locks the ledger book, checks both cursors and verifies balances and holds. Metadata and financial changes share one transaction. Request replay returns the original receipt. Conflicting keys and stale versions fail. Selection, creation and archival advance the wallet version only. A cash transfer also advances the ledger revision. No second money store exists.
+
+Future integrated execution must bind the verified simulation tick, reserve the appropriate investment cash and settle against its own account. Current generic INR holds belong to the bank. The wallet exposes no trade or external funding command. Independent matching and resets continue exclusively through the existing market service.
+
 ## Phase 4.3 shared ledger
 
 Use `app.services.ledger.transaction(engine, credentials)` or construct `Ledger(db, credentials)` inside the caller's existing transaction. Let failures escape so the whole command rolls back. The service resolves the active guest or account workspace, locks the owner-scoped book and checks purpose and versions. A BookSpec UUID identifies creation retries. Forks copy one verified life or branch prefix under lock. Every other posting takes a UUID key, expected revision and nondecreasing simulation tick. Identical retries return the recorded revision. Changed command content under the same key conflicts, including a change in decimal string representation.

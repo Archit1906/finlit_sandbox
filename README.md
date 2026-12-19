@@ -65,6 +65,14 @@ Guest mode works without external providers. Existing installations need `npm.cm
 
 The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
 
+## Virtual wallets
+
+Upgrade to `0009_wallets` with `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` and restart both services. No additional credentials are needed. Sign in, save a financial life profile and go to [Financial Profile](http://127.0.0.1:3000/profile). Expand **Virtual wallet** under a saved profile. Review the opening version and balances before confirming. Each profile can open one wallet. If you switch life workspaces, return to the original workspace to see its wallet.
+
+Add a savings, emergency or investment cash account. Select a source account, choose the destination, enter a virtual INR amount and review the transfer before confirming. **View transactions** shows the selected account’s signed ledger lines. Use the account filter to restore an empty archived account. Profile edits and plans do not move money. Independent practice remains on the market pages. Integrated trading is unavailable.
+
+See [metric definitions](docs/SIMULATION_RULES.md#phase-44-virtual-wallets) and [wallet API](docs/TECHNICAL_ARCHITECTURE.md#phase-44-virtual-account-service). Use a migrated disposable PostgreSQL database for `backend/.venv/Scripts/python -m pytest backend/tests/test_wallets.py -q`. With the [identity test settings](docs/AUTHENTICATION_DECISION.md#verification), run `npm.cmd --prefix frontend run test:e2e -- --workers=1 profiles.spec.ts`.
+
 ## Shared financial ledger
 
 From the repository root run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` through `0008_ledger` before starting the API. No import or credential change is required. See [ledger architecture](docs/TECHNICAL_ARCHITECTURE.md) and [posting rules](docs/SIMULATION_RULES.md).

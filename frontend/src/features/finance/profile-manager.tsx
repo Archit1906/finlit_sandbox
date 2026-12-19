@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Review } from "../public/review";
+import { WalletPanel } from "./wallet";
 import {
   requestKey,
   settings,
@@ -71,6 +72,7 @@ export function ProfileManager({
   reload: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [linked, setLinked] = useState<string[]>([]);
   const [error, setError] = useState("");
   const key = useRef<{ body: string; key: string } | null>(null);
   async function change(
@@ -170,7 +172,7 @@ export function ProfileManager({
                 Restore
               </Button>
             )}
-            {!profile.used && (
+            {!profile.used && !linked.includes(profile.id) && (
               <ConfirmDialog
                 trigger="Delete profile"
                 title={`Delete ${profile.setup.name}?`}
@@ -180,10 +182,21 @@ export function ProfileManager({
               />
             )}
           </div>
-          {profile.used && (
-            <p>Linked to simulations. Archive to hide from new runs.</p>
+          {(profile.used || linked.includes(profile.id)) && (
+            <p>
+              Linked to a simulation or wallet. Archive to hide from new runs.
+            </p>
           )}
           <VersionList profile={profile} />
+          <WalletPanel
+            profile={profile}
+            session={directory.session_id}
+            linked={() =>
+              setLinked((ids) =>
+                ids.includes(profile.id) ? ids : [...ids, profile.id],
+              )
+            }
+          />
         </article>
       ))}
     </section>

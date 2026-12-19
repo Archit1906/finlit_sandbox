@@ -4,7 +4,7 @@ from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 from uuid import UUID
 
 from app.engines import quotes
-from app.schemas.ledger import Adjustment, Cash, Instruction, Release, Reserve, Trade
+from app.schemas.ledger import Adjustment, Cash, CashTransfer, Instruction, Release, Reserve, Trade
 
 VERSION = "ledger-inr-v1"
 LIMIT = Decimal("1000000000000000000")
@@ -13,6 +13,7 @@ CENT = Decimal("0.01")
 MARKET = {row[0]: market for market, rows in quotes.CATALOG.items() for row in rows}
 CASH = {
     "opening": ("equity", "available"),
+    "opening_debt": ("principal", "equity"),
     "income": ("income", "available"),
     "essential_expense": ("available", "essential_expense"),
     "discretionary_expense": ("available", "discretionary_expense"),
@@ -77,7 +78,7 @@ def apply(balances, legs):
             checked(delta, unit)
             sums[unit] = sums.get(unit, ZERO) + delta
             value = checked(updated.get((unit, account), ZERO) + delta, unit)
-            if account in ("available", "savings", "held", "investments") and value < 0:
+            if account in ("available", "savings", "held", "investments", "emergency", "investment_cash") and value < 0:
                 raise ValueError("Insufficient funds or units")
             if account == "principal" and value > 0:
                 raise ValueError("Principal repayment exceeds liability")
@@ -109,7 +110,14 @@ class State:
             raise ValueError("Commodity outside book")
 
     def build(self, cmd):
+        if isinstance(cmd, CashTransfer):
+            if self.purpose not in ("life", "branch"):
+                raise ValueError("Integrated account required")
+            return Entry(cmd, transfer("INR", cmd.source, cmd.destination, positive(cmd.amount, "INR")))
         if isinstance(cmd, Cash):
+            if cmd.kind == "opening_debt" and self.entries and (
+                    len(self.entries) != 1 or self.entries[0].command.kind != "opening"):
+                raise ValueError("Debt must be part of initialization")
             if cmd.kind == "opening" and self.entries:
                 raise ValueError("Opening must be first")
             if self.purpose in ("stocks", "crypto") and cmd.kind not in ("opening", "fee", "refund"):
@@ -185,7 +193,7 @@ class State:
         with localcontext() as ctx:
             ctx.prec = 64
             worth = sum((self.balances.get(("INR", a), ZERO)
-                         for a in ("available", "held", "savings", "principal")), ZERO)
+                         for a in ("available", "held", "savings", "emergency", "investment_cash", "principal")), ZERO)
             marks = []
             for unit in sorted({u for u, _ in self.balances} - {"INR"}):
                 quantity = sum((self.balances.get((unit, a), ZERO) for a in ("available", "held")), ZERO)

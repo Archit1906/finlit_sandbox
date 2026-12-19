@@ -62,7 +62,7 @@ def bucket(account):
     return "available" if account == "free" else account
 
 
-def adapt(record, rows, through=None, after=-1, limit=100, branch=None):
+def adapt(record, rows, through=None, after=-1, limit=100, branch=None, include_marks=False):
     market = record.get("market")
     end = len(rows) if market else len(rows)-1
     if through is not None:
@@ -70,6 +70,7 @@ def adapt(record, rows, through=None, after=-1, limit=100, branch=None):
         end = through
     check(end >= 0)
     journal = []
+    pricing = {}
     if market:
         check(record["version"] == quotes.VERSION == "practice-inr-v1")
         for event, balances, book in practice(market, rows[:end]):
@@ -81,8 +82,11 @@ def adapt(record, rows, through=None, after=-1, limit=100, branch=None):
             reserved[unit] = reserved.get(unit, ledger.ZERO) + Decimal(order["reserved"])
         for unit in set(reserved) | {u for u, _ in balances}:
             check(reserved.get(unit, 0) == balances.get((unit, "held"), 0))
-        worth = ledger.State(market, balances).valuation(book.tick)["worth"]
+        valuation = ledger.State(market, balances).valuation(book.tick)
+        worth = valuation["worth"]
         check(book.snapshot(end)["equity"] == worth)
+        if include_marks:
+            pricing = dict(as_of=quotes.stamp(market, book.tick), marks=valuation["marks"])
     else:
         check(record["version"] == life.VERSION == "medical-v1")
         prefix = rows[:end+1]
@@ -100,4 +104,4 @@ def adapt(record, rows, through=None, after=-1, limit=100, branch=None):
                 parent_id=branch["parent"] if branch else None,
                 fork_revision=branch["fork_revision"] if branch else None,
                 source_version=record["version"], ledger_version=ledger.VERSION, currency="INR",
-                revision=end, balances=lines(balances), worth=worth, journal=journal)
+                revision=end, balances=lines(balances), worth=worth, journal=journal, **pricing)

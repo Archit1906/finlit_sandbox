@@ -1,5 +1,13 @@
 # Proposed PostgreSQL schema
 
+## Phase 4.4 wallet metadata
+
+`0009_wallets` adds three tables and a nonnegative ledger balance constraint for emergency and investment cash. No existing book, profile, market or simulation data is copied. Apply before running the new API. Keep the tables during rollback.
+
+- `wallets` pins a unique profile to its immutable version and life book. Composite foreign keys enforce profile ownership and version membership. The service also requires the selected life context. Linked profiles may be archived and retained.
+- `wallet_accounts` gives each account a UUID and a unique type within its book. Core accounts cannot be archived. An archived account cannot be selected. A partial unique index allows at most one selection. The service selects the bank initially and when archiving the selected account. Account identity is immutable.
+- `wallet_requests` stores the validated command, user, request UUID, book, wallet version, resulting journal revision and time. The append-only record uniquely identifies a command per user and a version per book. The wallet link and request history reject edits and deletes. Amounts are decimal strings in commands. Ledger postings and reconciled projections remain authoritative.
+
 ## Phase 4.3 deployed ledger schema
 
 Migration `0008_ledger` is additive. Existing life and practice journals retain their own keys and rules.

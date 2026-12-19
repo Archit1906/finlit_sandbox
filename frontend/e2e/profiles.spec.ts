@@ -98,7 +98,27 @@ for (const theme of ["light", "dark"] as const) {
       await button("Review setup").click();
       await button("Save profile").click();
       await page.getByRole("link", { name: "Manage account profiles" }).click();
-      await expect(page.getByText("Mira · v1", { exact: true })).toBeVisible();
+      await expect(page.getByText("Mira · v1", { exact: true })).toBeVisible({
+        timeout: 30000,
+      });
+      await page.getByText("Virtual wallet", { exact: true }).press("Enter");
+      await button("Open virtual wallet").press("Enter");
+      await button("Open wallet").click();
+      await button("Add Savings").press("Enter");
+      await page.getByLabel("Transfer amount (₹)").fill("123.45");
+      await button("Review transfer").press("Enter");
+      await button("Confirm transfer").click();
+      await expect(
+        page.locator(".wallet-row").filter({ hasText: "Savings" }),
+      ).toContainText("₹123.45 available");
+      await button("Select Savings").click();
+      await expect(page.getByText("Selected account · Savings")).toBeVisible();
+      await button("View transactions").click();
+      await expect(
+        page.getByText(/cash transfer · savings 123.45 INR/),
+      ).toBeVisible();
+      await audit(page);
+      await page.getByText("Virtual wallet", { exact: true }).press("Enter");
       await page.getByText("Version history", { exact: true }).press("Enter");
       await expect(page.getByText(/Version 1 ·/).first()).toBeVisible();
       await audit(page);

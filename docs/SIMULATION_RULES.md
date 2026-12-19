@@ -1,5 +1,21 @@
 # Simulation rules for review
 
+## Phase 4.4 virtual wallets
+
+Explicit opening freezes one saved profile version. Savings become primary bank cash against opening equity. Opening debt credits principal against equity without issuing cash. Omit zero lines. Later income, expenses and profile edits have no automatic effect. A transfer moves positive virtual INR instantly, fee-free, between two different active cash accounts in one life book. It consumes only the source’s available amount. Time remains at the latest ledger tick. A transfer has equal and opposite lines and leaves wealth unchanged.
+
+| Metric | Computation within one book |
+| --- | --- |
+| Available cash | Sum of free bank, savings, emergency and investment cash. For independent practice use only that book’s free INR. |
+| Reserved cash | Held INR. The current integrated reserve interface holds primary bank cash. Independent orders hold their own practice cash. |
+| Settled cash | Available plus reserved cash. Per account, free plus that account’s holds. |
+| Savings, emergency reserves, investment cash | Individual INR sub-balances already included in settled cash. Investment cash is uninvested. |
+| Investment holdings | Sum of marked positions. Each quantity is available plus held units, valued once at the simulated midpoint and rounded half-even to paise. Positions carry symbol, dataset, price and simulated IST timestamp. |
+| Outstanding liabilities | Negated signed principal. Liability accounts have no available funds. |
+| Net worth | Settled cash plus marked holdings minus outstanding liabilities, checked against the ledger. |
+
+Marks, forecasts, budgets and illustrative amounts never fund transfers. Profile wallets, medical exercises and independent books represent separate scenarios. Do not sum their worth. Integrated market accounts are disabled until an authorized simulation clock and execution flow exist. No real-money or blockchain operation is supported.
+
 ## Approved Phase 4.3 accounting conventions
 
 Ledger-inr-v1 uses signed debit-positive entries. Each commodity balances independently within one book. Virtual INR and prices have at most two places, stocks use whole shares and crypto uses up to eight places. Supply unsigned fixed-point strings for positive command amounts. Reject extra places, nonfinite numbers and magnitudes at or above 10^18 for native amounts, prices and balances. Multiply exactly and round the trade total once to paise, half-even. Reject fills rounding to zero. Legacy rules and limits stay pinned.

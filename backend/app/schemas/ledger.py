@@ -38,7 +38,17 @@ class Command(Input):
 class Cash(Command):
     kind: Literal["opening", "income", "essential_expense", "discretionary_expense",
                   "transfer", "savings_contribution", "borrowing", "principal_repayment",
-                  "interest", "fee", "insurance_premium", "insurance_settlement", "refund"]
+                  "interest", "fee", "insurance_premium", "insurance_settlement", "refund", "opening_debt"]
+    amount: Money
+
+
+CashBucket = Literal["available", "savings", "emergency", "investment_cash"]
+
+
+class CashTransfer(Command):
+    kind: Literal["cash_transfer"]
+    source: CashBucket
+    destination: CashBucket
     amount: Money
 
 
@@ -68,7 +78,7 @@ class Adjustment(Command):
     reason: str = Field(max_length=240, pattern=r"\S")
 
 
-Instruction = Annotated[Cash | Reserve | Release | Trade | Adjustment, Field(discriminator="kind")]
+Instruction = Annotated[Cash | CashTransfer | Reserve | Release | Trade | Adjustment, Field(discriminator="kind")]
 parse = TypeAdapter(Instruction)
 
 

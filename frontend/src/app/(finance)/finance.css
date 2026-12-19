@@ -359,6 +359,34 @@
 .profile-manager details {
   margin-block: 12px;
 }
+.wallet summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+.wallet fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border: 0;
+  padding: 12px 0;
+}
+.wallet fieldset > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.profile-manager .wallet .action {
+  width: fit-content;
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+}
+.wallet-row {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.wallet .setup-review dt {
+  text-transform: capitalize;
+}
 .profile-manager .actions {
   display: flex;
   flex-wrap: wrap;

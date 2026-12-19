@@ -65,7 +65,7 @@ def mutate(request, command, profile=None):
                 state, active = "archived", False
             elif action == "delete":
                 if current["used"]:
-                    raise HTTPException(409, "A simulation uses this profile. Archive it instead.")
+                    raise HTTPException(409, "A simulation or wallet uses this profile. Archive it instead.")
                 state, active = "deleted", False
         repo.update(db, user, profile, version, state, active)
         repo.record(db, user, command.key, fingerprint, profile, version)
