@@ -1,12 +1,13 @@
 """Server-side accounting API. No browser can submit arbitrary posting pairs."""
 from contextlib import contextmanager
 from decimal import Decimal
+from uuid import uuid4
 
 from fastapi import HTTPException
 
 from app.engines import ledger, quotes
 from app.repositories import ledger as repo
-from app.schemas.ledger import Adjustment, BookSpec, Instruction, Release, Reserve, Trade, parse
+from app.schemas.ledger import Adjustment, BookSpec, Cash, Instruction, Release, Reserve, Trade, parse
 from app.services.access import digest, require_owned
 
 
@@ -18,11 +19,13 @@ def fingerprint(command):
     return digest(command.model_dump_json())
 
 
-def replay(db, book, through=None):
+def replay(db, book, through=None, observe=None):
     end = book["revision"] if through is None else through
     if not 0 <= end <= book["revision"]:
         conflict("Unavailable journal revision.")
     state = ledger.State(book["purpose"])
+    if observe:
+        observe(state)
     for row in repo.history(db, book["id"], through=end):
         try:
             cmd = parse.validate_python(row["command"])
@@ -36,6 +39,8 @@ def replay(db, book, through=None):
                 row["price_inr"] != (Decimal(cmd.price) if isinstance(cmd, Trade) else None) or
                 row["fingerprint"] != fingerprint(cmd) or recorded != entry.legs):
             conflict("Journal verification failed.")
+        if observe:
+            observe(state)
     if len(state.entries) != end:
         conflict("Incomplete journal.")
     return state
@@ -124,6 +129,15 @@ class Ledger:
         repo.append(self.db, book_id, self.actor(), state, entry, signature)
         verify(self.db, book_id, state)
         return len(state.entries)
+
+    def open_profile(self, book_id, setup):
+        revision = 0
+        for field, kind in (("savings", "opening"), ("debt", "opening_debt")):
+            amount = setup[field]
+            if Decimal(amount):
+                revision = self.post(book_id, "life", Cash(kind=kind, key=uuid4(), tick=0,
+                                                           revision=revision, amount=amount))
+        return revision
 
     def reserve(self, book_id, purpose, **values):
         return self.post(book_id, purpose, Reserve(kind="reserve", **values))

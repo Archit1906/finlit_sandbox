@@ -1,0 +1,184 @@
+"""Account persistence. All mutations share the caller's PostgreSQL transaction."""
+from datetime import timedelta
+from secrets import token_hex
+from uuid import uuid4
+
+from fastapi import HTTPException
+
+from app.engines import simulations as engine
+from app.repositories import profiles as profile_repo, simulations as repo
+from app.schemas.ledger import BookSpec
+from app.schemas.simulations import Complete, Create, Fork, Require, parse
+from app.services import profiles
+from app.services.access import Credentials, authorized, require_owned
+from app.services.ledger import Ledger, conflict, replay, verify
+
+
+def summary(header, revision, state, current_date, updated_at):
+    setup = header["setup"]
+    fields = ("id", "profile_id", "profile_version", "book_id", "simulation_type", "start_date",
+              "created_at", "parent_id", "fork_checkpoint", "original_decision", "original_choice", "alternative")
+    return dict({k: header[k] for k in fields}, revision=revision, state=state, current_date=current_date,
+                updated_at=updated_at, name=setup["name"], duration_days=setup["duration_days"],
+                difficulty=setup["difficulty"])
+
+
+def library(request, response, before, limit):
+    with authorized(request) as (db, actor):
+        user = actor["user_id"]
+        owner = Credentials(request, response).owner(db, "life")
+        if before:
+            require_owned(repo.owned(db, user, owner, before))
+        rows = repo.library(db, user, owner, before, limit+1)
+        return dict(items=[summary(r, r["revision"], r["state"], r["current_date"], r["updated_at"])
+                           for r in rows[:limit]], next_before=rows[limit-1]["id"] if len(rows)>limit else None)
+
+
+class Timeline:
+    def __init__(self, db, actor, credentials):
+        self.db = db
+        self.user = actor["user_id"]
+        self.ledger = Ledger(db, credentials)
+        self.owner = self.ledger.owner("life")
+
+    def header(self, simulation):
+        row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
+        if row["versions"] != engine.VERSIONS:
+            conflict("This simulation requires another engine or input version.")
+        return row
+
+    def evidence(self, header, cursors=None, through=None):
+        book = self.ledger.lock(header["book_id"], header["purpose"])
+        if cursors is None:
+            cursors = {book["revision"]}
+        evidence = {}
+        journal = engine.fingerprint([])
+
+        def record(state):
+            nonlocal journal
+            if state.entries:
+                command = state.entries[-1].command.model_dump(mode="json")
+                journal = engine.fingerprint([journal, command])
+            if len(state.entries) in cursors:
+                evidence[len(state.entries)] = engine.financial(state), journal
+
+        state = replay(self.db, book, through, observe=record)
+        if through is None or through == book["revision"]:
+            verify(self.db, header["book_id"], state)
+        if max(cursors) != len(state.entries):
+            conflict("Uncheckpointed ledger change.")
+        return evidence
+
+    def verified(self, header, through=None):
+        rows = repo.history(self.db, header["id"], through)
+        if not rows or (through is not None and rows[-1]["revision"] != through):
+            conflict("Checkpoint unavailable.")
+        previous, digest, origin = None, None, None
+        if header["parent_id"]:
+            # The parent checkpoint is immutable. Bind this fork to its exact prior digest.
+            source = repo.history(self.db, header["parent_id"], header["fork_checkpoint"])[-1]
+            origin, digest = source["snapshot"], source["digest"]
+        try:
+            cursors = [row["snapshot"]["ledger_cursor"] for row in rows]
+            if any(type(c) is not int or c < 0 for c in cursors) or cursors != sorted(cursors):
+                conflict("Invalid ledger cursor sequence.")
+            evidence = self.evidence(header, set(cursors), cursors[-1] if through is not None else None)
+            for index, row in enumerate(rows):
+                cmd = parse.validate_python(row["command"])
+                cursor = row["snapshot"]["ledger_cursor"]
+                money, journal = evidence[cursor]
+                snapshot = engine.project(header, cmd, money, previous, origin)
+                digest = engine.digest(header, digest, cmd, snapshot, journal)
+                if (index != row["revision"] or row["request_id"] != cmd.key or
+                        snapshot != row["snapshot"] or digest != row["digest"]):
+                    conflict("Checkpoint does not match the journal and events.")
+                previous = snapshot
+        except (ValueError, TypeError, LookupError, ArithmeticError) as exc:
+            raise HTTPException(409, "Cannot reproduce checkpoint.") from exc
+        return rows[-1]
+
+    def save(self, header, command, previous=None, origin=None):
+        (money, journal), = self.evidence(header).values()
+        try:
+            snapshot = engine.project(header, command, money, previous and previous["snapshot"],
+                                      origin and origin["snapshot"])
+        except ValueError as exc:
+            raise HTTPException(409, "Invalid transition or decision. Reload the session.") from exc
+        base = previous or origin
+        digest = engine.digest(header, base and base["digest"], command, snapshot, journal)
+        return repo.append(self.db, header, command, snapshot, digest)
+
+    def create(self, command):
+        profile = profiles.owned(self.db, self.user, command.profile_id)
+        profiles.check_version(profile, command.profile_version)
+        try:
+            command.start_date + timedelta(days=profile["setup"]["duration_days"])
+        except OverflowError as exc:
+            raise HTTPException(422, "Start date exceeds calendar range.") from exc
+        book = self.ledger.create_book(BookSpec(id=uuid4(), purpose="life"))
+        self.ledger.open_profile(book, profile["setup"])
+        simulation = uuid4()
+        repo.create(self.db, dict(id=simulation, user_id=self.user, owner_digest=self.owner,
+                    book_id=book, profile_id=command.profile_id, profile_version=command.profile_version,
+                    start_date=command.start_date, versions=engine.VERSIONS, seed=token_hex(16),
+                    parent_id=None, fork_checkpoint=None, original_decision=None, original_choice=None,
+                    alternative=None))
+        return self.save(self.header(simulation), command)
+
+    def fork(self, parent, command):
+        if command.checkpoint >= command.revision:
+            conflict("Select the checkpoint before a recorded choice.")
+        origin = self.verified(parent, command.checkpoint)
+        row = repo.history(self.db, parent["id"], command.checkpoint+1)[-1]
+        original = row["command"]
+        if (original["action"] != "choose" or original["decision_id"] != str(command.decision_id)
+                or original["choice"] == command.alternative):
+            conflict("Choose a different option for the original decision.")
+        cursor = origin["snapshot"]["ledger_cursor"]
+        # Empty books have no ledger prefix. Lineage still points at the simulation checkpoint.
+        spec = (BookSpec(id=uuid4(), purpose="branch", parent_id=parent["book_id"], fork_revision=cursor)
+                if cursor else BookSpec(id=uuid4(), purpose="life"))
+        book = self.ledger.create_book(spec)
+        simulation = uuid4()
+        repo.create(self.db, dict(parent, id=simulation, book_id=book, parent_id=parent["id"],
+                    fork_checkpoint=command.checkpoint, original_decision=command.decision_id,
+                    original_choice=original["choice"], alternative=command.alternative))
+        return self.save(self.header(simulation), command, origin=origin)
+
+    def execute(self, simulation, command, effects=None):
+        profile_repo.serialize(self.db, self.user)
+        prior = repo.prior(self.db, self.user, command.key)
+        if prior:
+            require_owned(prior["owner_digest"] == self.owner)
+            target = {"create": None, "fork": prior["parent_id"]}.get(prior["command"]["action"], prior["id"])
+            if target != simulation or prior["command"] != command.model_dump(mode="json"):
+                conflict("Simulation command key already used.")
+            return dict(id=prior["id"], revision=prior["revision"])
+        if isinstance(command, Create):
+            return self.create(command)
+        header = self.header(simulation)
+        previous = self.verified(header)
+        if previous["revision"] != command.revision:
+            conflict("Session changed. Reload the latest checkpoint before retrying.")
+        if isinstance(command, Fork):
+            return self.fork(header, command)
+        if effects:
+            if not isinstance(command, (Require, Complete)):
+                raise ValueError("Only engine events can apply financial effects")
+            effects(self.ledger, header["book_id"], header["purpose"])
+        return self.save(header, command, previous=previous)
+
+
+def read(request, response, simulation, through=None):
+    with authorized(request) as (db, actor):
+        timeline = Timeline(db, actor, Credentials(request, response))
+        header = timeline.header(simulation)
+        row = timeline.verified(header, through)
+        data = row["snapshot"]
+        return dict(summary(header, row["revision"], data["state"], data["current_date"], row["recorded_at"]),
+                    checkpoint=data, digest=row["digest"])
+
+
+def mutate(request, response, command, simulation=None):
+    with authorized(request) as (db, actor):
+        return Timeline(db, actor, Credentials(request, response)).execute(simulation, command)

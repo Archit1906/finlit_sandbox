@@ -15,7 +15,8 @@ def records(db, user, profile=None):
             SELECT p.id,p.state,p.active,p.version,p.created_at,p.updated_at,
                    v.payload->'setup' AS setup,v.payload->'plan' AS plan,
                    (EXISTS(SELECT 1 FROM life_profile_inputs i WHERE i.profile_id=p.id)
-                    OR EXISTS(SELECT 1 FROM wallets w WHERE w.profile_id=p.id)) AS used
+                    OR EXISTS(SELECT 1 FROM wallets w WHERE w.profile_id=p.id)
+                    OR EXISTS(SELECT 1 FROM simulation_sessions s WHERE s.profile_id=p.id)) AS used
             FROM financial_profiles p JOIN financial_profile_versions v
               ON v.profile_id=p.id AND v.version=p.version
             WHERE p.user_id=:user AND p.state!='deleted'

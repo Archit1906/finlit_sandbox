@@ -21,8 +21,19 @@
 - [x] Phase 4.2 persistent financial profiles. Verified locally using isolated account sessions.
 - [x] Phase 4.3 shared financial ledger infrastructure. Verified locally against PostgreSQL 17.
 - [x] Phase 4.4 virtual wallets and account management. Verified locally on PostgreSQL 17 and Edge.
+- [x] Phase 4.5 account simulation persistence and checkpoint infrastructure. Verified locally on PostgreSQL 17 and Edge.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.5 verification record — 19 December 2026
+
+Saved Simulations now manages authenticated financial life sessions alongside the guest-compatible medical library. Sessions pin a profile version and use separate ledger books. Implemented lifecycle commands, verified history, paginated listing, stale revision recovery, archival and a decision fork API. The session clock stays at period zero. Monthly processing, generated decisions and their financial effects remain outside this phase. No product feature status changed.
+
+- Isolated PostgreSQL 17 migrated to `0010_simulations`. `backend/.venv/Scripts/python -m pytest backend -q` passed 78 cases including five session tests after the single-pass journal verification change. Covered independent authenticated sessions, profile edits, authorization, pagination, retries, concurrency, decision gating, branch hold isolation, historical replay, drift, unsupported versions and rollback. One Starlette TestClient deprecation warning remains.
+- Launcher tests passed 3/3. Pip check, offline Alembic SQL and inventory validation passed. All 14 modules and 114 feature IDs remain intact.
+- Frontend typecheck, lint, format:check, seven unit tests and production build passed. Edge `npm.cmd --prefix frontend run test:e2e -- --workers=1 profiles.spec.ts library.spec.ts` passed five scenarios using synthetic sessions, Next dev on 3100 and isolated API on 8045. Covered pause, resume from a second browser context, stale writes, guest library, staff denial, keyboard controls, reduced motion, axe and overflow at 1440px light and 320px dark. The browser run preceded the internal replay optimization.
+- Applied `0010_simulations` to local finlit after isolated checks. Two tables added and existing counts unchanged. No permanent medical rows were present, so populated medical regression evidence comes from isolated tests. Restarted with `start.bat --no-browser`. Health, Saved Simulations and guest library returned 200. Anonymous account listing returned 401.
+- Live provider sign-in, physical cross-device testing, assistive technology and production-scale replay performance remain unverified. New fork and engine-only lifecycle paths were exercised through backend tests. Stop for Phase 4.5 review.
 
 ## Phase 4.4 verification record — 19 December 2026
 

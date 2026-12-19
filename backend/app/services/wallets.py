@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 from app.engines import wallets
 from app.repositories import profiles as profile_repo, wallets as repo
-from app.schemas.ledger import BookSpec, Cash, CashTransfer
+from app.schemas.ledger import BookSpec, CashTransfer
 from app.schemas.wallets import Create, Transfer
 from app.services import profiles
 from app.services.access import Credentials, authorized, require_owned
@@ -70,13 +70,7 @@ def initialize(service, user, command):
     repo.pin(db, user, book, command)
     for kind in ("bank", "liability"):
         repo.create(db, book, kind)
-    revision = 0
-    for field, kind in (("savings", "opening"), ("debt", "opening_debt")):
-        amount = profile["setup"][field]
-        if Decimal(amount):
-            revision = service.post(book, "life", Cash(kind=kind, key=uuid4(), tick=0,
-                                                      revision=revision, amount=amount))
-    return book, revision
+    return book, service.open_profile(book, profile["setup"])
 
 
 def change(service, book, command):

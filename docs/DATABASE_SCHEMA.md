@@ -1,5 +1,14 @@
 # Proposed PostgreSQL schema
 
+## Phase 4.5 account sessions
+
+Migration `0010_simulations` adds two append-only tables. No legacy journal or existing balance is imported. Apply before starting the updated API. Preserve both tables on rollback.
+
+- `simulation_sessions` holds the UUID, user, life context, unique financial book, frozen profile reference, type, start date, pinned version set, random seed and creation time. Duration and difficulty come from the immutable referenced profile version. Owner-scoped foreign keys bind profile, book and optional parent. A fork references an existing parent checkpoint with a decision identifier and distinct original and alternative choices.
+- `simulation_checkpoints` stores a command, derived snapshot, digest and recording timestamp per session revision, starting at zero. Unique user and request UUID pairs provide command receipts. The highest revision supplies the current state, date and modification time. The library uses descending creation time and UUID with an owner-scoped continuation cursor.
+
+Updates and deletes are rejected by triggers. The service creates a session and its first checkpoint atomically. Profiles used by sessions can be archived and cannot be deleted. Session books are separate from wallet and independent practice accounts.
+
 ## Phase 4.4 wallet metadata
 
 `0009_wallets` adds three tables and a nonnegative ledger balance constraint for emergency and investment cash. No existing book, profile, market or simulation data is copied. Apply before running the new API. Keep the tables during rollback.

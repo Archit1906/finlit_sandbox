@@ -134,6 +134,28 @@ for (const theme of ["light", "dark"] as const) {
       other.setDefaultTimeout(10000);
       try {
         await connect(other);
+        await page.goto("/saved-simulations");
+        await page.getByText("Create a life session").press("Enter");
+        await page.getByLabel("Simulation start date").fill("2028-02-29");
+        await button("Create session").press("Enter");
+        await button("Prepare session").click();
+        await button("Start session").click();
+        await button("Pause session").press("Enter");
+        await expect(
+          page.getByText("Saved · paused · Revision 3"),
+        ).toBeVisible();
+        await page.getByText("Verified journal balances").press("Enter");
+        await expect(page.getByText("available · 40000.01 INR")).toBeVisible();
+        await audit(page);
+        await other.goto("/saved-simulations");
+        await other.getByRole("button", { name: "Open session" }).click();
+        await other.getByRole("button", { name: "Resume session" }).click();
+        await expect(
+          other.getByText("Saved · running · Revision 4"),
+        ).toBeVisible();
+        await button("Resume session").click();
+        await expect(button("Reload sessions")).toBeVisible();
+        await page.goto("/profile");
         await other.goto("/simulation/new");
         await expect(
           other.getByLabel("Opening balances").locator("option:checked"),

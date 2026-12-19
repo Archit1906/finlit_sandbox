@@ -1,0 +1,86 @@
+"""Deterministic session lifecycle only. No economic events or clock advancement."""
+import json
+from hashlib import sha256
+
+from numpy.random import PCG64
+
+from app.engines import ledger, quotes
+from app.engines.ledger_adapters import lines
+from app.schemas.simulations import Checkpoint
+
+VERSIONS = dict(engine="life-session-v1", rules="lifecycle-v1", snapshot="checkpoint-v1",
+                ledger=ledger.VERSION, dataset=quotes.VERSION, algorithm="PCG64")
+TRANSITIONS = {
+    ("created", "prepare"): "ready",
+    ("ready", "start"): "running",
+    ("running", "pause"): "paused",
+    ("paused", "resume"): "running",
+    ("running", "require"): "decision_required",
+    ("decision_required", "choose"): "paused",
+    ("running", "complete"): "completed",
+    **{(state, "archive"): "archived" for state in ("created", "ready", "paused", "completed")},
+}
+
+
+def fingerprint(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def random_state(seed):
+    # No draws in this version. Use strings for integers wider than JavaScript's safe range.
+    rng = PCG64(int(seed, 16)).state
+    return {k: str(v) for k, v in {**rng["state"], "has_uint32": rng["has_uint32"],
+                                  "uinteger": rng["uinteger"]}.items()}
+
+
+def financial(state):
+    return dict(ledger_cursor=len(state.entries), balances=lines(state.balances),
+                reservations=[dict(id=str(key), commodity=unit, remaining=format(amount, "f"))
+                              for key, (unit, amount) in sorted(state.holds.items()) if amount])
+
+
+def resolve(previous, decision_id, choice):
+    pending = previous["pending_decision"]
+    if not pending or str(decision_id) != pending["id"] or choice not in pending["options"]:
+        raise ValueError("Unavailable decision or option")
+    return dict(state="paused", pending_decision=None, decisions={**previous["decisions"], pending["id"]: choice})
+
+
+def project(header, command, money, previous=None, origin=None):
+    if previous is None:
+        if command.action == "create" and not header["parent_id"]:
+            if (command.start_date, command.profile_id, command.profile_version) != (
+                    header["start_date"], header["profile_id"], header["profile_version"]):
+                raise ValueError("Mismatched profile inputs")
+            data = dict(state="created", current_date=header["start_date"], period=0, decisions={},
+                        pending_decision=None, obligations=[], random_state=random_state(header["seed"]))
+        elif command.action == "fork" and origin:
+            if (command.checkpoint, command.decision_id, command.alternative) != (
+                    header["fork_checkpoint"], header["original_decision"], header["alternative"]):
+                raise ValueError("Mismatched fork")
+            if any(origin[k] != v for k, v in money.items()):
+                raise ValueError("Fork journal differs")
+            data = {**origin, **resolve(origin, command.decision_id, command.alternative)}
+        else:
+            raise ValueError("Invalid opening")
+        data.update(revision=0, profile_id=header["profile_id"], profile_version=header["profile_version"],
+                    book_id=header["book_id"], versions=header["versions"], seed=header["seed"])
+    else:
+        target = TRANSITIONS.get((previous["state"], command.action))
+        if not target or command.revision != previous["revision"]:
+            raise ValueError("Stale revision or invalid transition")
+        data = dict(previous, state=target, revision=command.revision + 1)
+        if command.action == "require":
+            if str(command.decision.id) in previous["decisions"]:
+                raise ValueError("Already decided")
+            data.update(pending_decision=command.decision, obligations=command.obligations)
+        elif command.action == "choose":
+            data.update(resolve(previous, command.decision_id, command.choice))
+        elif previous["pending_decision"]:
+            raise ValueError("Decision required")
+    return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
+
+
+def digest(header, previous_digest, command, snapshot, journal_digest):
+    return fingerprint(dict(session=str(header["id"]), setup=header["setup"], previous=previous_digest,
+                            command=command.model_dump(mode="json"), snapshot=snapshot, journal=journal_digest))

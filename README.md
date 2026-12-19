@@ -65,6 +65,14 @@ Guest mode works without external providers. Existing installations need `npm.cm
 
 The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
 
+## Saved financial life sessions
+
+Run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` through `0010_simulations` before starting both services. Sign in, save a financial profile and open [Saved Simulations](http://127.0.0.1:3000/saved-simulations). Choose **Create a life session**, select a profile and start date, then create, prepare and start the session. Use **Pause session** and reopen from the same account and life workspace on another device. A stale tab must reload and reopen the latest save before submitting another action.
+
+Each session opens an isolated virtual book from its frozen profile version. The session clock stays at the chosen start date. Monthly processing is pending Phase 5. Archiving is terminal and preserves read access. Existing medical exercises continue in their original library.
+
+See [session persistence](docs/TECHNICAL_ARCHITECTURE.md#phase-45-account-timelines). Against a migrated disposable PostgreSQL database run `backend/.venv/Scripts/python -m pytest backend/tests/test_simulations.py -q`. With the [identity test settings](docs/AUTHENTICATION_DECISION.md#verification), run `npm.cmd --prefix frontend run test:e2e -- --workers=1 profiles.spec.ts library.spec.ts`.
+
 ## Virtual wallets
 
 Upgrade to `0009_wallets` with `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` and restart both services. No additional credentials are needed. Sign in, save a financial life profile and go to [Financial Profile](http://127.0.0.1:3000/profile). Expand **Virtual wallet** under a saved profile. Review the opening version and balances before confirming. Each profile can open one wallet. If you switch life workspaces, return to the original workspace to see its wallet.

@@ -1,5 +1,24 @@
 # Simulation rules for review
 
+## Phase 4.5 lifecycle and checkpoints
+
+Financial life sessions pin the selected saved profile version. Opening savings and liabilities use the same paired entries as wallet initialization in a separate book. Each scenario is independent. No wallet funds move. The profile supplies duration in days and difficulty. The chosen calendar date remains fixed at period zero. No income, interest, expense, time advance or random draw is generated here.
+
+| From | Action | To |
+| --- | --- | --- |
+| Created | Prepare | Ready |
+| Ready | Start | Running |
+| Running | Pause | Paused |
+| Paused | Resume | Running |
+| Running | Engine requires a decision | Decision required |
+| Decision required | Resolve the matching decision with an allowed option | Paused |
+| Running | Engine completes the scenario | Completed |
+| Created, ready, paused or completed | Archive | Archived |
+
+Reject other transitions. An unresolved decision blocks resume, completion and archival. Archive is terminal. Every accepted action creates an immutable checkpoint. A saved choice records intent only. Financial consequences require a future versioned engine. The prior decision checkpoint supplies the branch’s exact outstanding obligations, reservations, profile, clock and random state.
+
+The v1 envelope pins engine, rules, checkpoint format, ledger, synthetic dataset and PCG64. A server-generated 128-bit seed initializes the generator once per new timeline. Store its initial state as decimal strings for lossless transport. Replays reconstruct and verify that state. Branches inherit it. Phase 5 must version any draw order and time advancement.
+
 ## Phase 4.4 virtual wallets
 
 Explicit opening freezes one saved profile version. Savings become primary bank cash against opening equity. Opening debt credits principal against equity without issuing cash. Omit zero lines. Later income, expenses and profile edits have no automatic effect. A transfer moves positive virtual INR instantly, fee-free, between two different active cash accounts in one life book. It consumes only the source’s available amount. Time remains at the latest ledger tick. A transfer has equal and opposite lines and leaves wealth unchanged.

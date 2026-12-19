@@ -8,6 +8,20 @@
 .hub .finance-header {
   margin-bottom: 0;
 }
+.timelines fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.timelines summary {
+  cursor: pointer;
+  padding-block: 12px;
+}
+.timeline-detail {
+  margin-block: 16px;
+  padding-block: 16px;
+  border-block: 1px solid var(--border);
+}
 .hub .panel h2 {
   margin-block: 6px;
 }

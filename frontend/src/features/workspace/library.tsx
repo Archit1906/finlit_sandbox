@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/field";
 import { CurrencyValue } from "@/components/financial/values";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import "./workspace.css";
+import { Timelines } from "./timelines";
 
 type Entry = {
   id: string;
@@ -179,6 +180,7 @@ export function Library({
           )}
         </div>
       </header>
+      {view === "Saved Simulations" && <Timelines />}
       {error ? (
         <div role="alert">
           Could not load simulations. Check your connection.{" "}

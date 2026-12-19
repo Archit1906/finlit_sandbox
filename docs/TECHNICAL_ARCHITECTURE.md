@@ -1,5 +1,22 @@
 # Technical architecture
 
+## Phase 4.5 account timelines
+
+FastAPI serves `/api/v1/account/simulations` through the existing Next account proxy. Signed-in users access their selected life workspace. Session mutations require the session header, origin checks and a request UUID. The browser echoes the workspace marker. User-level command serialization, session and book locks and a single PostgreSQL transaction protect concurrent starts and updates. Identical retries return the original session and revision. Conflicting key reuse and stale revisions return 409. Reload current state before deciding whether to submit another change.
+
+| Request relative to simulations | Result |
+| --- | --- |
+| GET root | Session summaries ordered newest first. Use limit 1–100 and pass next_before as before. |
+| POST root | Send action create, key, profile_id, profile_version and start_date in YYYY-MM-DD format. Opens a new isolated life book. |
+| GET /{id} | Verified detail and checkpoint. Optional through selects an exact historical session revision. |
+| POST /{id} | Send key, expected revision and a lifecycle action. Choose requires decision_id and choice. Fork requires decision_id, checkpoint and alternative. |
+
+Checkpoint verification replays the journal once, capturing signed balances, active reservations and a cumulative command digest at each required ledger cursor. A second pass derives lifecycle state from immutable events, compares each snapshot and checks its digest against the prior digest, pinned profile, journal and command. The current ledger must also match balance and hold projections. The library lists metadata only. Retrieval and mutation fail closed on unsupported versions or drift. Historical reads stop at their requested cursor. Restore and repair tools remain outside this release.
+
+The engine-only Require and Complete contracts allow effects in the same transaction. No browser command can create an obligation, mark a session completed, submit postings or move time. A fork references the checkpoint immediately before an actual recorded choice. The service verifies the option and clones the ledger prefix into a new branch book. A zero-entry prefix gets a separate empty life book because the ledger requires a positive branch cursor. Both forms retain session lineage. The child starts at revision zero with the alternative recorded and remains paused. Existing medical-v1 forks and guest cookies retain their prior paths.
+
+The initial version performs full replay on verification. Benchmark long histories and introduce verified replay acceleration before enabling large-scale monthly processing. Retain the v1 reader and inputs when adding new rules.
+
 ## Phase 4.4 virtual account service
 
 FastAPI serves `/api/v1/account/wallets` through the existing Next.js `/api/account/wallets` proxy. The profile panel loads on demand. The server verifies the signed-in session, active life workspace, book purpose, profile owner and account membership. Writes require the session header and existing origin checks. The panel echoes the workspace marker and keeps a request UUID for identical retries.
