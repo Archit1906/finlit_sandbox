@@ -1,5 +1,15 @@
 # Simulation rules for review
 
+## Approved Phase 4.3 accounting conventions
+
+Ledger-inr-v1 uses signed debit-positive entries. Each commodity balances independently within one book. Virtual INR and prices have at most two places, stocks use whole shares and crypto uses up to eight places. Supply unsigned fixed-point strings for positive command amounts. Reject extra places, nonfinite numbers and magnitudes at or above 10^18 for native amounts, prices and balances. Multiply exactly and round the trade total once to paise, half-even. Reject fills rounding to zero. Legacy rules and limits stay pinned.
+
+- Opening equity, income, refunds and insurance settlements credit their own accounts against available cash. Essentials, discretionary expenses, interest, premiums and fees debit separate accounts. Borrowing credits principal and increases available cash. Repayment reduces both debt and cash.
+- Savings contributions and returns move INR between available and savings. A reservation moves available cash or units into held. Release returns only the unused amount of that reservation. Count held assets once. Never sum independent practice or branch books into life wealth.
+- Purchases exchange reserved INR for available units via two balanced venue pairs. Sales exchange reserved units for available INR. Enforce the pinned ask or bid and remaining depth per symbol, side and tick. Existing matching, settlement and weighted-average cost rules remain with the market engine.
+- For native marks, the calling engine supplies the authorized simulation tick and revision. Value available plus held units per symbol at its published simulated price, half-even to paise. Add cash, held INR, savings and signed principal. Outside quote coverage, nonzero positions make worth unavailable. Marks never post cash.
+- Reverse once by negating the original lines at a new revision. A reversed fill restores the hold and leaves historical depth consumption intact. Use explicit release to free the hold. Reject reversals that would overdraw a protected account.
+
 The feature list §2.2 defines the monthly sequence. The rules below propose engineering behavior for implementing it. Illustrative persona amounts, APRs, events and market movements in the planning documents are examples.
 
 1. Freeze the run clock, opening revision, versioned inputs and random stream state. Generate eligible income.

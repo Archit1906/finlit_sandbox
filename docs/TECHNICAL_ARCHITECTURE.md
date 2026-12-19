@@ -1,5 +1,15 @@
 # Technical architecture
 
+## Phase 4.3 shared ledger
+
+Use `app.services.ledger.transaction(engine, credentials)` or construct `Ledger(db, credentials)` inside the caller's existing transaction. Let failures escape so the whole command rolls back. The service resolves the active guest or account workspace, locks the owner-scoped book and checks purpose and versions. A BookSpec UUID identifies creation retries. Forks copy one verified life or branch prefix under lock. Every other posting takes a UUID key, expected revision and nondecreasing simulation tick. Identical retries return the recorded revision. Changed command content under the same key conflicts, including a change in decimal string representation.
+
+The pure engine generates postings from typed commands. There is no public write route for raw financial entries. The service replays receipts and commands, checks the stored legs and compares balances and individual holds before writing. It persists the journal, receipt, projection and revision together and verifies the result. Reconcile records drift without repairing history. A failed replay blocks further posting. Only an admin in the owning context can append a reasoned reversal. Production support workflows and projection repair tools remain future work.
+
+The FastAPI ledger GET routes adapt the authoritative medical-v1 and practice-inr-v1 journals in memory. The medical adapter validates opening lines, replays decisions and compares each balance snapshot. Market replay checks original transfers at each revision, outstanding orders and marked equity at the requested cursor. A synthetic opening at revision zero represents the implicit seed once. Reset transfers already include funding. Empty advances and nonfinancial events retain their cursors. Repeated reads never import transactions. Unknown versions and discrepancies fail closed. Keep historical engines and inputs available when introducing another version.
+
+Both paths currently replay the full requested prefix under a book lock. Pagination bounds response size only. Measure long histories before introducing verified checkpoints. The existing exercises still write exclusively to their original streams. A future cutover needs a separately reviewed mapping, a unique source book and revision per import, shadow reconciliation and a single writer.
+
 ## Phase 4.2 account profiles
 
 FastAPI owns financial profiles. Next forwards `/api/account/profiles` through the existing account rewrite. All endpoints require a verified session. Mutations additionally require the matching session marker, same-origin JSON and a UUID request key. Each command takes an owner-scoped PostgreSQL transaction lock, checks its receipt, verifies ownership and expected version, and commits the requested changes and receipt together. Replaying the same key returns the same profile ID and version. Reusing it for another command conflicts. Reads exclude deleted profiles.

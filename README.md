@@ -65,6 +65,14 @@ Guest mode works without external providers. Existing installations need `npm.cm
 
 The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
 
+## Shared financial ledger
+
+From the repository root run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` through `0008_ledger` before starting the API. No import or credential change is required. See [ledger architecture](docs/TECHNICAL_ARCHITECTURE.md) and [posting rules](docs/SIMULATION_RULES.md).
+
+With the existing owner session, FastAPI exposes `GET /api/v1/ledger/life/{run_id}` and `GET /api/v1/ledger/practice/{market}` for stocks or crypto. Pin `through` to a revision for consistent balances and use `after` (exclusive, default -1) and `limit` (1–500, default 100) for journal pages. Amounts are decimal strings. The existing pages continue using their original APIs.
+
+Run `backend/.venv/Scripts/python -m pytest backend/tests/test_ledger.py -q` with FINLIT_TEST_DATABASE_URL pointing to a migrated disposable PostgreSQL database. The tests deliberately simulate projection and source corruption. Never use the permanent database for these tests.
+
 ## Configuration
 
 ### Financial profiles

@@ -1,5 +1,22 @@
 # Proposed PostgreSQL schema
 
+## Phase 4.3 deployed ledger schema
+
+Migration `0008_ledger` is additive. Existing life and practice journals retain their own keys and rules.
+
+| Table | Scope and invariant |
+| --- | --- |
+| ledger_books | UUID creation key, owner context digest, purpose, INR, ledger and quote versions, revision and creation time. A branch references its owner's parent and fork cursor. |
+| ledger_accounts | Immutable book, account, commodity and scale. INR uses 2, catalog crypto symbols ending in -INR use 8 and shares use 0. |
+| ledger_transactions | Immutable book revision, command JSON, actor when signed in, simulated tick, recording time, optional fill price and unique earlier reversal target. |
+| ledger_receipts | Unique request UUID per book and one fingerprint per revision. |
+| ledger_postings | Same-book transaction and account references. Deferred triggers require the declared 2 or 4 nonzero lines, a receipt and a zero sum for each commodity at commit. |
+| ledger_balances | Mutable account projection. Available, held and savings balances cannot be negative. Principal cannot be positive. |
+| ledger_reservations | Remaining amount keyed by the originating receipt, including exhausted holds. |
+| ledger_reconciliations | Immutable keyed result, checked revision, actor, timestamp and separate balance and hold comparisons. |
+
+Unconstrained PostgreSQL numeric with explicit scale and magnitude checks rejects excess precision before any typmod rounding. Append-only row triggers protect history from updates and deletes. Restrict runtime privileges to the required operations and exclude DDL and TRUNCATE. Ownership, allowed templates and sequential revisions also require the service. Retain the tables during application rollback. Destructive downgrade is blocked.
+
 ## Phase 4.2 financial profiles
 
 Migration `0007_profiles` is additive. It leaves all existing runs, identity rows and guest cookies untouched. Deploy the migration before the API. Keep the schema in place for rollback until provenance and retention have been reviewed.

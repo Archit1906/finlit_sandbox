@@ -19,8 +19,19 @@
 - [x] Phase 4.0 baseline audit and architecture review.
 - [ ] Phase 4.1 authentication and persistent identity. Local implementation complete. Live verification pending.
 - [x] Phase 4.2 persistent financial profiles. Verified locally using isolated account sessions.
+- [x] Phase 4.3 shared financial ledger infrastructure. Verified locally against PostgreSQL 17.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.3 verification record — 19 December 2026
+
+Implemented native book, posting, hold, reversal, replay and reconciliation services and owner-scoped read adapters for the original medical and practice streams. No product feature status changed. No legacy writes were redirected.
+
+- Isolated PostgreSQL 17 at `0008_ledger` with FINLIT_TEST_DATABASE_URL set. `backend/.venv/Scripts/python -m pytest backend -q` passed 65 tests including 11 ledger cases. One Starlette TestClient deprecation warning remains. Coverage includes competing spends and retries, SQL commit rejection, rollback, role and book isolation, corrections, decimal boundaries, depth, historical valuation, drift, reset and branch replay.
+- `backend/.venv/Scripts/python -m unittest scripts.test_start_local` passed three tests. Pip check, offline Alembic upgrade SQL generation and `python scripts/check_inventory.py` passed. All 14 modules and 114 feature IDs remain intact.
+- Applied `0008_ledger` to local finlit after isolated verification. Eight tables added, existing table counts unchanged. Both existing practice books reconciled before and after. Local books had no trade events and there were no local life runs. Populated replay evidence comes from isolated tests.
+- Restarted via `start.bat --no-browser`. Health, onboarding and profile returned 200. Anonymous profile access returned 401, practice ledger 403 and life ledger 404. No frontend source changes or new browser suite run.
+- Full-prefix replay remains a scaling limit. No bulk import, production load verification, business engine rollout or public posting interface. Stop for Phase 4.3 review.
 
 ## Phase 4.2 verification record — 19 December 2026
 
@@ -30,7 +41,7 @@ Signed-in onboarding supports all seven persona choices, separate essential and 
 - `backend/.venv/Scripts/python -m pytest backend -q` with FINLIT_TEST_DATABASE_URL passed 54 tests. Coverage includes a new app instance and session, all personas, owner isolation, decimal bounds, concurrent updates, request replay, history immutability, stale openings, branch inheritance and deletion protection. Guest tests default to authentication disabled independently of local environment files. The existing Starlette deprecation warning remains.
 - README typecheck, lint, format check, seven Vitest tests, production build, three launcher tests, pip check and inventory verification passed. All 14 modules and 114 source feature IDs, titles and priorities remain intact.
 - Production Playwright on the isolated API with one worker. Edge passed 45/45. Firefox passed 43/45 before correction of two new test cases that attempted an account budget save after archiving the active profile. After explicitly selecting the remaining account profile, `profiles.spec.ts` passed 2/2 on both Edge and Firefox against the restarted test API. The checks cover separate browser sessions, saved plans, version pinning, keyboard use, reduced motion, automated accessibility and 320px reflow across light and dark cases.
-- The browser fixtures use synthetic sessions. No live OAuth, mail delivery, assistive technology or production deployment certification is inferred. Related feature rows remain In progress pending their wider product requirements. Phase 4.3 has not started.
+- The browser fixtures use synthetic sessions. No live OAuth, mail delivery, assistive technology or production deployment certification is inferred. Related feature rows remain In progress pending their wider product requirements.
 
 ## Phase 4.1 verification record — 18 December 2026
 

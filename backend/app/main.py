@@ -12,6 +12,7 @@ from app.api.health import router
 from app.api.education import router as education_router
 from app.api.lab import router as lab_router
 from app.api.life import router as life_router
+from app.api.ledger import router as ledger_router
 from app.api.markets import router as market_router
 from app.core.database import make_engine
 from app.api.planning import router as planning_router
@@ -62,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.state.engine = make_engine(settings)
     api.state.production = not development
     api.include_router(life_router, prefix="/api/v1")
+    api.include_router(ledger_router, prefix="/api/v1")
     api.include_router(market_router, prefix="/api/v1")
     api.include_router(planning_router, prefix="/api/v1")
 
