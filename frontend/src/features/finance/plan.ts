@@ -1,3 +1,4 @@
+import { post } from "@/lib/api";
 import { settings, type Directory } from "./profiles";
 import { initial, loadProfiles, type Setup } from "@/features/public/profiles";
 
@@ -126,11 +127,9 @@ export async function summarize(
   signal?: AbortSignal,
 ): Promise<Summary> {
   const { income, savings, debt, mode } = context.setup;
-  const response = await fetch("/api/planning/summary", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    signal,
-    body: JSON.stringify({
+  return post<Summary>(
+    "planning/summary",
+    {
       mode,
       income,
       savings,
@@ -138,15 +137,11 @@ export async function summarize(
       example: context.id === "example",
       allocations: plan.allocations,
       goals: plan.goals,
-    }),
-  });
-  if (response.status === 422)
-    throw new Error(
-      "Check category names, dates and amounts. Use positive rupee amounts or zero, with up to two decimal places.",
-    );
-  if (!response.ok)
-    throw new Error(
-      "The planning service is unavailable. Start FastAPI and retry.",
-    );
-  return response.json();
+    },
+    {
+      signal,
+      validation:
+        "Check category names, dates and amounts. Use positive rupee amounts or zero, with up to two decimal places.",
+    },
+  );
 }

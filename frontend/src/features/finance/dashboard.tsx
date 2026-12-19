@@ -25,6 +25,7 @@ import {
 import { CurrencyValue as Money } from "@/components/financial/values";
 import { DataTable } from "@/components/ui/data-table";
 import type { Context, Summary } from "./plan";
+import type { Overview } from "./wallet";
 
 const history = [
   { month: "Jan", worth: 235400, income: 74000, expenses: 45100 },
@@ -299,11 +300,15 @@ export function AllocationChart({ summary }: { summary: Summary }) {
 export function Dashboard({
   context,
   summary,
+  overview,
 }: {
   context: Context;
   summary: Summary;
+  overview?: Overview;
 }) {
   const demo = context.id === "example";
+  const wallet = overview?.wallet;
+  const hasBalances = !context.current || !!wallet;
   const metrics = [
     {
       name: "Net worth",
@@ -327,22 +332,49 @@ export function Dashboard({
   ];
   return (
     <div className="finance-grid">
-      <div className="metrics">
-        {metrics.map(({ name, amount, Icon, href }) => (
-          <Link key={name} href={href}>
-            <span>
-              <Icon aria-hidden size={17} />
-              {name}
-            </span>
-            <strong>
-              <Money amount={amount} />
-            </strong>
-          </Link>
-        ))}
-      </div>
+      {hasBalances && (
+        <div className="metrics">
+          {metrics.map(({ name, amount, Icon, href }) => (
+            <Link key={name} href={href}>
+              <span>
+                <Icon aria-hidden size={17} />
+                {name}
+              </span>
+              <strong>
+                <Money amount={amount} />
+              </strong>
+            </Link>
+          ))}
+        </div>
+      )}
       <section className="panel wide">
         {demo ? (
           <Plot />
+        ) : context.current ? (
+          <>
+            <h2>Wallet cash</h2>
+            {wallet && (
+              <dl className="finance-list">
+                <div>
+                  <dt>Settled</dt>
+                  <dd>
+                    <Money amount={wallet.summary.settled_cash} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Reserved</dt>
+                  <dd>
+                    <Money amount={wallet.summary.reserved_cash} />
+                  </dd>
+                </div>
+              </dl>
+            )}
+            <p>
+              Monthly history and integrated trading are unavailable. Budget
+              targets and projections do not change wallet balances.
+            </p>
+            <PanelLink href="/profile">Review accounts</PanelLink>
+          </>
         ) : (
           <>
             <h2>Opening net worth</h2>
@@ -355,7 +387,7 @@ export function Dashboard({
         )}
       </section>
       <section className="panel narrow">
-        <h2>Financial health</h2>
+        <h2>{demo ? "Financial health" : "Monthly plan · Profile inputs"}</h2>
         <dl className="finance-list">
           {[
             ["Monthly income", context.setup.income],
@@ -400,11 +432,19 @@ export function Dashboard({
           <h2>Asset allocation</h2>
           <PanelLink href="/markets/portfolio">Portfolio</PanelLink>
         </div>
-        <AllocationChart summary={summary} />
+        {hasBalances ? (
+          <AllocationChart summary={summary} />
+        ) : (
+          <p>Open a wallet to view allocations.</p>
+        )}
       </section>
       <section className="panel wide">
         <div className="panel-title">
-          <h2>Financial goals</h2>
+          <h2>
+            {context.current
+              ? "Financial goals · Plan only"
+              : "Financial goals"}
+          </h2>
           <PanelLink href="/goals">Edit goals</PanelLink>
         </div>
         <GoalList context={context} summary={summary} />
@@ -434,10 +474,42 @@ export function Dashboard({
               },
             ]}
           />
+        ) : overview?.recent.length ? (
+          <DataTable
+            caption="Recent wallet transactions · Signed postings"
+            rows={overview.recent}
+            rowKey={(r) => r.request_id}
+            columns={[
+              {
+                key: "revision",
+                heading: "Revision",
+                render: (r) => r.revision,
+              },
+              {
+                key: "kind",
+                heading: "Type",
+                render: (r) => r.kind.replaceAll("_", " "),
+              },
+              {
+                key: "postings",
+                heading: "Journal",
+                render: (r) =>
+                  r.postings.map(([unit, bucket, value]) => (
+                    <div key={unit + bucket}>
+                      {bucket.replaceAll("_", " ")} · {value} {unit}
+                    </div>
+                  )),
+              },
+            ]}
+          />
         ) : (
           <>
             <h2>Recent transactions</h2>
-            <p>No transactions recorded.</p>
+            <p>
+              {context.current && !wallet
+                ? "Wallet history unavailable."
+                : "No transactions recorded."}
+            </p>
           </>
         )}
       </div>

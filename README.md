@@ -65,6 +65,14 @@ Guest mode works without external providers. Existing installations need `npm.cm
 
 The [foundation verification page](http://127.0.0.1:3000/foundation) links to [API liveness](http://127.0.0.1:8000/api/v1/health). Development OpenAPI is available at [interactive docs](http://127.0.0.1:8000/docs).
 
+## Connected accounts and dashboards
+
+Phase 4.6 uses schema `0010_simulations` and the existing environment files. Restart both services after updating. Open [Financial Profile](http://127.0.0.1:3000/profile) to select a saved profile and open its virtual wallet. The [Dashboard](http://127.0.0.1:3000/dashboard) shows verified balances and the five most recent wallet entries. A profile without a wallet still supports planning. Profile edits, planned transfers and goals do not fund the wallet.
+
+Use [Account](http://127.0.0.1:3000/account) to claim guest records and select a workspace. Life, learning and independent practice have separate selections. To inspect market accounting, open History on a stock or crypto desk and expand the verified practice journal. Practice equity never enters the life dashboard. Monthly processing and integrated market execution remain unavailable.
+
+After an interrupted command, reload the record to check its latest revision before deciding whether to submit another command. The client does not automatically retry writes. For integration checks see [client and identity boundaries](docs/TECHNICAL_ARCHITECTURE.md#phase-46-client-and-identity-boundaries).
+
 ## Saved financial life sessions
 
 Run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` through `0010_simulations` before starting both services. Sign in, save a financial profile and open [Saved Simulations](http://127.0.0.1:3000/saved-simulations). Choose **Create a life session**, select a profile and start date, then create, prepare and start the session. Use **Pause session** and reopen from the same account and life workspace on another device. A stale tab must reload and reopen the latest save before submitting another action.

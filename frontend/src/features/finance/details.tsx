@@ -57,7 +57,12 @@ export function Details({
         <p>
           Investments total <Money amount={summary.investments} />
         </p>
-        {!demo && <p>No integrated holdings recorded.</p>}
+        {!demo && (
+          <p>
+            Integrated execution is unavailable. Only virtual account balances
+            are shown.
+          </p>
+        )}
       </section>
     );
   if (section === "events")

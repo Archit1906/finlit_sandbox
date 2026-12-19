@@ -1,5 +1,5 @@
 "use client";
-import { privateRequest } from "../../lib/private-request";
+import { ApiError, get, post } from "@/lib/api";
 import Link from "next/link";
 import { MentorDrawer } from "@/features/learning/mentor";
 import { useRouter } from "next/navigation";
@@ -58,26 +58,22 @@ type Run = Listing & {
   previews: Partial<Record<Method, Values | null>>;
 };
 
-async function request<T>(id = "", payload?: object): Promise<T> {
-  const response = await privateRequest(id ? `/api/life/${id}` : "/api/life", {
-    cache: "no-store",
-    ...(payload
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      : {}),
-  });
-  if (!response.ok)
-    throw new Error(
-      response.status === 404
-        ? "Run unavailable in this browser."
-        : response.status === 409
-          ? "This run has changed. Reload before continuing."
-          : "Cannot reach simulation storage. Check the API and PostgreSQL connection.",
-    );
-  return response.json();
+type LifeCommand =
+  | ({ action: "open"; name: string } & (
+      | { source: "account"; profile_id: string; version: number }
+      | { source: "Financial life"; cash: string; debt: string }
+      | { source: "example" }
+    ))
+  | { action: string; revision: number; key: string };
+async function request<T>(id = "", payload?: LifeCommand): Promise<T> {
+  const path = id ? `life/${id}` : "life";
+  try {
+    return await (payload ? post<T>(path, payload) : get<T>(path));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409)
+      throw new Error("This run has changed. Reload before continuing.");
+    throw error;
+  }
 }
 function Failure({ message }: { message: string }) {
   return (

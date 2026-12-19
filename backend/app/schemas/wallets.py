@@ -114,3 +114,8 @@ class Movement(Input):
     tick: int
     request_id: UUID
     postings: list[tuple[str, str, str]]
+
+
+class Overview(Input):
+    wallet: Wallet | None
+    recent: list[Movement]

@@ -150,6 +150,8 @@ def test_atomic_claim_isolation_and_replay(app):
     assert other.get(learn+"debrief/"+branch).status_code == 404
     assert other.post(learn+"mentor", json=dict(run_id=branch)).status_code == 404
     c.post(account+"logout", json=dict(everywhere=False)).raise_for_status()
+    assert c.get(run).status_code == 409  # Reject the previous tab's session marker.
+    del c.headers["x-finlit-session"]
     assert c.get(run).status_code == 404
     assert c.get(life).json() == []
     assert c.get(stocks).json() != book

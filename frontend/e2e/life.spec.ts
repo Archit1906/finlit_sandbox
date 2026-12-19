@@ -107,7 +107,7 @@ for (const theme of ["light", "dark"] as const) {
     await button("Confirm payment").click();
     await expect(page.locator(".life-strip")).toContainText("₹20,000.00");
     await main.getByText("Save & exit").click();
-    await main.getByText("Week one").click();
+    await main.getByRole("link", { name: /Week one/ }).click();
     await expect(page.locator(".life-strip")).toContainText("₹20,000.00");
     await main.getByRole("link", { name: "Timeline", exact: true }).click();
     await expect(main).toContainText("Use savings");

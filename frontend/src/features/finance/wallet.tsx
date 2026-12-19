@@ -1,9 +1,10 @@
+import { get, post, query } from "@/lib/api";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { requestKey, type Profile } from "./profiles";
 
-const base = "/api/account/wallets";
+const base = "account/wallets";
 const names = {
   bank: "Primary bank",
   savings: "Savings",
@@ -25,19 +26,41 @@ type Account = {
   outstanding: string;
   trading: string | null;
 };
-type Wallet = {
+export type Wallet = {
   book_id: string;
   profile_version: number;
   version: number;
   revision: number;
   accounts: Account[];
-  summary: Record<string, string>;
+  summary: Record<
+    | "net_worth"
+    | "available_cash"
+    | "settled_cash"
+    | "reserved_cash"
+    | "savings"
+    | "emergency_reserves"
+    | "investment_cash"
+    | "investment_holdings"
+    | "outstanding_liabilities",
+    string
+  >;
 };
-type Movement = {
+export type Movement = {
+  recorded_at: string;
+  request_id: string;
+  tick: number;
   revision: number;
   kind: string;
   postings: [string, string, string][];
 };
+type Change =
+  | { action: "create"; kind: Kind }
+  | { action: "select" | "archive" | "restore"; account_id: string }
+  | { action: "transfer"; source: string; destination: string; amount: string };
+type Open = { profile_id: string; profile_version: number };
+export type Overview = { wallet: Wallet | null; recent: Movement[] };
+export const overviewQuery = (id: string, version: number, session: string) =>
+  query<Overview>(`${base}/overview/${id}?version=${version}`, { session });
 function cash(row: Account) {
   return !row.archived && !row.trading && row.kind !== "liability";
 }
@@ -60,36 +83,24 @@ export function WalletPanel({
   const [amount, setAmount] = useState("");
   const [target, setTarget] = useState("");
   const key = useRef<{ body: string; key: string } | null>(null);
-  const workspace = useRef("");
+
   const selected = view?.accounts.find((a) => a.selected);
   const targets = view?.accounts.filter((a) => cash(a) && !a.selected) ?? [];
   const destination = targets.find((a) => a.id === target) ?? targets[0];
   const options = (Object.keys(names) as Kind[]).filter(
     (k) => !view?.accounts.some((a) => a.kind === k),
   );
-  async function call(path: string, body?: object) {
-    const response = await fetch(base + path, {
-      cache: "no-store",
-      method: body ? "POST" : "GET",
-      headers: {
-        "X-FinLit-Session": session,
-        ...(workspace.current ? { "X-FinLit-Context": workspace.current } : {}),
-        ...(body ? { "Content-Type": "application/json" } : {}),
-      },
-      body: body
-        ? JSON.stringify({ ...body, key: requestKey(key, { path, body }) })
-        : undefined,
-    });
-    if (!response.ok) {
-      const data = await response.json().catch(() => null);
-      throw Error(
-        data?.error?.message ??
-          "Wallet unavailable. Refresh to check your balance.",
-      );
-    }
-    workspace.current =
-      response.headers.get("X-FinLit-Context") ?? workspace.current;
-    return response.json();
+  function call<T>(
+    path: string,
+    body?: Open | (Change & { version: number; revision: number }),
+  ): Promise<T> {
+    return body
+      ? post<T>(
+          base + path,
+          { ...body, key: requestKey(key, { path, body }) },
+          { session },
+        )
+      : get<T>(base + path, { session });
   }
   async function run(task: () => Promise<void>) {
     if (busy) return;
@@ -110,18 +121,24 @@ export function WalletPanel({
     return run(async () => {
       setHistory(undefined);
       setView(undefined);
-      workspace.current = "";
+
       const list: { profile_id: string; book_id: string }[] = await call("");
       const ref = list.find((r) => r.profile_id === profile.id);
-      setView(ref ? await call(`/${ref.book_id}`) : null);
+      setView(ref ? await call<Wallet>(`/${ref.book_id}`) : null);
       if (ref) linked();
     });
   }
-  function change(command?: object) {
+  function change(command?: Change) {
     return run(async () => {
-      const result = await call(
+      if (!!view !== !!command)
+        throw Error("Reload the wallet before continuing.");
+      const result = await call<{
+        book_id: string;
+        revision: number;
+        version: number;
+      }>(
         view ? `/${view.book_id}` : "",
-        view
+        view && command
           ? { ...command, version: view.version, revision: view.revision }
           : { profile_id: profile.id, profile_version: profile.version },
       );
@@ -130,7 +147,7 @@ export function WalletPanel({
       setAmount("");
       setTarget("");
       setFilter("active");
-      setView(await call(`/${result.book_id}`));
+      setView(await call<Wallet>(`/${result.book_id}`));
       setMessage(view ? "Wallet updated." : "Virtual wallet opened.");
     });
   }

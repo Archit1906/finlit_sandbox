@@ -22,8 +22,18 @@
 - [x] Phase 4.3 shared financial ledger infrastructure. Verified locally against PostgreSQL 17.
 - [x] Phase 4.4 virtual wallets and account management. Verified locally on PostgreSQL 17 and Edge.
 - [x] Phase 4.5 account simulation persistence and checkpoint infrastructure. Verified locally on PostgreSQL 17 and Edge.
+- [x] Phase 4.6 frontend and backend integration. Verified locally with isolated PostgreSQL and Edge.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.6 verification record — 19 December 2026
+
+- Connected account, guest migration, profile, planning, simulation, market and learning flows through a shared client. Session changes clear private state. Interrupted writes require explicit review before resubmission.
+- Dashboard balances and recent postings come from a verified wallet revision. Frozen wallet inputs, current plans, illustrative examples and independent practice stay separate. Monthly processing and integrated trading remain unavailable.
+- On disposable PostgreSQL 17 at `0010_simulations`, `backend/.venv/Scripts/python -m pytest backend -q` passed 80 tests with an existing Starlette TestClient deprecation warning. Launcher unittest passed 3 tests and pip check passed.
+- In frontend, npm run typecheck, lint, format:check, test (10 tests) and build passed. Playwright on Edge passed 28 distinct cases across runs of profiles, identity, markets, finance, learning, life, library, intelligence and public specs. Reruns followed fixes to the second identity fixture, stale run feedback and the saved-run link selector. Coverage includes account switching, expiry, wallet and plan separation, guest flows, both themes and responsive checks.
+- Restarted both local services without a migration. Health, dashboard and identity returned 200. Private profile and wallet requests as guest returned 401.
+- Synthetic identities were used. Live Google and Resend delivery, physical cross-device use, Firefox and manual assistive technology remain unverified. No changes to the 114 feature statuses. Stop for Phase 4.6 review.
 
 ## Phase 4.5 verification record — 19 December 2026
 

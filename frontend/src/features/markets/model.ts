@@ -1,4 +1,4 @@
-import { privateRequest } from "../../lib/private-request";
+import { post, query } from "@/lib/api";
 import type { Tick } from "./quote-chart";
 export type Market = "stocks" | "crypto";
 export type Quote = Tick & {
@@ -77,24 +77,13 @@ export type Account = {
   fills: Fill[];
   notes: { id: number; symbol: string; note: string; time: string }[];
 };
-export type Action = { action: string; [field: string]: string | number };
-export async function call<T>(market: Market, body?: Action): Promise<T> {
-  const response = await privateRequest(`/api/markets/${market}`, {
-    cache: "no-store",
-    ...(body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...body, key: crypto.randomUUID() }),
-        }
-      : {}),
-  });
-  if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    throw new Error(
-      data?.error?.message ??
-        "Practice service unavailable. Reload to verify your account.",
-    );
-  }
-  return response.json();
+export type Action = {
+  action:
+    "watch" | "advance" | "reset" | "note" | "cancel" | "submit" | "preview";
+  [field: string]: string | number;
+};
+export const marketQuery = (market: Market) =>
+  query<Account>(`markets/${market}`);
+export function call<T>(market: Market, body: Action): Promise<T> {
+  return post<T>(`markets/${market}`, { ...body, key: crypto.randomUUID() });
 }

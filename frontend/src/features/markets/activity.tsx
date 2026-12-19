@@ -1,8 +1,60 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { query } from "@/lib/api";
 import { formatINR as inr } from "@/lib/financial-display";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import type { Account, Action } from "./model";
+
+type PracticeBook = {
+  book_id: string;
+  context: "independent_virtual";
+  revision: number;
+  as_of: string;
+  summary: { net_worth: string; available_cash: string; reserved_cash: string };
+  journal: {
+    revision: number;
+    kind: string;
+    time: string;
+    postings: { account: string; amount: string; commodity: string }[];
+  }[];
+};
+function VerifiedHistory({ account }: { account: Account }) {
+  const { data, error, refetch } = useQuery(
+    query<PracticeBook>(
+      `account/wallets/practice/${account.market}?through=${account.revision}&after=${Math.max(-1, account.revision - 5)}&limit=5`,
+    ),
+  );
+  if (error)
+    return (
+      <p role="alert">
+        {error.message}{" "}
+        <Button onClick={() => refetch()}>Retry verification</Button>
+      </p>
+    );
+  if (!data) return <p role="status">Checking the practice journal…</p>;
+  if (
+    data.summary.net_worth !== account.equity ||
+    data.summary.available_cash !== account.cash ||
+    data.summary.reserved_cash !== account.held ||
+    data.revision !== account.revision
+  )
+    return <p role="alert">Balances changed. Refresh the practice account.</p>;
+  return (
+    <details>
+      <summary>Verified practice journal · Revision {data.revision}</summary>
+      <p>Latest postings through {data.as_of} · Independent virtual funds</p>
+      {data.journal.map((e) => (
+        <p key={e.revision}>
+          #{e.revision} · {e.kind} ·{" "}
+          {e.postings
+            .map((p) => `${p.account} ${p.amount} ${p.commodity}`)
+            .join(" · ") || "No balance change"}
+        </p>
+      ))}
+    </details>
+  );
+}
 
 export function Activity({
   account,
@@ -105,6 +157,7 @@ export function Activity({
         ) : (
           <p>No orders in this exercise.</p>
         ))}
+      {tab === "History" && <VerifiedHistory account={account} />}
       {tab === "History" &&
         (account.fills.length ? (
           account.fills.map((f) => (

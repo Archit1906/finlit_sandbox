@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { get } from "@/lib/api";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ThemeSelect } from "@/components/ui/theme";
@@ -38,9 +39,7 @@ function enabled() {
   }
 }
 async function load<T>(path: string): Promise<T> {
-  const response = await fetch(`/api/life/${path}`, { cache: "no-store" });
-  if (!response.ok) throw new Error("Unavailable");
-  return response.json();
+  return get<T>(`life/${path}`);
 }
 
 export function Preferences() {

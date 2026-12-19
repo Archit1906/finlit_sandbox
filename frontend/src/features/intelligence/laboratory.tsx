@@ -1,4 +1,5 @@
 "use client";
+import { post } from "@/lib/api";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -93,22 +94,20 @@ export function Laboratory({ stress }: { stress: boolean }) {
             fail("");
             lock(true);
             try {
-              const response = await fetch("/api/lab", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  ...form,
-                  months: Number(form.months),
-                  when: Number(form.when),
-                }),
-              });
-              if (!response.ok)
-                throw new Error(
-                  response.status === 422
-                    ? "Check the goal, month range and percentage limits."
-                    : "Could not run this projection. Retry.",
-                );
-              render(await response.json());
+              render(
+                await post<Result>(
+                  "lab",
+                  {
+                    ...form,
+                    months: Number(form.months),
+                    when: Number(form.when),
+                  },
+                  {
+                    validation:
+                      "Check the goal, month range and percentage limits.",
+                  },
+                ),
+              );
             } catch (e) {
               fail(e instanceof Error ? e.message : "Projection failed.");
             } finally {

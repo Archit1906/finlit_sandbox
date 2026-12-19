@@ -1,4 +1,6 @@
 "use client";
+import { useQuery } from "@tanstack/react-query";
+import { queries } from "@/lib/api";
 import Link from "next/link";
 import { useState, useEffect, useEffectEvent, type CSSProperties } from "react";
 import { Stocks } from "./stocks";
@@ -11,7 +13,13 @@ import { Skeleton } from "@/components/ui/feedback";
 import { QuoteChart } from "./quote-chart";
 import { Ticket } from "./ticket";
 import { Activity } from "./activity";
-import { call, type Market, type Account, type Action } from "./model";
+import {
+  marketQuery,
+  call,
+  type Market,
+  type Account,
+  type Action,
+} from "./model";
 
 export function Desk({
   market,
@@ -22,7 +30,8 @@ export function Desk({
   initial?: string;
   section?: string;
 }) {
-  const [account, update] = useState<Account>();
+  const options = marketQuery(market);
+  const { data: account, error: readError } = useQuery(options);
   const [symbol, setSymbol] = useState(initial);
   const [filter, search] = useState("");
   const [watch, toggle] = useState(section === "watchlists");
@@ -51,24 +60,11 @@ export function Desk({
   const [right, resizeRight] = useState(320);
   const [list, displayList] = useState(true);
   const [ticket, displayTicket] = useState(true);
-  useEffect(() => {
-    let live = true;
-    call<Account>(market)
-      .then((a) => {
-        if (live) update(a);
-      })
-      .catch(() => {
-        if (live)
-          fail("Practice account unavailable. Check the API and database.");
-      });
-    return () => {
-      live = false;
-    };
-  }, [market]);
-  if (!account)
-    return error ? (
+  if (!account || readError)
+    return error || readError ? (
       <div role="alert">
-        {error} <Button onClick={() => location.reload()}>Retry</Button>
+        {readError?.message ?? error}{" "}
+        <Button onClick={() => location.reload()}>Retry</Button>
       </div>
     ) : (
       <Skeleton label="Loading practice account…" />
@@ -90,7 +86,8 @@ export function Desk({
     announce("");
     try {
       const next = await call<Account>(market, { ...payload, revision });
-      update(next);
+      await queries.cancelQueries({ queryKey: options.queryKey });
+      queries.setQueryData(options.queryKey, next);
       if (next.end || payload.action === "reset") play(false);
       if (payload.action === "submit") {
         select("Orders");

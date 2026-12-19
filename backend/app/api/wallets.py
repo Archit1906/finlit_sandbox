@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.api.ledger import window
 from app.engines.wallets import practice
 from app.schemas.markets import Market
-from app.schemas.wallets import Create, Kind, Manage, Movement, Open, Practice, Receipt, Reference, Transfer, Wallet
+from app.schemas.wallets import Create, Kind, Manage, Movement, Open, Overview, Practice, Receipt, Reference, Transfer, Wallet
 from app.services import ledger_adapters, wallets
 from app.services.access import Credentials
 
@@ -36,6 +36,12 @@ def independent(request: Request, response: Response, market: Market, page=Depen
     view = ledger_adapters.read(request.app.state.engine, Credentials(request, response),
                                 market=market, include_marks=True, **page)
     return practice(view)
+
+
+@router.get("/overview/{profile}")
+def overview(request: Request, response: Response, profile: UUID,
+             version: int = Query(ge=1, le=2147483647)) -> Overview:
+    return wallets.overview(request, response, profile, version)
 
 
 @router.get("/{book}")

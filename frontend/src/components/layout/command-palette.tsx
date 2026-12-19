@@ -1,4 +1,5 @@
 "use client";
+import { get } from "@/lib/api";
 import { Dialog } from "radix-ui";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -7,14 +8,12 @@ import { searchDestinations } from "./navigation";
 
 type Match = { href: string; group: string; label: string; keywords: string };
 async function suggestions(signal: AbortSignal) {
-  const get = async (path: string) => {
-    const response = await fetch(path, { signal, cache: "no-store" });
-    if (!response.ok) throw new Error("Directory unavailable");
-    return response.json();
-  };
   const [catalog, runs] = await Promise.allSettled([
-    get("/api/education/directory"),
-    get("/api/life"),
+    get<{ section: string; code: string; label: string; terms: string }[]>(
+      "education/directory",
+      { public: true, signal },
+    ),
+    get<{ id: string; name: string }[]>("life", { signal }),
   ]);
   const entries: Match[] = [];
   if (catalog.status === "fulfilled")

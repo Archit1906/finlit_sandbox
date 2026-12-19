@@ -48,11 +48,11 @@ for (const theme of ["light", "dark"] as const) {
       });
       if (!user) throw Error("Missing test user");
       const userId = user.id;
-      async function connect(tab: Page) {
+      async function connect(tab: Page, owner = userId, provider = auth) {
         const sessionToken = randomToken();
-        await auth.adapter.createSession?.({
+        await provider.adapter.createSession?.({
           sessionToken,
-          userId,
+          userId: owner,
           expires: new Date(Date.now() + 3600000),
         });
         await tab.context().addCookies([
@@ -134,6 +134,13 @@ for (const theme of ["light", "dark"] as const) {
       other.setDefaultTimeout(10000);
       try {
         await connect(other);
+        await other.goto("/dashboard");
+        await expect(other.locator(".metrics")).toContainText("39,997.79");
+        await expect(
+          other.getByText("Recent wallet transactions · Signed postings"),
+        ).toBeVisible();
+        await expect(other.locator(".asset-mix")).toContainText("123.45");
+        await expect(other.locator(".asset-mix")).toContainText("39,876.56");
         await page.goto("/saved-simulations");
         await page.getByText("Create a life session").press("Enter");
         await page.getByLabel("Simulation start date").fill("2028-02-29");
@@ -220,6 +227,30 @@ for (const theme of ["light", "dark"] as const) {
         await expect(
           other.getByText(/Account profile · Version 3/),
         ).toBeVisible();
+        await page.goto("/dashboard");
+        await expect(page.locator(".metrics")).toContainText("39,997.79");
+        await expect(page.getByText(/Frozen profile v1/)).toBeVisible();
+        await audit(page);
+        const secondEmail = `${randomToken()}@example.test`;
+        const otherAuth = storage(pool, "");
+        otherAuth.verify("email", secondEmail, secondEmail);
+        const secondUser = await otherAuth.adapter.createUser?.({
+          id: crypto.randomUUID(),
+          email: secondEmail,
+          emailVerified: new Date(),
+          name: "Other student",
+        });
+        if (!secondUser) throw Error("Second test user missing");
+        await connect(page, secondUser.id, otherAuth);
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+        await expect(page.getByText(/No active account profile/)).toBeVisible({
+          timeout: 15000,
+        });
+        await expect(page.locator("body")).not.toContainText("Mira");
+        await expect(page.locator(".metrics")).toHaveCount(0);
+        await page.context().clearCookies({ name: "finlit_session" });
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+        await expect(page).toHaveURL(/login\?expired=1/);
         expect(
           await page.evaluate(() =>
             Object.keys(localStorage).filter((key) =>

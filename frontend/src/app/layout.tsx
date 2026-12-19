@@ -1,4 +1,5 @@
 import { themeBootstrap } from "@/lib/theme-preference";
+import { ApiProvider } from "@/components/api-provider";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
@@ -14,7 +15,9 @@ export default function RootLayout({
       <head>
         <script>{themeBootstrap}</script>
       </head>
-      <body>{children}</body>
+      <body>
+        <ApiProvider>{children}</ApiProvider>
+      </body>
     </html>
   );
 }

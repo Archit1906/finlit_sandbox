@@ -34,12 +34,18 @@ def identity(db, key):
     return actor
 
 
+def check_session(request, actor, required=False):
+    expected = request.headers.get("x-finlit-session")
+    current = str(actor["session_id"]) if actor else "guest"
+    if (required or expected is not None) and expected != current:
+        raise HTTPException(409, "Session changed. Reload before continuing.")
+
+
 @contextmanager
 def authorized(request):
     with request.app.state.engine.begin() as db:
         actor = identity(db, session_key(request))
-        if request.method == "POST" and request.headers.get("x-finlit-session") != str(actor["session_id"]):
-            raise HTTPException(409, "Session changed. Reload before continuing.")
+        check_session(request, actor, request.method == "POST")
         yield db, actor
 
 
@@ -72,6 +78,15 @@ def account_context(db, actor, domain):
     return require_owned(repo.selected(db, actor, domain))
 
 
+def browser_identity(request):
+    if session_key(request) is None:
+        return dict(session_id=None, expires_at=None, contexts={})
+    with authorized(request) as (db, actor):
+        markers = {domain: digest("workspace:" + domain + account_context(db, actor, domain))
+                   for domain in DOMAINS}
+        return dict(session_id=actor["session_id"], expires_at=actor["expires_at"], contexts=markers)
+
+
 @dataclass
 class Credentials:
     request: Request
@@ -92,7 +107,9 @@ class Credentials:
         key = session_key(self.request)
         if key is not None:
             self.actor = identity(db, key)
+            check_session(self.request, self.actor)
             return account_context(db, self.actor, domain)
+        check_session(self.request, None)
         name = "finlit_" + domain
         value = self.request.cookies.get(name)
         if value and not repo.lock_guest(db, domain, digest(value)):
@@ -145,4 +162,6 @@ def logout(request, everywhere):
             repo.revoke(db, key, True)
     else:
         with request.app.state.engine.begin() as db:
+            if request.headers.get("x-finlit-session") is not None:
+                check_session(request, repo.session(db, key))
             repo.revoke(db, key, False)

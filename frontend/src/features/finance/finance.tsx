@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { overviewQuery } from "./wallet";
 import { useEffect, useState } from "react";
 import { destinations } from "@/components/layout/navigation";
 import { Button } from "@/components/ui/button";
@@ -36,6 +38,19 @@ function FinanceView({
 }) {
   const [state, setState] = useState<{ context: Context; summary: Summary }>();
   const [error, setError] = useState("");
+  const [empty, setEmpty] = useState<Directory>();
+  const selected = state?.context.current;
+  const needsWallet =
+    !!selected && ["dashboard", "markets/portfolio", "debt"].includes(section);
+  const overview = useQuery({
+    ...overviewQuery(
+      selected?.id ?? "",
+      selected?.version ?? 0,
+      state?.context.account?.session_id ?? "",
+    ),
+    enabled: needsWallet,
+    refetchOnWindowFocus: true,
+  });
 
   const title = destinations.find((item) => item.href === `/${section}`)?.label;
   useEffect(() => {
@@ -49,6 +64,10 @@ function FinanceView({
         const account = await directory(controller.signal);
         const active = account?.profiles.find((p) => p.active);
         const key = selection(account);
+        if (account && !active && !requested && !sessionStorage.getItem(key)) {
+          if (!controller.signal.aborted) setEmpty(account);
+          return;
+        }
         const id =
           requested ??
           sessionStorage.getItem(key) ??
@@ -104,11 +123,11 @@ function FinanceView({
       );
     }
   }
-  if (error)
+  if (error || overview.error)
     return (
       <section>
         <h1>{title}</h1>
-        <p role="alert">{error}</p>
+        <p role="alert">{error || overview.error?.message}</p>
         <div className="actions">
           <Button onClick={retry}>Retry</Button>
           <Button variant="secondary" onClick={() => select("example")}>
@@ -118,8 +137,55 @@ function FinanceView({
         </div>
       </section>
     );
+  if (empty)
+    return (
+      <div className="finance">
+        <h1>{title}</h1>
+        <p>
+          No active account profile. Select a saved profile or create one to see
+          your plan.
+        </p>
+        <ProfileManager directory={empty} reload={retry} />
+        <Button
+          variant="secondary"
+          onClick={() => {
+            sessionStorage.setItem(selection(empty), "example");
+            retry();
+          }}
+        >
+          Use example household
+        </Button>
+      </div>
+    );
   if (!state) return <Skeleton label="Loading your financial plan…" />;
+  if (needsWallet && !overview.data)
+    return <Skeleton label="Checking wallet balances…" />;
   const { context, summary } = state;
+  const wallet = overview.data?.wallet;
+  const bank = wallet?.accounts.find((a) => a.kind === "bank");
+  if (wallet && !bank)
+    return (
+      <p role="alert">
+        Primary account unavailable. Refresh before using these balances.
+      </p>
+    );
+  const verified =
+    wallet && bank
+      ? {
+          ...summary,
+          net_worth: wallet.summary.net_worth,
+          cash: wallet.summary.available_cash,
+          investments: wallet.summary.investment_holdings,
+          debt: wallet.summary.outstanding_liabilities,
+          assets: {
+            "Primary bank": bank.settled,
+            Savings: wallet.summary.savings,
+            "Emergency fund": wallet.summary.emergency_reserves,
+            "Investment cash": wallet.summary.investment_cash,
+            Holdings: wallet.summary.investment_holdings,
+          },
+        }
+      : summary;
   return (
     <div className="finance">
       <header className="finance-header">
@@ -130,7 +196,7 @@ function FinanceView({
               ? `Account profile · Version ${context.current.version} · Virtual INR`
               : context.id === "example"
                 ? "Illustrative household · 30 Jun 2026"
-                : "Guest profile · Virtual INR"}
+                : "Guest profile · Opening assumptions · Virtual INR"}
           </span>
         </div>
         <div className="finance-controls">
@@ -168,8 +234,37 @@ function FinanceView({
       {section === "profile" && context.account && (
         <ProfileManager directory={context.account} reload={retry} />
       )}
+      {needsWallet && (
+        <section className="panel profile-snapshot">
+          {wallet ? (
+            <>
+              <h2>
+                Integrated virtual wallet · Frozen profile v
+                {wallet.profile_version}
+              </h2>
+              <p>
+                Ledger revision {wallet.revision} · Independent practice and
+                simulation books excluded.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>Wallet balances unavailable</h2>
+              <p>
+                No wallet for this profile in the selected life workspace. Check
+                your workspace or open a virtual wallet.
+              </p>
+            </>
+          )}
+          <Link href="/profile">Manage wallet</Link>
+        </section>
+      )}
       {section === "dashboard" ? (
-        <Dashboard {...state} />
+        <Dashboard
+          context={context}
+          summary={verified}
+          overview={overview.data}
+        />
       ) : section === "budget" || section === "goals" ? (
         <Planner
           key={context.id}
@@ -178,8 +273,8 @@ function FinanceView({
           summary={summary}
           onSave={setState}
         />
-      ) : (
-        <Details section={section} {...state} />
+      ) : needsWallet && !wallet ? null : (
+        <Details section={section} context={context} summary={verified} />
       )}
     </div>
   );

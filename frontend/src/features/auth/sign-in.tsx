@@ -1,4 +1,5 @@
 "use client";
+import { ApiError, get, post, leave } from "@/lib/api";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Field } from "@/components/ui/field";
@@ -20,28 +21,20 @@ export function SignIn({
         ? "Your session expired. Sign in again."
         : "",
   );
-  async function start(provider: string, email = "") {
+  async function start(provider: "google" | "resend", email = "") {
     setBusy(true);
     setMessage("Connecting…");
     try {
-      const response = await fetch("/api/auth/csrf", { cache: "no-store" });
-      const { csrfToken } = await response.json();
-      if (!csrfToken) throw Error();
-      const next = await fetch(`/api/auth/signin/${provider}`, {
-        method: "POST",
-        headers: { "X-Auth-Return-Redirect": "1" },
-        body: new URLSearchParams({
-          csrfToken,
-          email,
-          callbackUrl: "/account",
-        }),
+      const { csrfToken } = await get<{ csrfToken: string }>("auth/csrf", {
+        public: true,
       });
-      if (next.status === 429) {
-        setMessage("Too many requests. Try again in 15 minutes.");
-        return;
-      }
-      const { url } = await next.json();
-      if (!next.ok || !url) throw Error();
+      if (!csrfToken) throw Error();
+      const { url } = await post<{ url: string }>(
+        `auth/signin/${provider}`,
+        new URLSearchParams({ csrfToken, email, callbackUrl: "/account" }),
+        { public: true },
+      );
+      if (!url) throw Error();
       const target = new URL(url, location.origin);
       if (
         provider === "google" &&
@@ -60,7 +53,11 @@ export function SignIn({
         return;
       }
       throw Error();
-    } catch {
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) {
+        setMessage("Too many requests. Try again in 15 minutes.");
+        return;
+      }
       setMessage("Sign-in could not start. Check the address and try again.");
     } finally {
       setBusy(false);
@@ -112,13 +109,12 @@ export function SignIn({
           disabled={busy}
           onClick={async () => {
             try {
-              const result = await fetch("/api/account/logout", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ everywhere: false }),
-              });
-              if (!result.ok) throw Error();
-              location.replace("/login");
+              await post<{ signed_out: true }>(
+                "account/logout",
+                { everywhere: false },
+                { public: true },
+              );
+              leave("/login");
             } catch {
               setMessage("Could not clear this session. Try again.");
             }

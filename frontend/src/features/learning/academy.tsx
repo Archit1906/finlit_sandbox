@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { queries, query } from "@/lib/api";
 import { BookOpen, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -194,22 +196,9 @@ function Calculator() {
 }
 
 export function Academy({ course }: { course: string }) {
-  const [data, setData] = useState<Catalog>();
-  const [error, setError] = useState(false);
+  const options = query<Catalog>("education/catalog");
+  const { data, error } = useQuery(options);
   const [term, setTerm] = useState("");
-  useEffect(() => {
-    let active = true;
-    read<Catalog>("education/catalog")
-      .then((value) => {
-        if (active) setData(value);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
   if (error)
     return <div role="alert">Academy unavailable. Reload to reconnect.</div>;
   if (!data) return <div role="status">Loading lessons…</div>;
@@ -239,7 +228,7 @@ export function Academy({ course }: { course: string }) {
           version={data.version}
           progress={progress}
           update={(fresh) =>
-            setData((current) => {
+            queries.setQueryData(options.queryKey, (current) => {
               if (!current) return current;
               // A slower response from a different card must not roll back progress.
               const progress = { ...current.progress };

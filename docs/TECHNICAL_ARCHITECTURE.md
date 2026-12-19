@@ -1,5 +1,19 @@
 # Technical architecture
 
+## Phase 4.6 client and identity boundaries
+
+The browser uses the same-origin /api/ prefix in `frontend/src/lib/api.ts`. Next rewrites FastAPI resources using NEXT_PUBLIC_API_BASE_URL. Auth.js keeps its own form and CSRF protocol. Feature clients supply typed request and result shapes. The shared transport handles no-store requests, cancellation, normalized errors, session and workspace markers and invalidation. No command is automatically retried or queued offline. Confirm uncertain outcomes by reloading. Auth.js provider redirects remain restricted by the sign-in screen.
+
+GET /api/v1/account/identity returns guest status or a verified session UUID, expiry and three opaque workspace markers. It never returns a session token or owner digest. A missing cookie allows guest practice. A rejected session sends the browser back to sign-in. FastAPI validates supplied session markers on private reads and writes, requires them for signed account mutations and rechecks context ownership. The signed-in session UUID cannot grant access without the cookie.
+
+TanStack Query handles scoped reads, active market and learning data, verified dashboard and practice history queries. Inactive queries have zero retention. Components can also pass an AbortSignal directly for disposable reads. POST responses invalidate affected resources. Cross-tab notices contain only resource names or an identity-change flag. Zustand holds transient connection and identity-check status. Persistent financial values stay in PostgreSQL. Existing guest profiles and plans, UI settings, drafts and selections retain their own storage rules.
+
+Identity is checked on first private access, focus, visibility restoration, reconnect, peer notifications and periodically while visible. Session or workspace changes cancel pending requests, clear the query cache and workspace markers and reload the document to remove component state. Back-forward cache restoration forces a fresh load. A failed authenticated recheck hides private records pending reconnection.
+
+GET /api/v1/account/wallets/overview/{profile}?version=N verifies the current profile version and selected life workspace. One transaction locks the book, verifies balances and holds and retrieves the five latest journal entries. The dashboard, portfolio and debt screens use those balances. Frozen wallet version and current planning version may differ. A missing wallet leaves actual balances unavailable. The example household is explicitly illustrative. Independent market History requests the practice wallet at the displayed revision and checks available INR, held INR and equity before showing signed postings.
+
+Use the README verification commands with a disposable migrated test database. The integration tests cover mismatched sessions and contexts, profile isolation, precision and projection drift. Frontend tests exercise a dropped POST, canceled read and revision conflict. The profile browser suite switches identities in the same tab, checks wallet balances after a plan edit and expires the cookie. Use the identity test environment for the callback and cross-account scenarios.
+
 ## Phase 4.5 account timelines
 
 FastAPI serves `/api/v1/account/simulations` through the existing Next account proxy. Signed-in users access their selected life workspace. Session mutations require the session header, origin checks and a request UUID. The browser echoes the workspace marker. User-level command serialization, session and book locks and a single PostgreSQL transaction protect concurrent starts and updates. Identical retries return the original session and revision. Conflicting key reuse and stale revisions return 409. Reload current state before deciding whether to submit another change.

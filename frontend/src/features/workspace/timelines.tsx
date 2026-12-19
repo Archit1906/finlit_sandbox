@@ -1,3 +1,4 @@
+import { get, post } from "@/lib/api";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -5,7 +6,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
 import { directory, requestKey, type Directory } from "../finance/profiles";
 
-const base = "/api/account/simulations";
+const base = "account/simulations";
 const actions: Record<string, string> = {
   created: "prepare",
   ready: "start",
@@ -32,17 +33,14 @@ type Detail = Session & {
   };
 };
 
-async function checked(response: Response) {
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    throw Error(
-      body?.error?.message ??
-        "Session unavailable. Reload to check the latest save.",
-    );
-  }
-  return response.json();
-}
-
+type Change =
+  | { action: string; revision: number; choice?: string; decision_id?: string }
+  | {
+      action: string;
+      profile_id: string;
+      profile_version: number;
+      start_date: string;
+    };
 export function Timelines() {
   const [profiles, setProfiles] = useState<Directory | null>();
   const [profileId, setProfileId] = useState("");
@@ -51,7 +49,7 @@ export function Timelines() {
   const [detail, setDetail] = useState<Detail>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const context = useRef("");
+
   const key = useRef<{ body: string; key: string } | null>(null);
   const choices =
     profiles?.profiles.filter((p) => p.state === "available") ?? [];
@@ -65,12 +63,12 @@ export function Timelines() {
     async function init() {
       const account = await directory(controller.signal);
       if (account) {
-        const response = await fetch(base, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        context.current = response.headers.get("X-FinLit-Context") ?? "";
-        setPage(await checked(response));
+        setPage(
+          await get<Page>(base, {
+            signal: controller.signal,
+            session: account.session_id,
+          }),
+        );
       }
       setProfiles(account);
     }
@@ -81,21 +79,15 @@ export function Timelines() {
     return () => controller.abort();
   }, []);
 
-  async function call(path: string, body?: object) {
-    return checked(
-      await fetch(base + path, {
-        method: body ? "POST" : "GET",
-        cache: "no-store",
-        headers: {
-          "X-FinLit-Session": profiles?.session_id ?? "",
-          ...(context.current ? { "X-FinLit-Context": context.current } : {}),
-          ...(body ? { "Content-Type": "application/json" } : {}),
-        },
-        body: body
-          ? JSON.stringify({ ...body, key: requestKey(key, { path, body }) })
-          : undefined,
-      }),
-    );
+  function call<T>(path: string, body?: Change): Promise<T> {
+    const options = { session: profiles?.session_id };
+    return body
+      ? post<T>(
+          base + path,
+          { ...body, key: requestKey(key, { path, body }) },
+          options,
+        )
+      : get<T>(base + path, options);
   }
   async function run(task: () => Promise<void>) {
     if (busy) return;
@@ -114,30 +106,33 @@ export function Timelines() {
   function save(action: string, choice?: string) {
     return run(async () => {
       const opening = action === "create";
-      if (opening ? !profile : !detail) return;
-      const result = await call(
+      let body: Change;
+      if (opening && profile) {
+        body = {
+          action,
+          profile_id: profile.id,
+          profile_version: profile.version,
+          start_date: date,
+        };
+      } else if (!opening && detail) {
+        body = {
+          action,
+          revision: detail.revision,
+          ...(choice
+            ? {
+                choice,
+                decision_id: detail?.checkpoint.pending_decision?.id,
+              }
+            : {}),
+        };
+      } else return;
+      const result = await call<{ id: string }>(
         opening ? "" : `/${detail?.id}`,
-        opening
-          ? {
-              action,
-              profile_id: profile.id,
-              profile_version: profile.version,
-              start_date: date,
-            }
-          : {
-              action,
-              revision: detail?.revision,
-              ...(choice
-                ? {
-                    choice,
-                    decision_id: detail?.checkpoint.pending_decision?.id,
-                  }
-                : {}),
-            },
+        body,
       );
       const next: Detail = await call(`/${result.id}`);
       if (opening) {
-        setPage(await call(""));
+        setPage(await call<Page>(""));
         setDate("");
       } else
         setPage(
@@ -276,7 +271,7 @@ export function Timelines() {
                 variant="secondary"
                 onClick={() =>
                   run(async () => {
-                    setDetail(await call(`/${row.id}`));
+                    setDetail(await call<Detail>(`/${row.id}`));
                   })
                 }
               >

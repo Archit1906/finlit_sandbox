@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -44,6 +45,17 @@ class Draft(Input):
                 or len(set(self.goals)) != len(self.goals)):
             raise ValueError("Invalid profile")
         return self
+
+
+class BrowserIdentity(Input):
+    session_id: UUID | None
+    expires_at: datetime | None
+    contexts: dict[str, str]
+
+
+@router.get("/identity")
+def browser_identity(request: Request) -> BrowserIdentity:
+    return access.browser_identity(request)
 
 
 @router.get("/me")

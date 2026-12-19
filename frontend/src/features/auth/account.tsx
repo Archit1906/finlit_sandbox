@@ -1,4 +1,5 @@
 "use client";
+import { get, post, leave } from "@/lib/api";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -39,14 +40,9 @@ export function Account() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
-    fetch("/api/account/me", { cache: "no-store", signal: abort.signal })
-      .then(async (r) => {
-        if (r.status === 401) {
-          location.replace("/login?expired=1");
-          return;
-        }
-        if (!r.ok) throw Error();
-        setData(await r.json());
+    get<Details>("account/me", { signal: abort.signal })
+      .then((account) => {
+        setData(account);
         setMessage("");
       })
       .catch(() => {
@@ -62,34 +58,23 @@ export function Account() {
     }
     return () => abort.abort();
   }, []);
-  useEffect(() => {
-    if (!data) return;
-    const timer = setTimeout(
-      () => location.replace("/login?expired=1"),
-      Math.max(0, Date.parse(data.expires_at) - Date.now()),
-    );
-    return () => clearTimeout(timer);
-  }, [data]);
-  async function send(action: string, body: unknown) {
+  async function send(
+    ...[action, body]:
+      | ["logout", { everywhere: boolean }]
+      | ["select", { context: string }]
+      | ["claim", { domain: Domain }]
+      | ["draft", Setup]
+  ) {
     if (!data || busy) return;
     setBusy(true);
     setMessage("Saving…");
     try {
-      const response = await fetch(`/api/account/${action}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-FinLit-Session": data.session_id,
-        },
-        body: JSON.stringify(body),
-      });
-      if (response.status === 401) {
-        location.replace("/login?expired=1");
-        return;
-      }
-      if (!response.ok) throw Error();
-      if (action === "logout") location.replace("/login");
-      else location.reload();
+      await post<{ id: string } | { signed_out: true }>(
+        `account/${action}`,
+        body,
+        { session: data.session_id },
+      );
+      leave(action === "logout" ? "/login" : "/account");
     } catch {
       setMessage(
         "Could not save. Reload and verify the selected account or profile before retrying.",

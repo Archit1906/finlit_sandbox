@@ -117,6 +117,8 @@ for (const theme of ["light", "dark"] as const) {
     if (mobile) await page.locator(".mobile-tabs").getByText("Orders").click();
     await button("Cancel #2").click();
     await expect(desk.locator(".balances")).toContainText("₹1,00,000.00");
+    await button("History").click();
+    await expect(desk.getByText(/Verified practice journal/)).toBeVisible();
     await button("Journal").click();
     await desk.getByLabel(/Decision note/).fill("Watch the spread");
     await button("Save note").click();

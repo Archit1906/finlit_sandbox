@@ -40,6 +40,26 @@ def read(request, response, book=None, kind=None, archived=None):
         return dict(ref, **view)
 
 
+def overview(request, response, profile, version):
+    """Read the profile, verified wallet and recent postings at one locked revision."""
+    with authorized(request) as (db, actor):
+        user = actor["user_id"]
+        profile_repo.serialize(db, user)
+        profiles.check_version(profiles.owned(db, user, profile), version)
+        service = Ledger(db, Credentials(request, response))
+        owner = service.owner("life")
+        book = repo.linked(db, profile)
+        if not book or not repo.directory(db, user, owner, book):
+            return dict(wallet=None, recent=[])
+        ref = reference(service, user, book)
+        wallet = dict(ref, **snapshot(service, book))
+        entries = service.journal(book, "life", max(0, ref["revision"] - 5), 5)
+        recent = [dict(revision=e["revision"], kind=e["kind"], recorded_at=e["recorded_at"],
+                       tick=e["tick"], request_id=e["request_id"], postings=e["legs"])
+                  for e in reversed(entries)]
+        return dict(wallet=wallet, recent=recent)
+
+
 def history(request, response, book, account, after, limit):
     with authorized(request) as (db, actor):
         service = Ledger(db, Credentials(request, response))
