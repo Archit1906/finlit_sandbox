@@ -19,7 +19,7 @@ def fingerprint(command):
     return digest(command.model_dump_json())
 
 
-def replay(db, book, through=None, observe=None):
+def replay(db, book, through=None, observe=None, on_entry=None):
     end = book["revision"] if through is None else through
     if not 0 <= end <= book["revision"]:
         conflict("Unavailable journal revision.")
@@ -39,6 +39,8 @@ def replay(db, book, through=None, observe=None):
                 row["price_inr"] != (Decimal(cmd.price) if isinstance(cmd, Trade) else None) or
                 row["fingerprint"] != fingerprint(cmd) or recorded != entry.legs):
             conflict("Journal verification failed.")
+        if on_entry:
+            on_entry(row)
         if observe:
             observe(state)
     if len(state.entries) != end:
@@ -148,8 +150,8 @@ class Ledger:
     def reverse(self, book_id, purpose, **values):
         return self.post(book_id, purpose, Adjustment(kind="adjustment", **values))
 
-    def reconstruct(self, book_id, purpose, through=None):
-        return replay(self.db, self.lock(book_id, purpose), through)
+    def reconstruct(self, book_id, purpose, through=None, *, on_entry=None):
+        return replay(self.db, self.lock(book_id, purpose), through, on_entry=on_entry)
 
     def balances(self, book_id, purpose):
         state = self.reconstruct(book_id, purpose)

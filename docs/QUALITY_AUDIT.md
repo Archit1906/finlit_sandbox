@@ -1,4 +1,12 @@
-# Phase 3 F12 quality audit
+# FinLit Sandbox quality audit
+
+## Phase 4.7 · 21 December 2026
+
+The [integration report](PHASE_4_IMPLEMENTATION_REPORT.md) records testing on disposable PostgreSQL 17, Edge and Firefox. Both browsers passed 45 tests each, including automated accessibility, responsive layouts, light and dark themes, keyboard interactions and guest and authenticated flows. Session fixtures captured user switching, expiry and stale revisions. The full backend suite passed 82 tests with one Starlette TestClient deprecation warning.
+
+The audit found repeated journal reads on transfer, history and overview. Regression tests now count those reads and ensure a complete first page cannot hide projection drift. The guest migration rehearsal compares rows and schema definitions through failure and restoration. No live OAuth consent, email delivery, production HTTPS, physical device handoff or manual screen reader assessment was performed.
+
+## Phase 3 F12 quality audit
 
 18 December 2026 · Guest release · V2.0
 

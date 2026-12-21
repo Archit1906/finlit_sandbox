@@ -1,4 +1,12 @@
-# Proposed PostgreSQL schema
+# PostgreSQL schema
+
+## Phase 4.7 migration and recovery
+
+The implemented head is `0010_simulations`. Earlier proposals below are design history. The authoritative DDL lives in backend/migrations/versions. The [rehearsal](../scripts/audit_migrations.py) compares every row in all six guest tables across an intentional migration failure, retry, second upgrade and restore. It compares public constraint and index definitions against a fresh installation. PostgreSQL 17 produced 64 public indexes and 149 constraints in this run.
+
+For a deployment, restrict writes and capture the current Alembic revision. Take an access-controlled custom-format pg_dump, preserve roles separately and verify a pg_restore into a new empty database before proceeding. Use --exit-on-error and --single-transaction for the restore. After upgrade, compare revision, constraints, row counts and reconciliations before resuming writes. Never put credentials in shell history.
+
+On failure, keep writes stopped. Check the revision and existing objects after rollback. Inspect the cause on a clone and retry only after it is understood. The rehearsal used a deliberate table collision in a disposable database. Never remove an unknown object in a working database. If rollback cannot be verified, restore into another database, replay checks, reconcile any writes since backup and switch the application and identity connections together with operator approval. Preserve the failed database for investigation. Avoid blind stamping and destructive downgrades.
 
 ## Phase 4.5 account sessions
 

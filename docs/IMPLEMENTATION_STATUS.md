@@ -23,8 +23,15 @@
 - [x] Phase 4.4 virtual wallets and account management. Verified locally on PostgreSQL 17 and Edge.
 - [x] Phase 4.5 account simulation persistence and checkpoint infrastructure. Verified locally on PostgreSQL 17 and Edge.
 - [x] Phase 4.6 frontend and backend integration. Verified locally with isolated PostgreSQL and Edge.
+- [x] Phase 4.7 integration, security and financial integrity audit. Local foundation gate passed. Live provider verification remains open.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.7 verification record — 21 December 2026
+
+See the [Phase 4 implementation report](PHASE_4_IMPLEMENTATION_REPORT.md) for commands, migration evidence, query counts and release boundaries. Backend 82 passed, frontend unit 10 passed, Edge 45 passed, Firefox 45 passed, Windows launcher unit 3 passed. Six affected Edge tests passed again after wallet optimizations. Production build, type checks, lint, formatting, dependency and inventory checks passed.
+
+The PostgreSQL 17 rehearsal preserved all 16 fictional guest rows through rollback, repeated upgrade and restore. The largest session library exercised held 1,000 records for one owner. Wallet history and overview now read the journal once per request. No feature promotions. The inventory remains 8 Tested, 59 In progress, 27 Planned and 20 Deferred. Authentication remains In progress pending live provider verification. Stop at Phase 4.
 
 ## Phase 4.6 verification record — 19 December 2026
 

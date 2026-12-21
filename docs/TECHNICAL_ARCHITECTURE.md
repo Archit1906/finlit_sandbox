@@ -1,5 +1,11 @@
 # Technical architecture
 
+## Phase 4.7 verification cost
+
+Wallet history and dashboard overview collect entries during the existing authorized journal replay. The collector retains only a requested page or the last five entries. No result leaves the transaction until the entire journal and projections pass verification. Transfers read account metadata under the book lock and rely on Ledger.post for pre-post verification. The final wallet snapshot still checks the committed candidate before transaction exit.
+
+This removes duplicate reads without making checkpoints authoritative. Full verification still grows with journal length. Session lists use the owner and creation cursor index plus a latest-checkpoint lookup per returned row. Session detail replays the journal. See [measurements and scope](PHASE_4_IMPLEMENTATION_REPORT.md).
+
 ## Phase 4.6 client and identity boundaries
 
 The browser uses the same-origin /api/ prefix in `frontend/src/lib/api.ts`. Next rewrites FastAPI resources using NEXT_PUBLIC_API_BASE_URL. Auth.js keeps its own form and CSRF protocol. Feature clients supply typed request and result shapes. The shared transport handles no-store requests, cancellation, normalized errors, session and workspace markers and invalidation. No command is automatically retried or queued offline. Confirm uncertain outcomes by reloading. Auth.js provider redirects remain restricted by the sign-in screen.

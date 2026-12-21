@@ -2,6 +2,12 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, independent synthetic markets, a scenario laboratory, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Phase 4 verification
+
+See the [implementation report](docs/PHASE_4_IMPLEMENTATION_REPORT.md) for the release decision, test environments, performance measurements and remaining provider checks. The application uses revision `0010_simulations`. The audit adds no migration or environment setting to the running app.
+
+For a migration rehearsal only, use a separate disposable PostgreSQL 17 cluster on a non-default loopback port. Set `FINLIT_TEST_DATABASE_URL` to its SQLAlchemy psycopg URL with a maintenance database and a local role allowed to create databases. Put PostgreSQL 17 tools on PATH. From the repository root run `backend/.venv/Scripts/python scripts/audit_migrations.py`. This requires Git history through `eb429a3`. The script creates three randomly named databases and removes only those it created. Never point tests at a working database.
+
 ## Repository
 
 ```text

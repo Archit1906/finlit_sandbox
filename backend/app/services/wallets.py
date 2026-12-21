@@ -1,4 +1,5 @@
 """One authorized PostgreSQL transaction for metadata, receipts and ledger changes."""
+from collections import deque
 from decimal import Decimal
 from uuid import uuid4
 
@@ -18,11 +19,11 @@ def reference(service, user, book):
     return require_owned(next(iter(repo.directory(service.db, user, locked["owner_digest"], book)), None))
 
 
-def snapshot(service, book):
-    state = service.reconstruct(book, "life")
+def snapshot(service, book, *, on_entry=None, accounts=None):
+    state = service.reconstruct(book, "life", on_entry=on_entry)
     verify(service.db, book, state)
     try:
-        return wallets.integrated(state, repo.accounts(service.db, book))
+        return wallets.integrated(state, repo.accounts(service.db, book) if accounts is None else accounts)
     except (ValueError, ArithmeticError) as exc:
         raise HTTPException(409, "Wallet reconciliation failed.") from exc
 
@@ -52,8 +53,8 @@ def overview(request, response, profile, version):
         if not book or not repo.directory(db, user, owner, book):
             return dict(wallet=None, recent=[])
         ref = reference(service, user, book)
-        wallet = dict(ref, **snapshot(service, book))
-        entries = service.journal(book, "life", max(0, ref["revision"] - 5), 5)
+        entries = deque(maxlen=5)
+        wallet = dict(ref, **snapshot(service, book, on_entry=entries.append))
         recent = [dict(revision=e["revision"], kind=e["kind"], recorded_at=e["recorded_at"],
                        tick=e["tick"], request_id=e["request_id"], postings=e["legs"])
                   for e in reversed(entries)]
@@ -63,20 +64,21 @@ def overview(request, response, profile, version):
 def history(request, response, book, account, after, limit):
     with authorized(request) as (db, actor):
         service = Ledger(db, Credentials(request, response))
-        ref = reference(service, actor["user_id"], book)
-        rows = snapshot(service, book)["accounts"]
+        reference(service, actor["user_id"], book)
+        rows = repo.accounts(db, book)
         kind = require_owned(next((a for a in rows if a["id"] == account), None))["kind"]
         result = []
-        while after < ref["revision"] and len(result) < limit:
-            page = service.journal(book, "life", after, 500)
-            for entry in page:
-                after = entry["revision"]
-                legs = [leg for leg in entry["legs"] if wallets.belongs(kind, *leg[:2])]
-                if legs:
-                    result.append(dict(revision=after, kind=entry["kind"], recorded_at=entry["recorded_at"],
-                                       tick=entry["tick"], request_id=entry["request_id"], postings=legs))
-                    if len(result) == limit:
-                        break
+
+        def collect(entry):
+            if entry["revision"] <= after or len(result) >= limit:
+                return
+            legs = [leg for leg in entry["legs"] if wallets.belongs(kind, *leg[:2])]
+            if legs:
+                result.append(dict(revision=entry["revision"], kind=entry["kind"], recorded_at=entry["recorded_at"],
+                                   tick=entry["tick"], request_id=entry["request_id"], postings=legs))
+
+        # Finish replay and projection checks even after the requested page is full.
+        snapshot(service, book, on_entry=collect, accounts=rows)
         return result
 
 
@@ -95,8 +97,9 @@ def initialize(service, user, command):
 
 def change(service, book, command):
     db = service.db
-    view = snapshot(service, book)
-    accounts = {row["id"]: row for row in view["accounts"]}
+    # Ledger.post already replays and checks projections before moving funds.
+    rows = repo.accounts(db, book) if isinstance(command, Transfer) else snapshot(service, book)["accounts"]
+    accounts = {row["id"]: row for row in rows}
     if isinstance(command, Create):
         if any(row["kind"] == command.kind for row in accounts.values()):
             conflict("Account exists. Restore it if archived.")

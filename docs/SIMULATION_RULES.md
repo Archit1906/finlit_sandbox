@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 4.7 verified boundaries
+
+The audit changed read efficiency only. A history page limit never shortens financial verification. Every displayed wallet page must reconcile even when an inconsistent posting falls outside that page. Session opening values still come from a frozen profile in a separate book. Switching workspaces changes visibility only. Independent practice equity, hypothetical projections and wallet balances must never be added together. No new financial assumptions or monthly processing were introduced.
+
 ## Phase 4.5 lifecycle and checkpoints
 
 Financial life sessions pin the selected saved profile version. Opening savings and liabilities use the same paired entries as wallet initialization in a separate book. Each scenario is independent. No wallet funds move. The profile supplies duration in days and difficulty. The chosen calendar date remains fixed at period zero. No income, interest, expense, time advance or random draw is generated here.
