@@ -25,7 +25,7 @@ class ProfileData(Input):
     discretionary: Amount
     debt: Amount
     risk: Risk
-    difficulty: Difficulty
+    difficulty: Difficulty | None = None  # Historical metadata only
     goals: list[GoalChoice] = Field(min_length=1, max_length=6)
     duration_days: int = Field(strict=True, ge=1, le=36500)
     assistance: Literal["Guided", "On demand", "Minimal"]

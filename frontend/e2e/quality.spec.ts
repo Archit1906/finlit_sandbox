@@ -20,10 +20,7 @@ test("V2 route titles, navigation and responsive boundaries", async ({
     "/markets",
     "/markets/screener",
     "/markets/backtesting",
-    "/markets/crypto/BTC-INR",
     "/markets/stocks/ARUN",
-    "/intelligence/lab/monte-carlo",
-    "/intelligence/lab/stress-test",
     "/learn/reserves",
     "/learn/quizzes",
   ]);
@@ -102,20 +99,12 @@ test("Keyboard lookup opens assets, concepts and owned sessions", async ({
   ).toBeTruthy();
   for (const [query, path] of [
     ["ARUN", "/markets/stocks/ARUN"],
-    ["Bitcoin", "/markets/crypto/BTC-INR"],
     ["purchasing power", "/learn/inflation"],
     ["Autumn practice", `/simulation/${id}`],
   ]) {
     await page.keyboard.press("Control+k");
     const input = page.getByRole("dialog").getByRole("combobox");
     await input.fill(query);
-    if (query === "Bitcoin") {
-      await expect(page.getByRole("option", { name: /BTC-INR/ })).toBeVisible();
-      await input.press("ArrowDown");
-      await expect(page.getByRole("option", { selected: true })).toContainText(
-        "BTC-INR",
-      );
-    }
     await expect(page.getByRole("option", { selected: true })).toBeVisible();
     await input.press("Enter");
     await expect(page).toHaveURL(path);

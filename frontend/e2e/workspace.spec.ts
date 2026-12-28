@@ -48,11 +48,11 @@ for (const theme of ["light", "dark"] as const) {
     await search.fill("market");
     await search.press("ArrowDown");
     await expect(page.getByRole("option", { selected: true })).toContainText(
-      "Crypto Market",
+      "Investment Portfolio",
     );
     await audit(page);
     await search.press("Enter");
-    await expect(page).toHaveURL(/\/markets\/crypto$/);
+    await expect(page).toHaveURL(/\/markets\/portfolio$/);
     await page.goBack();
     await expect(
       page.getByRole("heading", { name: "Stock Market", exact: true }),
@@ -110,10 +110,17 @@ test("directory exposes only approved guest previews", async ({
   const paths = await page
     .locator("main li a")
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-  expect(new Set(paths).size).toBe(28);
+  expect(new Set(paths).size).toBe(26);
+  for (const [oldPath, current] of [
+    ["/workspace/markets/crypto", "/markets/stocks"],
+    ["/workspace/intelligence/lab", "/intelligence/health"],
+  ]) {
+    const response = await request.get(oldPath);
+    expect(new URL(response.url()).pathname).toBe(current);
+  }
   for (const path of paths) {
     expect(path).toMatch(
-      /^\/(notifications$|settings$|reports$|saved-simulations$|simulation$|dashboard$|profile$|budget$|debt$|insurance$|goals$|events$|learn(\/(fraud|missions|achievements|leaderboard))?$|intelligence\/(health|behavior|replay|lab|mentor)$|markets\/(portfolio|watchlists|journal|replay|stocks|crypto)$)/,
+      /^\/(notifications$|settings$|reports$|saved-simulations$|simulation$|dashboard$|profile$|budget$|debt$|insurance$|goals$|events$|learn(\/(fraud|missions|achievements|leaderboard))?$|intelligence\/(health|behavior|replay|mentor)$|markets\/(portfolio|watchlists|journal|replay|stocks)$)/,
     );
     expect((await request.get(path as string)).status()).toBe(200);
   }

@@ -2,7 +2,6 @@
 from decimal import Decimal as D, ROUND_DOWN
 from app.engines.equities import research
 from app.engines.performance import performance
-from app.engines.spot import spot_metrics
 
 from app.engines.quotes import CATALOG, END, START, VERSION, money, published, quote, stamp
 
@@ -96,10 +95,10 @@ class Book:
             raise ValueError("Enter a positive price and quantity.")
         if cmd.mode == "INR":
             if self.market != "crypto" or size.as_tuple().exponent < -2:
-                raise ValueError("Use INR to paise for crypto only.")
+                raise ValueError("Enter a quantity in shares.")
             size = (size / price).quantize(self.step, rounding=ROUND_DOWN)
         if size % self.step or not D(money(size * price)):
-            raise ValueError("Use whole shares or a crypto amount worth at least one paise.")
+            raise ValueError("Enter whole shares with a positive trade value.")
         reserve = money(size * price) if cmd.side == "Buy" else units(size)
         order = dict(id=revision, symbol=cmd.symbol, side=cmd.side, kind=cmd.kind,
                      quantity=units(size), remaining=units(size), price=money(price),
@@ -156,12 +155,11 @@ class Book:
                        askSize=units(self.depth(row, "Buy")), bidSize=units(self.depth(row, "Sell")))
             quotes.append(row)
         analysis = research(quotes, self.tick) if self.market == "stocks" else None
-        scenario = spot_metrics(quotes, self.tick, equity) if self.market == "crypto" else None
         totals = performance(quotes, self.fills)
         if D(totals["realized"]) + D(totals["unrealized"]) != equity - SEED:
             raise ValueError("Performance reconciliation failed")
         return dict(market=self.market, version=VERSION, revision=revision, research=analysis, **totals,
-                    time=stamp(self.market, self.tick), end=self.tick == END, scenario=scenario,
+                    time=stamp(self.market, self.tick), end=self.tick == END, scenario=None,  # Preserve v1 stock response shape.
                     cash=money(cash), held=money(held), equity=money(equity),
                     change=money(equity - SEED), quotes=quotes, watch=self.watch,
                     orders=self.orders[::-1], fills=self.fills[::-1], notes=self.notes[::-1])

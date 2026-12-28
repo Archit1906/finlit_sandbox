@@ -4,7 +4,6 @@ import { queries } from "@/lib/api";
 import Link from "next/link";
 import { useState, useEffect, useEffectEvent, type CSSProperties } from "react";
 import { Stocks } from "./stocks";
-import { Crypto } from "./crypto";
 import { Star } from "lucide-react";
 import { formatINR as inr, formatChange } from "@/lib/financial-display";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -137,26 +136,8 @@ export function Desk({
       }
     >
       <header className="desk-row">
-        <h1>{market === "stocks" ? "Stock Market" : "Crypto Market"}</h1>
-        <nav aria-label="Practice accounts">
-          <Link
-            href="/markets/stocks"
-            aria-current={market === "stocks" ? "page" : undefined}
-          >
-            Stocks
-          </Link>
-          <Link
-            href="/markets/crypto"
-            aria-current={market === "crypto" ? "page" : undefined}
-          >
-            Crypto
-          </Link>
-        </nav>
-        <strong>
-          {market === "crypto"
-            ? "Independent virtual wallet"
-            : "Independent practice"}
-        </strong>
+        <h1>Stock Market</h1>
+        <strong>Independent practice</strong>
         <ConfirmDialog
           trigger="Reset account"
           title="Reset this practice account?"
@@ -180,11 +161,7 @@ export function Desk({
       <div className="desk-row source">
         <span>
           Synthetic · {account.version} · {account.time} ·{" "}
-          {market === "crypto"
-            ? "24/7 spot"
-            : account.end
-              ? "Session closed"
-              : "Session open"}
+          {account.end ? "Session closed" : "Session open"}
         </span>
         <Button
           variant="secondary"
@@ -362,9 +339,6 @@ export function Desk({
           />
           {market === "stocks" && (
             <Stocks account={account} row={row} pick={pick} section={section} />
-          )}
-          {market === "crypto" && (
-            <Crypto account={account} row={row} pick={pick} />
           )}
         </section>
         <Ticket

@@ -5,7 +5,7 @@ from pydantic import Field
 
 from app.schemas.planning import Input, Amount
 
-Market = Literal["stocks", "crypto"]
+Market = Literal["stocks"]
 
 
 class Command(Input):

@@ -7,6 +7,8 @@ from app.schemas.markets import Command
 
 
 def execute(engine, credentials, market, command):
+    if market != "stocks":
+        raise HTTPException(410, "Practice market retired.")
     with engine.begin() as db:
         owner = credentials.owner(db, "practice")
         record = markets.lock(db, owner, market, VERSION)

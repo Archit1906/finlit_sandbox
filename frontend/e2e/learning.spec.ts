@@ -50,7 +50,7 @@ for (const theme of ["light", "dark"] as const) {
       page.getByText(/0 of 1 correct on first attempt · 2 retries/),
     ).toBeVisible();
     await check(page);
-    for (const [i, option] of [0, 2, 1, 0, 2, 1, 0, 2, 1].entries()) {
+    for (const [i, option] of [0, 2, 1, 0, 1, 0].entries()) {
       const form = page.locator(".study form").nth(i + 1);
       await form.getByRole("radio").nth(option).check();
       await form.getByRole("button").click();
@@ -59,7 +59,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.reload();
     await expect(
       page.getByText(
-        /9 of 10 correct on first attempt · 2 retries · 10 of 10 passed/,
+        /6 of 7 correct on first attempt · 2 retries · 7 of 7 passed/,
       ),
     ).toBeVisible();
     await expect(page.getByText(/3 attempts · 2 incorrect/)).toBeVisible();

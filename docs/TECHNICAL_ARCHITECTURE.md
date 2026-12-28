@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 4.8 active boundaries
+
+The [scope manifest](PHASE_4_8_MANIFEST.md) maps 12 active modules and 90 features to original IDs. Only stocks pass public market, journal and practice wallet validation. Legacy commodity definitions stay available internally. Requests to retired product pages redirect to stock practice or financial health. The projection endpoint and engine were removed. Financial goals, decision alternatives, risk analytics and simulation checkpoints keep their existing code paths. Old optional trading slots are hidden after reconciliation. If an old empty slot was selected, the wallet displays bank selection without updating the database.
+
 ## Phase 4.7 verification cost
 
 Wallet history and dashboard overview collect entries during the existing authorized journal replay. The collector retains only a requested page or the last five entries. No result leaves the transaction until the entire journal and projections pass verification. Transfers read account metadata under the book lock and rely on Ledger.post for pre-post verification. The final wallet snapshot still checks the committed candidate before transaction exit.
@@ -47,7 +51,7 @@ FastAPI serves `/api/v1/account/wallets` through the existing Next.js `/api/acco
 | GET /{book} | Return verified account balances, selection and whole-book summary. Optional kind and archived filters affect the account list only. |
 | POST /{book} | Create an optional type, select, archive, restore or transfer. Include key, current wallet version and ledger revision. Transfer accepts source and destination account UUIDs and a decimal amount. |
 | GET /{book}/accounts/{account}/history | Signed account legs, simulated tick and recording time. Use exclusive revision after and limit up to 500. Archived history remains available. |
-| GET /practice/{market} | Read the current guest or account practice context. Uses verified stock or crypto replay with through, after and limit, quote timestamps and unit holds. Never opens a life book. |
+| GET /practice/{market} | Read the current guest or account practice context. Uses verified stock replay with through, after and limit, quote timestamps and unit holds. Never opens a life book. |
 
 The service serializes profile and wallet changes for an owner, locks the ledger book, checks both cursors and verifies balances and holds. Metadata and financial changes share one transaction. Request replay returns the original receipt. Conflicting keys and stale versions fail. Selection, creation and archival advance the wallet version only. A cash transfer also advances the ledger revision. No second money store exists.
 
@@ -97,9 +101,9 @@ One backend deployment owns PostgreSQL. API handlers accept typed requests. Serv
 | Life simulation | Run clock, budgets, loans, goals, policies, events, mandatory decisions and snapshots |
 | Accounting | Books, cash and asset journals, reservations, reconciliation and balance projections |
 | Markets | Instrument catalogue, point-in-time feeds, market rules, shared order lifecycle and fills |
-| Intelligence | Read models for scoring, behavior, branch comparisons, future lab and mentor evidence |
+| Intelligence | Read models for scoring, behavior, branch comparisons and mentor evidence |
 
-Stock and crypto adapters implement calendar, permitted quantity increment, trading pair and price selection. A shared service validates context, reserves resources and posts fills. The UI uses one terminal with instrument-specific fields. Context keys include owner, account, run/branch, dataset and as-of time. Changing account invalidates account-scoped queries and unsent orders.
+Stock adapters implement the session calendar, permitted share increment and price selection. A shared service validates context, reserves resources and posts fills. The UI uses one terminal with instrument-specific fields. Context keys include owner, account, run/branch, dataset and as-of time. Changing account invalidates account-scoped queries and unsent orders.
 
 Prefer server components for route composition. Use client components for interactive controls. TanStack Query manages server responses, Zustand transient workspace state. Recharts covers explanatory plots and Lightweight Charts price/volume. The shadcn configuration targets local components backed by Radix. Copy components into the project as needed. Theme tokens and typography precede the design-system phase.
 
@@ -124,7 +128,7 @@ Exercise settings, error contracts and CORS with Pytest, deterministic engines w
 
 The /markets/stocks and /markets/stocks/[symbol] routes share a desk with /markets/screener. The practice-inr-v1 stock calendar contains one synthetic Wednesday session sampled every 15 minutes, 09:15 through 15:30 IST. The final quotation closes the exercise. Fundamentals are fixed opening inputs. Only published news and samples through the active tick reach the browser. Practice 6 starts at 1,000 and weights the six percentage changes equally. No licensed historical coverage is implied.
 
-For both markets, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
+For stocks, weighted average cost is derived from settled fills. Partial sales release a proportional share of remaining basis rounded half-even to paise. Full liquidation releases all remaining basis. Snapshot construction reconciles quantities to free plus reserved units and total realized plus unrealized P&L to equity less opening capital.
 
 ## Windows launcher
 
@@ -160,17 +164,11 @@ The health, behavior and replay views read GET /api/v1/life/{id}/insights using 
 
 POST to the same endpoint takes a branch UUID, expected revision and alternative payment. Within one locked transaction it checks the source version and revision, copies the prefix, revalidates the alternative and replays subsequent day advances to the source cursor. Migration 0003_branches stores parent, child, source revision, pre-decision revision and choice. Identical retries return the original child. Conflicting reuse and unavailable choices fail. Both journals remain independently resumable.
 
-The Future Laboratory posts bounded fictional inputs to /api/v1/lab. The stateless server returns monthly bands, one example path, a paired no-expense median and counts of outcomes. It does not write to guest records. See SIMULATION_RULES.md for assumptions and versions.
-
-## F8 synthetic crypto practice
-
-The /markets/crypto and /markets/crypto/[pair] views reuse the trading desk, command schema and execution engine. Six INR spot instruments have hourly observations spanning midnight and Saturday. A fictional price shock enters at tick 16 and partially reverses at tick 20. Wallet weights use current marked value divided by total equity. The displayed drawdown is the largest peak-to-trough percentage through the current tick for the selected asset. Heatmap sizing uses illustrative supply and current synthetic prices. A single level on each side displays remaining executable depth. There are no blockchain connections or credentials.
-
 ## F6 shared paper markets
 
-Next proxies /api/markets/{market} to FastAPI. A dedicated 30-day HttpOnly SameSite Strict guest cookie identifies two independent books by digest and market. There is no life transfer endpoint. Migration 0002_markets creates practice_books and practice_events. Each request locks its own book inside one PostgreSQL transaction, replays ordered commands against practice-inr-v1 and checks transfers against stored postings. The opening endowment is a deterministic versioned input. Resets append a new command. Only the active exercise is visible after reset. Commands carry a UUID and expected revision. A retry returns the original result. The preview runs on a discarded projection.
+Next proxies /api/markets/{market} to FastAPI. A dedicated 30-day HttpOnly SameSite Strict guest cookie identifies the independent stock book by digest and market. There is no life transfer endpoint. Migration 0002_markets creates practice_books and practice_events. Each request locks its own book inside one PostgreSQL transaction, replays ordered commands against practice-inr-v1 and checks transfers against stored postings. The opening endowment is a deterministic versioned input. Resets append a new command. Only the active exercise is visible after reset. Commands carry a UUID and expected revision. A retry returns the original result. The preview runs on a discarded projection.
 
-Each book starts with ₹1,00,000. Stock quantities use whole shares. Crypto accepts eight decimals or INR converted at the quoted or limit price and rounded down to the unit increment. Money uses Decimal and half-even rounding to paise. Prices are synthetic midpoint observations. The server discloses only quotes through the current step. Buys consume displayed asks, sells consume bids. The book reserves cash or units before settlement, with no additional fee or slippage. Unfilled market quantity cancels. Limit orders retain holds and match in submission order at the next eligible tick. Each quote replenishes one level of depth per side. Settlement pairs venue and practice transfers by asset. Marked value never increases available cash. No real order routing or wallet credentials exist.
+Each book starts with ₹1,00,000. Stock quantities use whole shares. Money uses Decimal and half-even rounding to paise. Prices are synthetic midpoint observations. The server discloses only quotes through the current step. Buys consume displayed asks, sells consume bids. The book reserves cash or units before settlement, with no additional fee or slippage. Unfilled market quantity cancels. Limit orders retain holds and match in submission order at the next eligible tick. Each quote replenishes one level of depth per side. Settlement pairs venue and practice transfers by asset. Marked value never increases available cash. No real order routing or wallet credentials exist.
 
 ## F5 life simulation
 
@@ -192,7 +190,7 @@ The example uses fixed June 2026 valuations, monthly history, recent cash activi
 
 The public route group owns /, /about, /how-it-works, /register, /login and /onboarding. Developer checks live at /foundation. The homepage uses fixed educational outcomes from feature 6.2 and an illustrative eight-month cash chart. The visitor changes which example is displayed. No financial command or balance change occurs.
 
-Registration passes a fictional nickname through session storage to onboarding. Unsaved form values live in component state. Saving writes one versioned local record per UUID. The life flow captures a persona, decimal strings for INR amounts, difficulty, risk tolerance and goals. Custom profiles also record age and dependents. Independent market records contain only nickname and market choice. The profile picker validates stored data before rendering, supports deletion and opens the life dashboard or an independent market preview.
+Registration passes a fictional nickname through session storage to onboarding. Unsaved form values live in component state. Saving writes one versioned local record per UUID. The life flow captures a persona, decimal strings for INR amounts, risk tolerance and goals. Custom profiles also record age and dependents. Independent market records contain only nickname and market choice. The profile picker validates stored data before rendering, supports deletion and opens the life dashboard or an independent market preview.
 
 These profiles are accessible to anyone sharing the browser. They convey no identity, permissions or account ownership. The provider and session strategy above remains pending. A future API must authorize requests and validate every field independently before creating a run or trading account.
 

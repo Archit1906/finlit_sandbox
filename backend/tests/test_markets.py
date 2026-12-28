@@ -79,15 +79,11 @@ def test_precision_isolation_and_reset(client):
         assert client.post(stocks, json=command(quantity=invalid)).status_code == 422
     assert client.post(stocks, json=command(symbol="BTC-INR")).status_code == 422
     assert client.post(crypto, json=command(symbol="BTC-INR", quantity="0.000000001")).status_code == 422
-    first = client.post(crypto, json=command(symbol="BTC-INR", quantity="0.00000001")).json()
-    assert first["fills"][0]["total"] == "0.06"
-    assert first["quotes"][0]["free"] == "0.00000001"
     assert client.get(stocks).json()["cash"] == "100000.00"
     client.post(stocks, json=command()).raise_for_status()
     assert client.post(stocks, json=command(1, "reset")).json()["fills"] == []
-    assert client.get(crypto).json() == first
+    assert client.get(crypto).status_code == 422
     assert client.get("/api/v1/markets/life").status_code == 422
-    assert Decimal(first["cash"]) + Decimal(first["fills"][0]["total"]) == Decimal("100000")
 
 
 def test_stock_research_and_weighted_average(client):
@@ -115,25 +111,8 @@ def test_stock_research_and_weighted_average(client):
     assert client.post(stocks, json=command(17)).status_code == 422
 
 
-def test_fractional_wallet_and_crisis_cutoff(client):
-    def post(revision, action="submit", **params):
-        data = command(revision, action, symbol="ETH-INR", **params)
-        response = client.post(crypto, json=data)
-        response.raise_for_status()
-        return response.json()
-
-    first = post(0, mode="INR", quantity="1000.00")
-    assert Decimal(first["fills"][0]["total"]) <= Decimal("1000.00")
-    assert first["scenario"] == "Normal trading"
-    assert first["time"] == "04 Jul 2026 06:00 IST"
-    assert all("sell-off" not in str(first[key]) for key in first)
-    assert Decimal(first["quotes"][1]["askSize"]) < Decimal("0.2")
-    for revision in range(1, 5):
-        state = post(revision, "advance")
-        assert state["scenario"] == ("Normal trading" if revision < 4 else "Weekend sell-off")
-    assert Decimal(state["quotes"][1]["drawdown"]) > 10
-    partial = post(5, side="Sell", quantity="0.00012345")
-    assert Decimal(partial["unrealized"]) + Decimal(partial["realized"]) == Decimal(partial["change"])
-    final = post(6, side="Sell", quantity=partial["quotes"][1]["free"])
-    assert final["invested"] == "0.00" and final["realized"] == final["change"]
+def test_retired_market_rejected_before_order(client):
+    assert client.post(crypto, json=command(symbol="BTC-INR", quantity="0.00000001")).status_code == 422
+    for path in ("/api/v1/ledger/practice/crypto", "/api/v1/account/wallets/practice/crypto"):
+        assert client.get(path).status_code == 422
     assert client.get(stocks).json()["equity"] == "100000.00"

@@ -20,7 +20,7 @@ def summary(header, revision, state, current_date, updated_at):
               "created_at", "parent_id", "fork_checkpoint", "original_decision", "original_choice", "alternative")
     return dict({k: header[k] for k in fields}, revision=revision, state=state, current_date=current_date,
                 updated_at=updated_at, name=setup["name"], duration_days=setup["duration_days"],
-                difficulty=setup["difficulty"])
+                difficulty=setup.get("difficulty"))
 
 
 def library(request, response, before, limit):

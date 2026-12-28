@@ -190,7 +190,6 @@ function Calculator() {
       ))}
       <Button type="submit">Calculate time</Button>
       <div role="status">{result}</div>
-      <Link href="/intelligence/lab">Explore uncertain returns →</Link>
     </form>
   );
 }

@@ -8,7 +8,7 @@ from app.schemas.ledger import Cursor, Event, Money
 from app.schemas.markets import Market
 from app.schemas.planning import Input
 
-OptionalKind = Literal["savings", "emergency", "investment_cash", "integrated_stocks", "integrated_crypto"]
+OptionalKind = Literal["savings", "emergency", "investment_cash", "integrated_stocks"]
 Kind = Literal["bank", "liability"] | OptionalKind
 
 

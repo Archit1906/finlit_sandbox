@@ -1,6 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Reports } from "@/features/intelligence/reports";
-import { Laboratory } from "@/features/intelligence/laboratory";
 import "../insights.css";
 
 export async function generateMetadata({
@@ -12,9 +11,6 @@ export async function generateMetadata({
     health: "Financial Health",
     behavior: "Behavioral Analytics",
     replay: "Decision Replay",
-    lab: "Future Laboratory",
-    "lab/monte-carlo": "Monte Carlo simulation",
-    "lab/stress-test": "Stress test",
   };
   const path = (await params).parts.join("/");
   return {
@@ -29,8 +25,7 @@ export default async function Page({
   searchParams: Promise<{ run?: string }>;
 }) {
   const path = (await params).parts.join("/");
-  if (["lab", "lab/monte-carlo", "lab/stress-test"].includes(path))
-    return <Laboratory key={path} stress={path === "lab/stress-test"} />;
+  if (path.split("/")[0] === "lab") redirect("/intelligence/health");
   if (!["health", "behavior", "replay"].includes(path)) notFound();
   const { run } = await searchParams;
   return (

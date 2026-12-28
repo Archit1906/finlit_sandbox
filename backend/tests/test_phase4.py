@@ -6,7 +6,7 @@ from sqlalchemy import event, text
 
 from test_identity import account, app, browser, life, login, stocks
 from test_life import start
-from test_markets import command, crypto
+from test_markets import command
 from test_simulations import base, cmd, opening
 from test_wallets import account as bucket, read, send, transfer, wallet
 
@@ -23,7 +23,7 @@ def test_returning_owner(wallet, app):
     checkpoint = read(c, session)
     assert checkpoint["state"] == "running"
     books = {}
-    for market, order in [(stocks, command()), (crypto, command(symbol="BTC-INR", quantity="0.001"))]:
+    for market, order in [(stocks, command())]:
         read(c, market)
         c.post(market, json=order).raise_for_status()
         books[market] = read(c, market)

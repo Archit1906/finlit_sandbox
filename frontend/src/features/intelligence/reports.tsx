@@ -140,7 +140,6 @@ export function Reports({
             {title}
           </Link>
         ))}
-        <Link href="/intelligence/lab">Future Laboratory</Link>
       </nav>
       {error ? (
         <div role="alert">

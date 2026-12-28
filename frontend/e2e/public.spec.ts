@@ -81,7 +81,7 @@ test("life profile validates custom inputs, goes back and can be reopened and de
     "Select at least one goal",
   );
   await page.getByLabel("Emergency fund").check();
-  await page.getByLabel("Difficulty").selectOption("Intermediate");
+  await expect(page.getByLabel("Difficulty")).toHaveCount(0);
   await page.getByRole("button", { name: "Review setup" }).click();
   await expect(page.getByText("₹1,00,000.00")).toBeVisible();
   await audit(page);
@@ -91,15 +91,12 @@ test("life profile validates custom inputs, goes back and can be reopened and de
   await expect(page.getByText("Riya · Financial life")).toBeVisible();
   await page.reload();
   await page.getByText("Riya · Financial life").click();
-  await expect(page.getByText("Intermediate")).toBeVisible();
+  await expect(page.getByText("Difficulty")).toHaveCount(0);
   await page.getByRole("button", { name: "Delete profile" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("No profiles saved here yet.")).toBeVisible();
 });
-for (const [mode, route] of [
-  ["Stock practice", "stocks"],
-  ["Crypto practice", "crypto"],
-]) {
+for (const [mode, route] of [["Stock practice", "stocks"]]) {
   test(`${mode} bypasses life questions and isolates saved data`, async ({
     page,
   }) => {

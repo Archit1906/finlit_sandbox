@@ -2,6 +2,20 @@ const api =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
 export default {
   logging: false,
+  async redirects() {
+    return [
+      {
+        source: "/workspace/markets/crypto/:path*",
+        destination: "/markets/stocks",
+        permanent: false,
+      },
+      {
+        source: "/workspace/intelligence/lab/:path*",
+        destination: "/intelligence/health",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
@@ -12,7 +26,6 @@ export default {
         source: "/api/education/:path*",
         destination: `${api.replace(/\/$/, "")}/education/:path*`,
       },
-      { source: "/api/lab", destination: `${api.replace(/\/$/, "")}/lab` },
       {
         source: "/api/markets/:market",
         destination: `${api.replace(/\/$/, "")}/markets/:market`,

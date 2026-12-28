@@ -53,7 +53,7 @@ def wallet(app):
     path = base + "/" + result.json()["book_id"]
     assert c.post(base, json=payload).json() == result.json()
     view = read(c, path)
-    for kind in ("savings", "emergency", "investment_cash", "integrated_stocks", "integrated_crypto"):
+    for kind in ("savings", "emergency", "investment_cash", "integrated_stocks"):
         view = send(c, path, action(view, "create", kind=kind))
     return c, path, view, token, profile, user
 
@@ -116,11 +116,27 @@ def test_reject_cross_book_and_invalid_amounts(wallet):
     assert c.post(path, json={**cmd, "destination": foreign["id"]}).status_code == 404
     for amount in (1.0, "0", "-1", "1e3", "0.001", "60000.02", "NaN", "1000000000000000000"):
         assert c.post(path, json={**cmd, "amount": amount}).status_code == 422
-    for kind in ("integrated_stocks", "integrated_crypto", "liability", "bank"):
+    for kind in ("integrated_stocks", "liability", "bank"):
         assert c.post(path, json=transfer(view, "bank", kind, "1")).status_code == 422
-    assert account(view, "integrated_crypto")["trading"] == "unavailable"
+    assert c.post(path, json=action(view, "create", kind="integrated_crypto")).status_code == 422
     assert c.post(path, json={**cmd, "owner": key()}).status_code == 422
     assert read(c, path) == view
+
+
+def test_legacy_selection_is_read_only(wallet, app):
+    from app.repositories import wallets
+    c, path, view, *_ = wallet
+    book = UUID(view["book_id"])
+    with app.state.engine.begin() as db:
+        wallets.create(db, book, "integrated_crypto")
+        wallets.select(db, book, "integrated_crypto")
+        slot = next(r for r in wallets.accounts(db, book) if r["selected"])
+    assert read(c, path) == view
+    retired = str(slot["id"])
+    assert c.get(path+"/accounts/"+retired+"/history").status_code == 404
+    assert c.post(path, json=action(view, "select", account_id=retired)).status_code == 404
+    with app.state.engine.begin() as db:
+        assert slot in wallets.accounts(db, book)
 
 
 def test_concurrent_wallet_commands(wallet):
@@ -170,8 +186,7 @@ def test_hold_replay_rollback_and_drift(wallet, app, monkeypatch):
     assert c.get(path).status_code == 409
 
 
-@pytest.mark.parametrize("market,params", [("stocks", dict(kind="Limit", limit="900", quantity="30")),
-                                          ("crypto", dict(symbol="BTC-INR", quantity="0.00000001"))])
+@pytest.mark.parametrize("market,params", [("stocks", dict(kind="Limit", limit="900", quantity="30"))])
 def test_independent_valuations(wallet, market, params):
     c, path, view, *_ = wallet
     practice = base+"/practice/"+market

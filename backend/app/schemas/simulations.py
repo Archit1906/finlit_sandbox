@@ -95,7 +95,7 @@ class Summary(Receipt):
     start_date: date
     current_date: date
     duration_days: int
-    difficulty: Difficulty
+    difficulty: Difficulty | None = None  # Historical metadata only
     state: Status
     created_at: datetime
     updated_at: datetime

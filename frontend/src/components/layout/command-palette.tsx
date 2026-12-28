@@ -19,7 +19,7 @@ async function suggestions(signal: AbortSignal) {
   if (catalog.status === "fulfilled")
     for (const item of catalog.value) {
       if (
-        !["learn", "stocks", "crypto"].includes(item.section) ||
+        !["learn", "stocks"].includes(item.section) ||
         !/^[a-zA-Z-]+$/.test(item.code)
       )
         continue;

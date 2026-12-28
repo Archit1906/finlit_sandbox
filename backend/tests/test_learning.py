@@ -15,7 +15,8 @@ def test_directory_contains_only_public_descriptors():
     response = TestClient(app).get(root + "directory")
     assert not response.cookies
     rows = response.json()
-    assert {"ARUN", "BTC-INR", "reserves"} <= {r["code"] for r in rows}
+    assert {"ARUN", "reserves"} <= {r["code"] for r in rows}
+    assert all(r["section"] != "crypto" for r in rows)
     assert all(set(r) == {"section", "code", "label", "terms"} for r in rows)
 
 
@@ -37,10 +38,13 @@ def test_contributions_and_retrieval():
 def test_progress_and_retries(guest):
     client, _ = guest
     catalog = client.get(root + "catalog").json()
-    assert not catalog["progress"] and len(catalog["questions"]) == 18
+    assert not catalog["progress"] and len(catalog["questions"]) == 15
+    assert not {"token", "launch", "pump"} & {q["id"] for q in catalog["questions"]}
     token = client.cookies["finlit_learning"]
     data = dict(question="upi", choice=0, version=catalog["version"], request_id=str(uuid4()))
     url = root + "answer"
+    for retired in ("token", "launch", "pump"):
+        assert client.post(url, json={**data, "question": retired}).status_code == 422
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(lambda _: client.post(url, json=data).json(), range(2)))
     assert results[0] == results[1] and not results[0]["correct"]

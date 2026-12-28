@@ -1,12 +1,16 @@
 # Simulation rules for review
 
+## Phase 4.8 scope
+
+Financial profiles have no difficulty control. Retired metadata has no effect on calculations. The independent stock simulator, health scoring, risk analysis, decision comparisons and strategy benchmarks remain in scope. The seven current fraud exercises count only active question IDs. No existing attempts are rewritten. Simulation random state remains pinned for reproducibility.
+
 ## Phase 4.7 verified boundaries
 
 The audit changed read efficiency only. A history page limit never shortens financial verification. Every displayed wallet page must reconcile even when an inconsistent posting falls outside that page. Session opening values still come from a frozen profile in a separate book. Switching workspaces changes visibility only. Independent practice equity, hypothetical projections and wallet balances must never be added together. No new financial assumptions or monthly processing were introduced.
 
 ## Phase 4.5 lifecycle and checkpoints
 
-Financial life sessions pin the selected saved profile version. Opening savings and liabilities use the same paired entries as wallet initialization in a separate book. Each scenario is independent. No wallet funds move. The profile supplies duration in days and difficulty. The chosen calendar date remains fixed at period zero. No income, interest, expense, time advance or random draw is generated here.
+Financial life sessions pin the selected saved profile version. Opening savings and liabilities use the same paired entries as wallet initialization in a separate book. Each scenario is independent. No wallet funds move. The profile supplies duration in days. The chosen calendar date remains fixed at period zero. No income, interest, expense, time advance or random draw is generated here.
 
 | From | Action | To |
 | --- | --- | --- |
@@ -41,7 +45,7 @@ Marks, forecasts, budgets and illustrative amounts never fund transfers. Profile
 
 ## Approved Phase 4.3 accounting conventions
 
-Ledger-inr-v1 uses signed debit-positive entries. Each commodity balances independently within one book. Virtual INR and prices have at most two places, stocks use whole shares and crypto uses up to eight places. Supply unsigned fixed-point strings for positive command amounts. Reject extra places, nonfinite numbers and magnitudes at or above 10^18 for native amounts, prices and balances. Multiply exactly and round the trade total once to paise, half-even. Reject fills rounding to zero. Legacy rules and limits stay pinned.
+Ledger-inr-v1 uses signed debit-positive entries. Each commodity balances independently within one book. Virtual INR and prices have at most two places, stocks use whole shares. Historical crypto journals retain up to eight places. Supply unsigned fixed-point strings for positive command amounts. Reject extra places, nonfinite numbers and magnitudes at or above 10^18 for native amounts, prices and balances. Multiply exactly and round the trade total once to paise, half-even. Reject fills rounding to zero. Legacy rules and limits stay pinned.
 
 - Opening equity, income, refunds and insurance settlements credit their own accounts against available cash. Essentials, discretionary expenses, interest, premiums and fees debit separate accounts. Borrowing credits principal and increases available cash. Repayment reduces both debt and cash.
 - Savings contributions and returns move INR between available and savings. A reservation moves available cash or units into held. Release returns only the unused amount of that reservation. Count held assets once. Never sum independent practice or branch books into life wealth.
@@ -68,7 +72,7 @@ Transfers and reservations preserve total wealth. Expenses reduce cash, debt pri
 
 ## Order execution
 
-Validate ownership, account context, allowed market session, symbol, quantity increment, available funds or units and order type. Reserve funds/units before acknowledging acceptance. At each permitted execution point, select only information available then. Atomically write fills, fee postings, position changes and remaining reservation. Partial fills consume only their covered reservation. Release unused holds on cancellation, rejection or final settlement. Equity uses its exchange calendar, crypto spot its continuous clock. Historical candles cannot justify unknown intrabar ordering. Fill prices, slippage, liquidity, fees, settlement delays, holidays, corporate actions and handling of ambiguous candles remain open by instrument and dataset.
+Validate ownership, account context, allowed market session, symbol, quantity increment, available funds or units and order type. Reserve funds/units before acknowledging acceptance. At each permitted execution point, select only information available then. Atomically write fills, fee postings, position changes and remaining reservation. Partial fills consume only their covered reservation. Release unused holds on cancellation, rejection or final settlement. Equity uses its exchange calendar. Historical candles cannot justify unknown intrabar ordering. Fill prices, slippage, liquidity, fees, settlement delays, holidays, corporate actions and handling of ambiguous candles remain open by instrument and dataset.
 
 ## Debt, inflation and events
 
@@ -76,11 +80,9 @@ Version principal, rate type, term, installment dates and payment allocation. Ac
 
 Record nominal values and the base/current price-index versions used for real values. Apply category inflation only where supported. Avoid counting inflation twice when using historical nominal prices. Index selection, annual-to-month conversion and publication lag remain open. Evaluate event eligibility against the current state. Persist options, known immediate impacts and chosen action. Event probabilities, chain rules, insurance coverage and score weights require versioned approval.
 
-## F9 approved educational models
+## F9 health model
 
 Health-v1 uses weights of 25 for liquidity, 20 for debt management, 20 for savings discipline, 15 for diversification, 10 for crisis resilience and 10 for fraud awareness. Liquidity is cash divided by ₹40,000 capped at one. Debt uses the nonnegative debt-free fraction of gross assets. With zero assets, outstanding debt earns zero and a zero balance on both sides leaves this measure unscored. After payment, resilience measures the share paid without borrowing. Medical-v1 has no savings history, holdings breakdown or fraud exercises. Omit those weights from the denominator. Display earned points divided by assessed weight on a 100-point scale alongside actual coverage. Display rounding uses half-even to two places.
-
-Nominal-v1 draws 1,000 paths from NumPy PCG64 seed 1906, in month-major order over 1–120 months. Monthly normal returns use annual arithmetic mean divided by 12 and annual volatility divided by the square root of 12. Percent inputs are converted to fractions. Limit each loss to 100%. Convert draws via decimal strings. Round balances half-even to paise after returns, add month-end contributions and then subtract a single optional expense. Floor the account at zero, report insufficient coverage and leave unpaid costs outside the exercise. Baseline paths use the same draws without the expense. Report nearest-rank percentiles 10, 50 and 90. Goal success means ending balance at or above target. Exclude taxes, inflation and fees. These are illustrations without predictive calibration.
 
 ## Reproducibility and replay
 

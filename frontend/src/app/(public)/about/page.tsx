@@ -16,8 +16,7 @@ export default function About() {
         <Link href="/#scenario">medical bill example</Link>, set up a fictional
         profile and try a week in the{" "}
         <Link href="/simulation">Life Simulator</Link>. Practise with synthetic
-        <Link href="/markets/stocks"> stock quotes</Link> or a{" "}
-        <Link href="/markets/crypto">virtual crypto wallet</Link>.
+        <Link href="/markets/stocks"> stock quotes</Link>.
       </p>
       <h2 id="privacy">Privacy</h2>
       <p>
@@ -34,8 +33,8 @@ export default function About() {
         saves run names, opening balances and actions on the server. A 30-day
         guest cookie grants access in this browser. Clearing it loses access
         without deleting the server records. A separate 30-day cookie opens the
-        stock and crypto practice accounts shared by this browser. The server
-        keeps their orders and journal history after reset. Use fictional notes.
+        stock practice account shared by this browser. The server keeps its
+        orders and journal history after reset. Use fictional notes.
       </p>
       <h2 id="terms">Terms of use</h2>
       <p>

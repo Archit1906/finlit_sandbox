@@ -37,7 +37,7 @@ def mutate(request, command, profile=None):
         if profile is None:
             profile = repo.create(db, user)
             version, state, active = 1, "available", True
-            repo.append(db, profile, version, command.setup.model_dump(), None)
+            repo.append(db, profile, version, command.setup.model_dump(exclude_none=True), None)
         else:
             current = owned(db, user, profile)
             action = command.action
@@ -53,7 +53,7 @@ def mutate(request, command, profile=None):
                 else:
                     version += 1
                     if action == "edit":
-                        setup = command.setup.model_dump()
+                        setup = command.setup.model_dump(exclude_none=True)
                     else:
                         plan = command.plan.model_dump()
                 repo.append(db, profile, version, setup, plan)

@@ -41,7 +41,7 @@ LESSONS = {
         "Diversification spreads exposure across assets with different sources of risk. A broad market decline can still affect multiple holdings together.",
         "Owning three companies that all depend on the same supplier leaves a shared risk if the supplier stops production.",
         "Which holdings in the practice market depend on the same industry?",
-        "diversification risk management portfolio stocks crypto concentration volatility"),
+        "diversification risk management portfolio stocks concentration volatility"),
     "insurance": (
         "Insurance and exclusions",
         "A premium pays for specified protection. Coverage limits, exclusions and deductibles determine which costs the policyholder still bears.",
@@ -97,21 +97,12 @@ FRAUD = {
     "investment": ("Private investment group", "A chat promoter promises to double every deposit in a week. The offer expires in five minutes.",
                    ["Decline and check registration independently", "Make a small deposit", "Invite a friend"], 0,
                    "Guaranteed high returns and pressure to act are warning signs."),
-    "token": ("Token giveaway", "A fictional exchange promises free tokens in return for a wallet recovery phrase.",
-              ["Send a screenshot", "Send part of the phrase", "Reject the offer and report the sender"], 2,
-              "Anyone with the recovery phrase could control the wallet. Keep it private."),
     "receipt": ("Expected UPI transfer", "You open your payment app independently. The transaction history shows the expected ₹300 credit from a friend. No action is requested.",
                 ["Treat every credit as fraud", "Recognize the confirmed receipt", "Send a matching payment back"], 1,
                 "The credit matches an expected transfer in your own account history. A sender's screenshot alone would not confirm it."),
     "website": ("Account review email", "An email opens a page labelled ‘Bank support’ at verify.invalid. It copies the bank logo and asks for a PIN to unlock statements.",
                 ["Close the page and check via the official app", "Trust the copied logo", "Enter the PIN on that page"], 0,
                 "Logos are easy to copy. Check the address and use a separate, trusted route to the bank."),
-    "launch": ("Early token access", "A stranger advertises a fictional token launch through a new exchange. It promises guaranteed gains after a private activation transfer.",
-               ["Transfer the activation fee", "Accept a screenshot as proof", "Decline and verify independently"], 2,
-               "The upfront transfer and guaranteed gain are warning signs. A convincing exchange interface can be fabricated."),
-    "pump": ("Coordinated buying", "A private group urges members to buy a thinly traded fictional token at noon, then recruit others before the organizers sell.",
-             ["Buy before noon", "Recognize a possible pump and dump and decline", "Recruit new buyers"], 1,
-             "Organizers can sell into the demand they create. Later participants may be left unable to sell at the promoted price."),
 }
 for code, (_, prompt, options, answer, explanation) in FRAUD.items():
     QUESTIONS[code] = (prompt, options, answer, explanation)

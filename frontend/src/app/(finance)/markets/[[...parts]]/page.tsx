@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Desk } from "@/features/markets/desk";
 import "../markets.css";
 
@@ -10,7 +10,6 @@ export async function generateMetadata({
   const [section = "", asset] = (await params).parts ?? [];
   const titles: Record<string, string> = {
     stocks: "Stock Market",
-    crypto: "Crypto Market",
     watchlists: "Watchlists",
     orders: "Orders",
     journal: "Trading Journal",
@@ -34,6 +33,8 @@ export default async function Page({
 }) {
   const { parts = [] } = await params;
   const [section = "", initial = ""] = parts;
+  if (section === "crypto" || (await searchParams).market === "crypto")
+    redirect("/markets/stocks");
   if (section === "backtesting" && parts.length === 1)
     return (
       <section>
@@ -45,13 +46,10 @@ export default async function Page({
     );
   if (
     parts.length > 2 ||
-    (initial &&
-      !(section === "stocks" && /^[A-Z]{2,12}$/.test(initial)) &&
-      !(section === "crypto" && /^[A-Z]{2,12}-INR$/.test(initial))) ||
+    (initial && !(section === "stocks" && /^[A-Z]{2,12}$/.test(initial))) ||
     ![
       "",
       "stocks",
-      "crypto",
       "screener",
       "watchlists",
       "orders",
@@ -60,12 +58,7 @@ export default async function Page({
     ].includes(section)
   )
     notFound();
-  const market =
-    section === "crypto" ||
-    (!["stocks", "screener"].includes(section) &&
-      (await searchParams).market === "crypto")
-      ? "crypto"
-      : "stocks";
+  const market = "stocks";
   return (
     <Desk
       key={market + section + initial}

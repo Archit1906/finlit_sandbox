@@ -58,9 +58,15 @@ def integrated(state, rows):
         if value and any(belongs(k, unit, account) for k in (*CASH, *TRADING, "liability")):
             if not any(belongs(k, unit, account) for k in active):
                 raise ValueError("Funded account unavailable")
+    # Historical integrated trading slots could never execute. Keep stored rows untouched.
+    fallback = any(r["kind"] == "integrated_crypto" and r["selected"] for r in rows)
     accounts = []
     for row in rows:
         kind = row["kind"]
+        if kind == "integrated_crypto":
+            continue
+        if fallback and kind == "bank":
+            row = dict(row, selected=True)
         free = balances.get(("INR", CASH.get(kind)), ZERO)
         held = balances.get(("INR", "held"), ZERO) if kind == "bank" else ZERO
         marks = [m for m in valuation["marks"] if ledger.MARKET[m["commodity"]] == TRADING.get(kind)]

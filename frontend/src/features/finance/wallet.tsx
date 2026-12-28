@@ -11,7 +11,6 @@ const names = {
   emergency: "Emergency fund",
   investment_cash: "Investment cash",
   integrated_stocks: "Integrated stocks",
-  integrated_crypto: "Integrated crypto",
   liability: "Liabilities",
 };
 type Kind = keyof typeof names;

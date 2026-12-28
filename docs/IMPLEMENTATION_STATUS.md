@@ -1,6 +1,8 @@
 # Implementation status
 
-## Phase checklist
+Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
+
+## Phase checklist (historical milestones)
 
 - [x] Phase 1 written design and product scope supplied. Interactive wireframes and manual accessibility checks remain open. See F12 for automated evidence.
 - [x] Phase 2 (F0) repository, application and verification foundation. See verification record below.
@@ -26,6 +28,12 @@
 - [x] Phase 4.7 integration, security and financial integrity audit. Local foundation gate passed. Live provider verification remains open.
 
 Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+
+## Phase 4.8 verification record
+
+- [x] Revised scope and compatibility review. 12 active modules, 90 features. Seven Tested, 43 In progress, 25 Planned and 15 Deferred. The 24 retired rows retain their historical statuses separately.
+- Backend 75 passed, launcher 3 passed and frontend unit 10 passed. Edge and Firefox each passed 44 distinct cases across runs, including the corrected workspace tests. Migration rehearsal and historical profile, checkpoint and stock comparisons passed.
+- [Report, limitations and roadmap](PHASE_4_8_IMPLEMENTATION_REPORT.md). Stop before Phase 5.
 
 ## Phase 4.7 verification record — 21 December 2026
 
@@ -225,7 +233,6 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 1.2 | Financial persona selection | P0 | In progress |
 | 1.3 | Custom financial profile | P1 | In progress |
 | 1.4 | Financial goal selection | P0 | In progress |
-| 1.5 | Difficulty modes | P1 | In progress |
 | 1.6 | Initial financial literacy assessment | P1 | Planned |
 
 ### Module 2: Core financial life simulation
@@ -272,7 +279,6 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | ID | Feature | Priority | Status |
 |---|---|---|---|
 | 5.1 | Virtual credit card system | P0 | Planned |
-| 5.2 | Buy Now, Pay Later simulator | P0 | Planned |
 | 5.3 | Loan and EMI system | P0 | In progress |
 | 5.4 | Virtual creditworthiness score | P1 | Planned |
 | 5.5 | Debt repayment strategy simulator | P1 | Planned |
@@ -321,17 +327,6 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 9.4 | Side-by-side timeline comparison | P1 | In progress |
 | 9.5 | Financial strategy benchmarking | P2 | Deferred |
 
-### Module 10: Future prediction and risk analysis laboratory
-
-| ID | Feature | Priority | Status |
-|---|---|---|---|
-| 10.1 | Monte Carlo simulation | P1 | In progress |
-| 10.2 | Financial goal probability calculator | P1 | In progress |
-| 10.3 | Financial stress testing | P1 | In progress |
-| 10.4 | Retirement planning simulator | P2 | Deferred |
-| 10.5 | Portfolio optimization laboratory | P2 | Deferred |
-| 10.6 | Financial disaster prediction | P2 | Deferred |
-
 ### Module 11: AI financial mentor
 
 | ID | Feature | Priority | Status |
@@ -379,28 +374,6 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 13.14 | Corporate actions engine | P1 | Planned |
 | 13.15 | Trading strategy backtesting | P2 | Deferred |
 | 13.16 | Intraday and F&O educational simulator | P2 | Deferred |
-
-### Module 14: Cryptocurrency Market Simulator
-
-| ID | Feature | Priority | Status |
-|---|---|---|---|
-| 14.1 | Cryptocurrency marketplace | P0 | In progress |
-| 14.2 | Virtual crypto wallet | P0 | In progress |
-| 14.3 | Crypto spot trading | P0 | In progress |
-| 14.4 | Cryptocurrency trading pairs | P0 | In progress |
-| 14.5 | 24/7 market engine | P0 | In progress |
-| 14.6 | Advanced crypto charting | P0 | In progress |
-| 14.7 | Cryptocurrency order book and market depth | P1 | In progress |
-| 14.8 | Cryptocurrency information dashboard | P1 | In progress |
-| 14.9 | Cryptocurrency market heatmap | P1 | In progress |
-| 14.10 | Crypto staking simulator | P2 | Deferred |
-| 14.11 | Cryptocurrency crisis simulator | P1 | In progress |
-| 14.12 | Crypto fraud awareness | P1 | Tested |
-| 14.13 | Cryptocurrency portfolio analytics | P0 | In progress |
-| 14.14 | Cryptocurrency historical replay | P1 | In progress |
-| 14.15 | Crypto DCA simulator | P1 | Planned |
-| 14.16 | Crypto futures and leverage simulator | P2 | Deferred |
-
 
 ## Phase 2 verification record — 16 December 2026
 

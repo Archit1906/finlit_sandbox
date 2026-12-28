@@ -13,7 +13,7 @@ import { Review } from "../public/review";
 
 const labels = {
   life: "Life simulations and branches",
-  practice: "Stock and crypto books",
+  practice: "Stock practice books",
   learning: "Learning attempts",
 };
 type Domain = keyof typeof labels;

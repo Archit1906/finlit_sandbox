@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 4.8 compatibility
+
+No change to 0010_simulations. Immutable setup JSON may include a historical difficulty. New records can omit it. Old market books, events, optional account slots and lesson attempts stay in place. The active stock catalog and learning views exclude retired products. See [scope mapping](PHASE_4_8_MANIFEST.md).
+
 ## Phase 4.7 migration and recovery
 
 The implemented head is `0010_simulations`. Earlier proposals below are design history. The authoritative DDL lives in backend/migrations/versions. The [rehearsal](../scripts/audit_migrations.py) compares every row in all six guest tables across an intentional migration failure, retry, second upgrade and restore. It compares public constraint and index definitions against a fresh installation. PostgreSQL 17 produced 64 public indexes and 149 constraints in this run.
@@ -12,7 +16,7 @@ On failure, keep writes stopped. Check the revision and existing objects after r
 
 Migration `0010_simulations` adds two append-only tables. No legacy journal or existing balance is imported. Apply before starting the updated API. Preserve both tables on rollback.
 
-- `simulation_sessions` holds the UUID, user, life context, unique financial book, frozen profile reference, type, start date, pinned version set, random seed and creation time. Duration and difficulty come from the immutable referenced profile version. Owner-scoped foreign keys bind profile, book and optional parent. A fork references an existing parent checkpoint with a decision identifier and distinct original and alternative choices.
+- `simulation_sessions` holds the UUID, user, life context, unique financial book, frozen profile reference, type, start date, pinned version set, random seed and creation time. Duration comes from the immutable profile version. Old difficulty metadata remains readable. Owner-scoped foreign keys bind profile, book and optional parent. A fork references an existing parent checkpoint with a decision identifier and distinct original and alternative choices.
 - `simulation_checkpoints` stores a command, derived snapshot, digest and recording timestamp per session revision, starting at zero. Unique user and request UUID pairs provide command receipts. The highest revision supplies the current state, date and modification time. The library uses descending creation time and UUID with an owner-scoped continuation cursor.
 
 Updates and deletes are rejected by triggers. The service creates a session and its first checkpoint atomically. Profiles used by sessions can be archived and cannot be deleted. Session books are separate from wallet and independent practice accounts.
@@ -32,7 +36,7 @@ Migration `0008_ledger` is additive. Existing life and practice journals retain 
 | Table | Scope and invariant |
 | --- | --- |
 | ledger_books | UUID creation key, owner context digest, purpose, INR, ledger and quote versions, revision and creation time. A branch references its owner's parent and fork cursor. |
-| ledger_accounts | Immutable book, account, commodity and scale. INR uses 2, catalog crypto symbols ending in -INR use 8 and shares use 0. |
+| ledger_accounts | Immutable book, account, commodity and scale. INR uses 2, archived crypto symbols ending in -INR use 8 and shares use 0. |
 | ledger_transactions | Immutable book revision, command JSON, actor when signed in, simulated tick, recording time, optional fill price and unique earlier reversal target. |
 | ledger_receipts | Unique request UUID per book and one fingerprint per revision. |
 | ledger_postings | Same-book transaction and account references. Deferred triggers require the declared 2 or 4 nonzero lines, a receipt and a zero sum for each commodity at commit. |
@@ -53,7 +57,7 @@ Migration `0007_profiles` is additive. It leaves all existing runs, identity row
 | profile_requests | Immutable receipt keyed by user and command UUID. The fingerprint covers the target and typed command. Composite keys constrain ownership and version. |
 | life_profile_inputs | One immutable association per account-based life run or branch, referencing the exact profile version. Legacy and example runs keep their journal openings. |
 
-The setup stores non-negative virtual INR strings validated to twelve integer and two fractional digits, then normalized through Decimal to paise. Savings represent starting cash and debt represents opening liabilities. Income, essential and discretionary expenses are monthly. Persona, difficulty, risk, goal choices, preferred days (1–36,500) and assistance accompany the amounts. The account form omits age, dependents and personal banking data. Custom budget allocations and target details use the existing planning contract. No medical exercise duration or cash-flow rule changes.
+The setup stores non-negative virtual INR strings validated to twelve integer and two fractional digits, then normalized through Decimal to paise. Savings represent starting cash and debt represents opening liabilities. Income, essential and discretionary expenses are monthly. Persona, risk, goal choices, preferred days (1–36,500) and assistance accompany the amounts. The account form omits age, dependents and personal banking data. Custom budget allocations and target details use the existing planning contract. No medical exercise duration or cash-flow rule changes.
 
 Deletion hides an unused profile and preserves its versions and receipts. Any simulation link blocks deletion. Archive and restore preserve access to version history. Updates and deletes on versions, receipts and run links are rejected by database triggers. No purge policy is implied.
 

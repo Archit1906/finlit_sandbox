@@ -14,8 +14,8 @@ export default function Guide() {
       <h2>Choose your starting point</h2>
       <p>
         Use a local practice profile. Pick a life persona and set fictional
-        finances, difficulty and goals. For independent stock or crypto
-        practice, choose a market and skip the life questions.
+        finances and goals. For independent stock practice, skip the life
+        questions.
       </p>
       <h2>Review your setup</h2>
       <p>
@@ -25,7 +25,7 @@ export default function Guide() {
         <Link href="/simulation">seven-day simulation</Link> to compare payment
         options and review your decision. In the{" "}
         <Link href="/markets">practice markets</Link>, preview virtual orders
-        against synthetic quotes. Each market has separate funds.
+        against synthetic quotes. Stock practice has separate funds.
       </p>
       <h2 id="resources">Resources</h2>
       <dl>

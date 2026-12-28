@@ -67,6 +67,7 @@ def history(request, response, book, account, after, limit):
         reference(service, actor["user_id"], book)
         rows = repo.accounts(db, book)
         kind = require_owned(next((a for a in rows if a["id"] == account), None))["kind"]
+        require_owned(kind != "integrated_crypto")
         result = []
 
         def collect(entry):

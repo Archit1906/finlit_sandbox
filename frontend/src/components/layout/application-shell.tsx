@@ -35,8 +35,6 @@ function Sidebar({
       (item.href === "/learn" &&
         pathname.startsWith("/learn/") &&
         !destinations.some((d) => d.href === pathname)) ||
-      (item.href === "/intelligence/lab" &&
-        pathname.startsWith("/intelligence/lab/")) ||
       (item.href.startsWith("/markets/") &&
         pathname.startsWith(`${item.href}/`)) ||
       (item.href === "/simulation" && pathname.startsWith("/simulation/")),
@@ -151,8 +149,6 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
       (item.href === "/learn" &&
         path.startsWith("/learn/") &&
         !destinations.some((d) => d.href === path)) ||
-      (item.href === "/intelligence/lab" &&
-        path.startsWith("/intelligence/lab/")) ||
       (item.href.startsWith("/markets/") && path.startsWith(`${item.href}/`)) ||
       (item.href === "/simulation" && path.startsWith("/simulation/")),
   );

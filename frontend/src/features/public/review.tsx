@@ -71,10 +71,6 @@ export function Review({
             </>
           )}
           <div>
-            <dt>Difficulty</dt>
-            <dd>{setup.difficulty}</dd>
-          </div>
-          <div>
             <dt>Risk tolerance</dt>
             <dd>{setup.risk}</dd>
           </div>

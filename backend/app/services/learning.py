@@ -20,7 +20,8 @@ def study(engine, credentials, command=None):
             if tuple(saved) != (command.version, command.question, command.choice):
                 raise HTTPException(409, "Attempt identifier already used.")
             result = dict(correct=correct, explanation=item[3])
-        return dict(**result, progress=learning.progress(db, owner, academy.VERSION))
+        progress = learning.progress(db, owner, academy.VERSION)
+        return dict(**result, progress={k: v for k, v in progress.items() if k in academy.QUESTIONS})
 
 
 def context(engine, credentials, run_id):

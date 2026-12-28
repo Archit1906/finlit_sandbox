@@ -47,7 +47,7 @@ def directory():
     # Only public instrument identities and lesson terms, never quotes or answers.
     return [
         dict(section=market, code=symbol, label=f"{name} ({symbol})", terms=group)
-        for market, rows in CATALOG.items() for symbol, name, group, *_ in rows
+        for market, rows in CATALOG.items() if market == "stocks" for symbol, name, group, *_ in rows
     ] + [
         dict(section="learn", code=key, label=value[0], terms=value[-1])
         for key, value in academy.LESSONS.items()

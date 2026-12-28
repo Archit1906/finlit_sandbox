@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Phase 4.8 scope regression
+
+The [scope report](PHASE_4_8_IMPLEMENTATION_REPORT.md) records 75 passing backend tests and 44 distinct browser cases per browser across runs. The final affected subsets passed 18/18 on both Edge and Firefox. Prior counts below refer to historical suites. Removed interfaces have redirect and API rejection checks. The updated inventory has 12 active modules and 90 features. Historical checkpoint reproduction and guest migration rehearsal passed on disposable PostgreSQL.
+
 ## Phase 4.7 · 21 December 2026
 
 The [integration report](PHASE_4_IMPLEMENTATION_REPORT.md) records testing on disposable PostgreSQL 17, Edge and Firefox. Both browsers passed 45 tests each, including automated accessibility, responsive layouts, light and dark themes, keyboard interactions and guest and authenticated flows. Session fixtures captured user switching, expiry and stale revisions. The full backend suite passed 82 tests with one Starlette TestClient deprecation warning.

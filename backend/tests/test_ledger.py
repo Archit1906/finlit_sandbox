@@ -231,7 +231,6 @@ def test_medical_and_branch_adapter(app):
 
 @pytest.mark.parametrize("market,params", [
     ("stocks", dict(quantity="30.0", kind="Limit", limit="900")),
-    ("crypto", dict(symbol="BTC-INR", quantity="0.00000001")),
 ])
 def test_market_adapter_replays_without_import(app, market, params):
     client = browser(app)

@@ -19,7 +19,6 @@ import {
   amounts,
   moneyPattern,
   modes,
-  difficulties,
   goals,
   personas,
   riskLevels,
@@ -144,16 +143,7 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
       try {
         if (account && session) {
           setSaving(true);
-          const {
-            name,
-            persona,
-            income,
-            savings,
-            debt,
-            goals,
-            risk,
-            difficulty,
-          } = setup;
+          const { name, persona, income, savings, debt, goals, risk } = setup;
           const values = {
             name,
             persona,
@@ -162,7 +152,6 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
             debt,
             goals,
             risk,
-            difficulty,
             ...preferences,
           };
           const result = await write(
@@ -320,7 +309,6 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
                           persona: person.name,
                           income: person.income,
                           savings: person.savings,
-                          difficulty: person.difficulty,
                         })
                       }
                     />
@@ -403,20 +391,6 @@ export function SetupFlow({ register = false }: { register?: boolean }) {
           {step === 4 && (
             <>
               <div className="setup-fields">
-                <label className="field">
-                  Difficulty
-                  <select
-                    className="control"
-                    value={setup.difficulty}
-                    onChange={(event) =>
-                      update({ difficulty: event.target.value })
-                    }
-                  >
-                    {difficulties.map((level) => (
-                      <option key={level}>{level}</option>
-                    ))}
-                  </select>
-                </label>
                 <label className="field">
                   Risk tolerance
                   <select

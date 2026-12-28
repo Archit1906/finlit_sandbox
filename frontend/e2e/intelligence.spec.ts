@@ -17,7 +17,9 @@ async function check(page: Page) {
     .toEqual([]);
 }
 for (const theme of ["light", "dark"] as const) {
-  test(`Intelligence, branch and goal stress in ${theme}`, async ({ page }) => {
+  test(`Intelligence, branch and retired bookmarks in ${theme}`, async ({
+    page,
+  }) => {
     test.setTimeout(90000);
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.setViewportSize(
@@ -79,29 +81,11 @@ for (const theme of ["light", "dark"] as const) {
     expect((await (await page.request.get(url)).json()).balances.cash).toBe(
       "20000.00",
     );
-    await views.getByText("Future Laboratory").click();
-    await panel.getByText("Stress test", { exact: true }).click();
-    await expect(panel.getByLabel("One-time expense (₹)")).toHaveValue("40000");
-    await panel.getByText("Run 1,000 paths").click();
-    await expect(panel).toContainText("of 1,000 paths", { timeout: 20000 });
-    await panel.getByLabel(/Show one path/).check();
-    await panel.getByText("Monthly values").click();
-    await expect(panel.locator("tbody tr")).toHaveCount(61);
-    await page.keyboard.press("Tab");
-    const region = panel.getByRole("region", { name: "Monthly balances" });
-    await expect(region).toBeFocused();
-    await region.press("PageDown");
-    await expect
-      .poll(() => region.evaluate((el) => el.scrollTop))
-      .toBeGreaterThan(0);
-    await region.press("Home");
+    await expect(views.getByText("Future Laboratory")).toHaveCount(0);
     await check(page);
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.screenshot({
-      path: test.info().outputPath(`lab-${theme}.png`),
-      fullPage: true,
-    });
-    await panel.getByLabel("Starting balance (₹)").fill("50");
-    await expect(panel).not.toContainText("of 1,000 paths");
+    for (const path of ["lab", "lab/stress-test", "lab/monte-carlo"]) {
+      await page.goto(`/intelligence/${path}`);
+      await expect(page).toHaveURL(/\/intelligence\/health$/);
+    }
   });
 }

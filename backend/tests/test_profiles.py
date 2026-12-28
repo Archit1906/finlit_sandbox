@@ -29,6 +29,20 @@ def create(client):
     return root + "/" + result.json()["id"]
 
 
+def test_no_difficulty_needed(app):
+    c = browser(app)
+    login(c)
+    data = {k: v for k, v in setup.items() if k != "difficulty"}
+    response = c.post(root, json=dict(key=key(), setup=data))
+    response.raise_for_status()
+    path = root + "/" + response.json()["id"]
+    assert c.get(path).json()["setup"].get("difficulty") is None
+    from test_simulations import base, opening, read
+    result = c.post(base, json=opening(path))
+    result.raise_for_status()
+    assert read(c, base+"/"+result.json()["id"]).get("difficulty") is None
+
+
 def test_profile_security_and_validation(app):
     c, other = browser(app), browser(app)
     assert c.get(root).status_code == 401

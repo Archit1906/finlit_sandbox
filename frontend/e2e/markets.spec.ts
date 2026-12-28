@@ -17,7 +17,7 @@ async function audit(page: Page) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`Spot wallet and heatmap in ${theme}`, async ({ page }) => {
+  test(`Retired market bookmarks in ${theme}`, async ({ page }) => {
     test.setTimeout(90000);
     const mobile = theme === "dark";
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -25,32 +25,12 @@ for (const theme of ["light", "dark"] as const) {
       mobile ? { width: 320, height: 820 } : { width: 1440, height: 960 },
     );
     await page.goto("/markets/crypto/ETH-INR");
-    const desk = page.locator(".desk");
-    await desk.getByText("Market heatmap").click();
-    await desk.getByText(/Asset information/).click();
-    await expect(desk).toContainText("Normal trading");
+    await expect(page).toHaveURL(/\/markets\/stocks$/);
+    await expect(page.locator(".desk")).toContainText("Independent practice");
+    await expect(page.getByRole("link", { name: /crypto/i })).toHaveCount(0);
     await audit(page);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({
-      path: test.info().outputPath(`wallet-${theme}.png`),
-      fullPage: true,
-    });
-    if (mobile) await desk.getByText("Trade", { exact: true }).click();
-    await desk.getByLabel("Enter in").selectOption("INR");
-    await desk.getByLabel("Amount (₹)").fill("1000");
-    await desk.getByText("Preview order").click();
-    await expect(desk.getByText("Confirm order")).toBeVisible();
-    await audit(page);
-    await desk.getByText("Confirm order").click();
-    await expect(desk).toContainText("Order #1 · Executed");
-    await desk.getByRole("link", { name: "Stocks", exact: true }).click();
-    await expect(desk.locator(".balances")).toContainText("₹1,00,000.00");
-    await desk.getByRole("link", { name: "Crypto", exact: true }).click();
-    await expect(desk.locator(".balances")).toContainText("₹99,000.00");
-    await desk.getByLabel("Replay speed").selectOption("4");
-    await desk.getByText("Play replay").click();
-    await expect(desk).toContainText("Weekend sell-off", { timeout: 15000 });
-    await desk.getByText("Pause replay").click();
+    await page.goto("/markets/watchlists?market=crypto");
+    await expect(page).toHaveURL(/\/markets\/stocks$/);
   });
 }
 test("Equity research, replay and execution", async ({ page }) => {

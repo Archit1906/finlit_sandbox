@@ -35,7 +35,7 @@ class Draft(Input):
     age: str = Field(pattern=r"^([1-9][0-9]{0,2})?$")
     dependents: str = Field(pattern=r"^([0-9]{1,2})?$")
     risk: Risk
-    difficulty: Difficulty
+    difficulty: Difficulty | None = None  # Historical metadata only
     goals: list[GoalChoice] = Field(min_length=1, max_length=6)
 
     @model_validator(mode="after")

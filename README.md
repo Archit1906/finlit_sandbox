@@ -1,6 +1,10 @@
 # FinLit Sandbox
 
-A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, independent synthetic markets, a scenario laboratory, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
+A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
+
+## Active scope
+
+Phase 4.8 retains 90 features in 12 modules. See the [scope report](docs/PHASE_4_8_IMPLEMENTATION_REPORT.md) and [retired IDs](docs/PHASE_4_8_MANIFEST.md). Original planning documents and earlier reports are historical. No new migration is required beyond 0010_simulations. Existing profiles, guest records, balances and simulations stay in place.
 
 ## Phase 4 verification
 
@@ -25,7 +29,7 @@ For a migration rehearsal only, use a separate disposable PostgreSQL 17 cluster 
 │   ├── app/{api,core,models,schemas,engines,services,repositories,utilities}
 │   ├── migrations/versions, tests/
 │   └── alembic.ini, pytest.ini, requirements.in, requirements.txt
-├── data/{stocks,crypto,economic,scenarios}
+├── data/{stocks,economic,scenarios}
 └── scripts/check_inventory.py
 ```
 
@@ -75,7 +79,7 @@ The [foundation verification page](http://127.0.0.1:3000/foundation) links to [A
 
 Phase 4.6 uses schema `0010_simulations` and the existing environment files. Restart both services after updating. Open [Financial Profile](http://127.0.0.1:3000/profile) to select a saved profile and open its virtual wallet. The [Dashboard](http://127.0.0.1:3000/dashboard) shows verified balances and the five most recent wallet entries. A profile without a wallet still supports planning. Profile edits, planned transfers and goals do not fund the wallet.
 
-Use [Account](http://127.0.0.1:3000/account) to claim guest records and select a workspace. Life, learning and independent practice have separate selections. To inspect market accounting, open History on a stock or crypto desk and expand the verified practice journal. Practice equity never enters the life dashboard. Monthly processing and integrated market execution remain unavailable.
+Use [Account](http://127.0.0.1:3000/account) to claim guest records and select a workspace. Life, learning and independent practice have separate selections. To inspect market accounting, open History on the stock desk and expand the verified practice journal. Practice equity never enters the life dashboard. Monthly processing and integrated market execution remain unavailable.
 
 After an interrupted command, reload the record to check its latest revision before deciding whether to submit another command. The client does not automatically retry writes. For integration checks see [client and identity boundaries](docs/TECHNICAL_ARCHITECTURE.md#phase-46-client-and-identity-boundaries).
 
@@ -99,7 +103,7 @@ See [metric definitions](docs/SIMULATION_RULES.md#phase-44-virtual-wallets) and 
 
 From the repository root run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` through `0008_ledger` before starting the API. No import or credential change is required. See [ledger architecture](docs/TECHNICAL_ARCHITECTURE.md) and [posting rules](docs/SIMULATION_RULES.md).
 
-With the existing owner session, FastAPI exposes `GET /api/v1/ledger/life/{run_id}` and `GET /api/v1/ledger/practice/{market}` for stocks or crypto. Pin `through` to a revision for consistent balances and use `after` (exclusive, default -1) and `limit` (1–500, default 100) for journal pages. Amounts are decimal strings. The existing pages continue using their original APIs.
+With the existing owner session, FastAPI exposes `GET /api/v1/ledger/life/{run_id}` and `GET /api/v1/ledger/practice/stocks` for stocks. Pin `through` to a revision for consistent balances and use `after` (exclusive, default -1) and `limit` (1–500, default 100) for journal pages. Amounts are decimal strings. The existing pages continue using their original APIs.
 
 Run `backend/.venv/Scripts/python -m pytest backend/tests/test_ledger.py -q` with FINLIT_TEST_DATABASE_URL pointing to a migrated disposable PostgreSQL database. The tests deliberately simulate projection and source corruption. Never use the permanent database for these tests.
 
@@ -107,7 +111,7 @@ Run `backend/.venv/Scripts/python -m pytest backend/tests/test_ledger.py -q` wit
 
 ### Financial profiles
 
-Upgrade through `0007_profiles` and restart both services. After signing in, choose [New profile](http://127.0.0.1:3000/onboarding) and select Financial life. Provide fictional INR amounts, goals and preferences. Saving activates the new profile. Use [Financial Profile](http://127.0.0.1:3000/profile) to edit, duplicate, switch, inspect versions, archive, restore or remove an unused profile. Saved budget and target changes also create versions. Removing an unused profile hides it and retains history. Archive profiles linked to runs.
+Upgrade through head and restart both services. After signing in, choose [New profile](http://127.0.0.1:3000/onboarding) and select Financial life. Provide fictional INR amounts, goals and preferences. Saving activates the new profile. Use [Financial Profile](http://127.0.0.1:3000/profile) to edit, duplicate, switch, inspect versions, archive, restore or remove an unused profile. Saved budget and target changes also create versions. Removing an unused profile hides it and retains history. Archive profiles linked to runs.
 
 In [New simulation](http://127.0.0.1:3000/simulation/new), check the account profile and version before starting. The seven-day exercise uses opening cash and debt only. Expand the frozen profile in a run to review its assumptions. Guest profiles remain browser-local. No local profile is automatically uploaded.
 
@@ -179,7 +183,7 @@ Run the production browser checks below with `-- --workers=1 library.spec.ts wor
 
 ## Mentor and learning
 
-Install the pinned backend requirements including ReportLab. Apply the README migration command through `0004_learning` and run both services. The [local mentor](http://127.0.0.1:3000/intelligence/mentor) needs no API key. Ask about a concept or select an owned life exercise. Use **Ask mentor** during a simulation to pause and inspect it. Complete 07 Jul to download the PDF from the summary or mentor.
+Install the pinned backend requirements including ReportLab. Apply the README migration command through head and run both services. The [local mentor](http://127.0.0.1:3000/intelligence/mentor) needs no API key. Ask about a concept or select an owned life exercise. Use **Ask mentor** during a simulation to pause and inspect it. Complete 07 Jul to download the PDF from the summary or mentor.
 
 Start at the [academy](http://127.0.0.1:3000/learn) for lessons, glossary, a savings calculator and checks. The [fraud simulator](http://127.0.0.1:3000/learn/fraud) uses fictional messages and fixed responses. First answers determine practice accuracy. A successful retry earns completion and leaves the first result intact. The guest cookie lasts 30 days. Clearing it loses access. Questions stay out of the database. Keep credentials and personal information out of all exercises.
 
@@ -189,13 +193,11 @@ Run `backend/.venv/Scripts/python -m pytest backend/tests/test_learning.py -q` a
 
 Apply migrations through head and run both services. Start a [life exercise](http://127.0.0.1:3000/simulation/new), advance to 03 Jul and pay the bill. Open [Financial Health](http://127.0.0.1:3000/intelligence/health) to inspect each revision, then review [Behavioral Analytics](http://127.0.0.1:3000/intelligence/behavior) or [Decision Replay](http://127.0.0.1:3000/intelligence/replay). A saved alternative appears as a separate run. Only original runs count toward observed payment patterns.
 
-The [Future Laboratory](http://127.0.0.1:3000/intelligence/lab) also works without a saved run. Change the example amounts, horizon, annual assumptions and one-time cost. Run 1,000 paths to compare goal outcomes and inspect monthly values. All inputs are fictional and results are conditional on the selected assumptions.
-
 ## Paper trading
 
-Use the same PostgreSQL setup as Life Simulator and apply Alembic through 0002_markets. Open [Practice markets](http://127.0.0.1:3000/markets). Select an instrument, preview a market or limit order, and confirm. **Next quote** advances the synthetic exercise. The two ₹1,00,000 virtual accounts reset separately. Life funds are unavailable. Each browser shares its market books through a 30-day guest cookie. Use fictional journal notes. A reset keeps the previous event history on the server.
+Use the same PostgreSQL setup as Life Simulator and apply Alembic through head. Open [Practice markets](http://127.0.0.1:3000/markets). Select an instrument, preview a market or limit order, and confirm. **Next quote** advances the synthetic exercise. The virtual stock account resets to ₹1,00,000. Life funds are unavailable. Each browser shares its stock book through a 30-day guest cookie. Use fictional journal notes. A reset keeps the previous event history on the server.
 
-Try the [stock screener](http://127.0.0.1:3000/markets/screener) or [virtual crypto wallet](http://127.0.0.1:3000/markets/crypto). The stock exercise covers one fictional session. The crypto exercise includes overnight quotes and a weekend shock. Replay controls reveal one observation at a time. No real prices, keys or orders are involved.
+Try the [stock screener](http://127.0.0.1:3000/markets/screener). The stock exercise covers one fictional session. Replay controls reveal one observation at a time. No real prices, keys or orders are involved.
 
 ## Life simulation
 

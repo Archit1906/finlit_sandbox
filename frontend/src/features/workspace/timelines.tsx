@@ -21,7 +21,6 @@ type Session = {
   profile_version: number;
   current_date: string;
   duration_days: number;
-  difficulty: string;
   parent_id: string | null;
 };
 type Page = { items: Session[]; next_before: string | null };
@@ -214,9 +213,8 @@ export function Timelines() {
                 {detail.revision}
               </p>
               <p>
-                {detail.current_date} · {detail.duration_days} days ·{" "}
-                {detail.difficulty} · Ledger revision{" "}
-                {detail.checkpoint.ledger_cursor}
+                {detail.current_date} · {detail.duration_days} days · Ledger
+                revision {detail.checkpoint.ledger_cursor}
               </p>
               <details>
                 <summary>Verified journal balances</summary>

@@ -3,29 +3,25 @@ export const personas = [
     name: "College student",
     income: "8000",
     savings: "20000",
-    difficulty: "Beginner",
   },
   {
     name: "Fresh graduate",
     income: "35000",
     savings: "100000",
-    difficulty: "Beginner",
   },
   {
     name: "Working professional",
     income: "80000",
     savings: "300000",
-    difficulty: "Intermediate",
   },
-  { name: "Freelancer", income: "", savings: "75000", difficulty: "Advanced" },
+  { name: "Freelancer", income: "", savings: "75000" },
   {
     name: "Family breadwinner",
     income: "60000",
     savings: "150000",
-    difficulty: "Advanced",
   },
-  { name: "Entrepreneur", income: "", savings: "500000", difficulty: "Expert" },
-  { name: "Custom profile", income: "", savings: "", difficulty: "Beginner" },
+  { name: "Entrepreneur", income: "", savings: "500000" },
+  { name: "Custom profile", income: "", savings: "" },
 ];
 export const goals = [
   "Emergency fund",
@@ -35,8 +31,7 @@ export const goals = [
   "Higher education",
   "Retirement",
 ];
-export const difficulties = ["Beginner", "Intermediate", "Advanced", "Expert"];
-export const modes = ["Financial life", "Stock practice", "Crypto practice"];
+export const modes = ["Financial life", "Stock practice"];
 export const amounts = {
   income: "Monthly income",
   savings: "Starting savings",
@@ -56,7 +51,6 @@ export const initial = {
   age: "",
   dependents: "",
   risk: "Moderate",
-  difficulty: difficulties[0],
   goals: [] as string[],
 };
 export type Setup = typeof initial;
@@ -78,7 +72,6 @@ export function validSetup(data: Setup) {
         typeof data[key] === "string" &&
         new RegExp(`^${moneyPattern}$`).test(data[key]),
     ) &&
-    difficulties.includes(data.difficulty) &&
     riskLevels.includes(data.risk) &&
     Array.isArray(data.goals) &&
     data.goals.length > 0 &&
@@ -128,6 +121,5 @@ export function deleteProfile(id: string) {
 }
 export function destination(mode: string, id?: string) {
   if (mode === "Stock practice") return "/markets/stocks";
-  if (mode === "Crypto practice") return "/markets/crypto";
   return id ? `/dashboard?profile=${encodeURIComponent(id)}` : "/dashboard";
 }

@@ -25,18 +25,15 @@ export function Ticket({
 }) {
   const [side, setSide] = useState("Buy");
   const [kind, setKind] = useState("Market");
-  const [mode, setMode] = useState("Units");
   const [quantity, setQuantity] = useState("");
   const [limit, setLimit] = useState("");
   const [preview, setPreview] = useState<Preview>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const crypto = account.market === "crypto";
   const payload = {
     symbol: row.symbol,
     side,
     kind,
-    mode,
     quantity,
     limit: kind === "Market" ? "0" : limit,
     revision: account.revision,
@@ -134,35 +131,11 @@ export function Ticket({
                 <option>Limit</option>
               </select>
             </label>
-            {crypto && (
-              <label className="field">
-                Enter in
-                <select
-                  className="control"
-                  value={mode}
-                  onChange={(e) => {
-                    setMode(e.target.value);
-                    setQuantity("");
-                  }}
-                >
-                  <option>Units</option>
-                  <option>INR</option>
-                </select>
-              </label>
-            )}
             <Field
-              label={
-                mode === "INR" ? "Amount (₹)" : crypto ? "Quantity" : "Shares"
-              }
+              label="Shares"
               required
-              inputMode="decimal"
-              pattern={
-                crypto
-                  ? mode === "Units"
-                    ? "[0-9]{1,10}([.][0-9]{1,8})?"
-                    : "[0-9]{1,10}([.][0-9]{1,2})?"
-                  : "[0-9]{1,10}"
-              }
+              inputMode="numeric"
+              pattern="[0-9]{1,10}"
               value={quantity}
               onFocus={pause}
               onChange={(e) => setQuantity(e.target.value)}

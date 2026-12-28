@@ -1,11 +1,9 @@
 import { post, query } from "@/lib/api";
 import type { Tick } from "./quote-chart";
-export type Market = "stocks" | "crypto";
+export type Market = "stocks";
 export type Quote = Tick & {
-  supply?: string;
   high?: string;
   low?: string;
-  drawdown?: string;
   weight?: string;
   averageCost: string | null;
   basis: string;
@@ -53,7 +51,6 @@ export type Order = {
 };
 export type Preview = Order & { fee: string; total: string; fill: Fill | null };
 export type Account = {
-  scenario?: string;
   invested: string;
   realized: string;
   unrealized: string;

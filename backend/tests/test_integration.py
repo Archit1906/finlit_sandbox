@@ -12,7 +12,7 @@ def test_identity_binding_across_domains(app):
     login(c)
     state = read(c, path)
     assert state["session_id"] == c.headers["x-finlit-session"]
-    for domain, resource in (("life", "/api/v1/life"), ("practice", "/api/v1/markets/crypto"),
+    for domain, resource in (("life", "/api/v1/life"), ("practice", "/api/v1/markets/stocks"),
                              ("learning", "/api/v1/education/catalog")):
         response = c.get(resource)
         assert response.headers["x-finlit-context"] == state["contexts"][domain]
