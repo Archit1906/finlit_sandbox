@@ -126,7 +126,39 @@ class BudgetCommand(Command):
     allocation: MappedAllocation | None = None
 
 
-parse = TypeAdapter(Annotated[BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
+class ReservePlan(Command):
+    action: Literal["reserve_plan"]
+    target: Amount | None
+    months: int | None = Field(strict=True, ge=1, le=1200)
+    monthly: Amount
+    general: Amount
+
+
+class GoalPlan(Command):
+    action: Literal["goal"]
+    goal_id: UUID | None = None
+    name: str = Field(max_length=48, pattern=r"^[^\x00-\x1f]+$")
+    target: Amount
+    monthly: Amount
+    priority: int = Field(strict=True, ge=1, le=999)
+    deadline: date | None
+    status: Literal["active", "paused", "archived"]
+
+
+Bucket = Literal["emergency", "goals", "savings"]
+
+
+class Move(Command):
+    action: Literal["move"]
+    ledger_cursor: Cursor
+    bucket: Bucket
+    goal_id: UUID | None = None
+    amount: Amount
+    direction: Literal["deposit", "withdraw"]
+    confirmed: bool = Field(strict=True)
+
+
+parse = TypeAdapter(Annotated[Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
 
 
 class Receipt(Input):
@@ -311,12 +343,74 @@ class BudgetCheckpoint(MonthlyCheckpoint):
     month: BudgetStatement | None
 
 
+class Target(Input):
+    target: Money
+    balance: Money
+    monthly: Money
+    remaining: Money
+    progress: str | None
+
+
+class GoalView(Target):
+    id: UUID
+    name: str
+    priority: int
+    deadline: date | None
+    overdue: bool
+    status: Literal["active", "paused", "completed", "archived"]
+    created_revision: int
+    created_date: date
+
+
+class Movement(Input):
+    posting: UUID
+    period: int
+    date: date
+    direction: Literal["deposit", "withdraw"]
+    bucket: Bucket
+    goal_id: UUID | None
+    label: str
+    amount: Money
+    automatic: bool
+
+
+class Funds(Input):
+    bank: Money
+    savings: Money
+    unallocated: Money
+    earmarked: Money
+    settled: Money
+    net_worth: str
+    reserved: Money
+    emergency: Target
+    months: int | None
+    general: Money
+    goals: list[GoalView]
+    manual: dict[str, Money]
+    withdrawals: Money
+
+
+class SavingsStatement(BudgetStatement):
+    funds: Funds
+    movements: list[Movement]
+    scheduled_savings: Money
+    manual_savings: Money
+    withdrawals: Money
+
+
+class SavingsCheckpoint(BudgetCheckpoint):
+    funds: Funds
+    movements: list[Movement]
+    suggestions: list[str]
+    month: SavingsStatement | None
+
+
 class MonthlyReceipt(Receipt):
     digest: str
     ledger_cursor: int
-    month: BudgetStatement | Statement
+    month: SavingsStatement | BudgetStatement | Statement
 
 
 class Detail(Summary):
-    checkpoint: BudgetCheckpoint | MonthlyCheckpoint | ClockCheckpoint | Checkpoint
+    checkpoint: SavingsCheckpoint | BudgetCheckpoint | MonthlyCheckpoint | ClockCheckpoint | Checkpoint
     digest: str

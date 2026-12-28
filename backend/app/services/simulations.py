@@ -4,10 +4,10 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.engines import clock, simulations as engine
+from app.engines import clock, savings, simulations as engine
 from app.repositories import profiles as profile_repo, simulations as repo
 from app.schemas.ledger import BookSpec
-from app.schemas.simulations import Advance, Complete, Create, Fork, Require, parse
+from app.schemas.simulations import Advance, Complete, Create, Fork, Move, Require, parse
 from app.services import profiles
 from app.services.access import Credentials, authorized, require_owned
 from app.services.ledger import Ledger, conflict, replay, verify
@@ -42,7 +42,7 @@ class Timeline:
 
     def header(self, simulation):
         row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
-        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.VERSIONS):
+        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.VERSIONS):
             conflict("This simulation requires another engine or input version.")
         return row
 
@@ -68,7 +68,7 @@ class Timeline:
             conflict("Uncheckpointed ledger change.")
         return evidence, state
 
-    def verified(self, header, through=None, *, history=None, batch=None):
+    def verified(self, header, through=None, *, history=None, batch=None, movements=None):
         rows = repo.history(self.db, header["id"], through)
         if not rows or (through is not None and rows[-1]["revision"] != through):
             conflict("Checkpoint unavailable.")
@@ -86,7 +86,12 @@ class Timeline:
                 cmd = parse.validate_python(row["command"])
                 cursor = row["snapshot"]["ledger_cursor"]
                 money, journal = evidence[cursor]
-                if isinstance(cmd, Advance):
+                if isinstance(cmd, Move):
+                    plan = savings.manual(header, previous, cmd)
+                    if state.entries[cmd.ledger_cursor].command != plan[0]:
+                        conflict("Transfer differs from journal.")
+                    snapshot = savings.close_manual(previous, money, plan)
+                elif isinstance(cmd, Advance):
                     plan = engine.calculate(header, previous, cmd.revision, cmd.ledger_cursor)
                     actual = state.entries[cmd.ledger_cursor:cursor]
                     if [entry.command for entry in actual] != plan[0].entries:
@@ -96,6 +101,8 @@ class Timeline:
                         history.append(statement(header, row))
                 else:
                     snapshot = engine.project(header, cmd, money, previous, origin)
+                if movements is not None:
+                    movements.extend(snapshot.get("movements", []))
                 digest = engine.digest(header, digest, cmd, snapshot, journal)
                 if (index != row["revision"] or row["request_id"] != cmd.key or
                         engine.fingerprint(snapshot) != engine.fingerprint(row["snapshot"]) or digest != row["digest"]):
@@ -113,6 +120,8 @@ class Timeline:
             snapshot = engine.project(header, command, money, previous and previous["snapshot"],
                                       origin and origin["snapshot"])
         except ValueError as exc:
+            if command.action in ("goal", "reserve_plan"):
+                raise HTTPException(422, "Check target, goal status and funded balance. Only empty goals can be archived.") from exc
             if command.action == "budget":
                 raise HTTPException(422, "Check the category, unique mapping and editable session state.") from exc
             if command.action == "configure":
@@ -159,6 +168,17 @@ class Timeline:
                     original_choice=original["choice"], alternative=command.alternative))
         return self.save(self.header(simulation), command, origin=origin)
 
+    def move(self, header, previous, command, state, journal):
+        try:
+            plan = savings.manual(header, previous["snapshot"], command)
+            self.ledger.append_month(header["book_id"], header["purpose"], state, [plan[0]])
+            journal = engine.fingerprint([journal, plan[0].model_dump(mode="json")])
+            snapshot = savings.close_manual(previous["snapshot"], engine.financial(state), plan)
+        except (ValueError, ArithmeticError) as exc:
+            raise HTTPException(409, "Check available funds, target, unpaid essentials and session state.") from exc
+        digest = engine.digest(header, previous["digest"], command, snapshot, journal)
+        return repo.append(self.db, header, command, snapshot, digest)
+
     def advance(self, header, previous, command, state, journal):
         try:
             plan = engine.calculate(header, previous["snapshot"], command.revision, command.ledger_cursor)
@@ -191,6 +211,8 @@ class Timeline:
         previous = self.verified(header, batch=batch)
         if previous["revision"] != command.revision:
             conflict("Session changed. Reload the latest checkpoint before retrying.")
+        if isinstance(command, Move):
+            return self.move(header, previous, command, **batch)
         if isinstance(command, Advance):
             return self.advance(header, previous, command, **batch)
         if isinstance(command, Fork):
@@ -218,20 +240,24 @@ def preview(request, response, simulation, revision):
             raise HTTPException(409, "Preview requires a current, running monthly session.") from exc
 
 
-def months(request, response, simulation, before, limit):
+def months(request, response, simulation, before, limit, *, transfers=False):
     with authorized(request) as (db, actor):
         timeline = Timeline(db, actor, Credentials(request, response))
         header = timeline.header(simulation)
         rows, through = [], None
-        while len(rows) < limit:
+        while len(rows) < (limit + before if transfers else limit):
             local = []
-            timeline.verified(header, through, history=local)
-            rows.extend(r for r in reversed(local) if r["month"]["period"] < before)
+            if transfers:
+                timeline.verified(header, through, movements=local)
+                rows.extend(reversed(local))
+            else:
+                timeline.verified(header, through, history=local)
+                rows.extend(r for r in reversed(local) if r["month"]["period"] < before)
             if not header["parent_id"]:
                 break
             through = header["fork_checkpoint"]
             header = timeline.header(header["parent_id"])
-        return rows[:limit]
+        return rows[before:before+limit] if transfers else rows[:limit]
 
 
 def read(request, response, simulation, through=None):

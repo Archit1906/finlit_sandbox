@@ -1,5 +1,13 @@
 # PostgreSQL schema
 
+## Phase 5.4 and 5.5 timeline storage
+
+Head 0010_simulations already provides immutable JSONB commands, versions, snapshots and unique user request keys. No new tables, migrations or backfills. The header query now also selects the frozen profile plan. Only v4 and v5 use that plan for budget seeding. Neither changes the hash input for older timelines.
+
+Life-session-v4 uses budget-v1 and checkpoint-v4. Budget rows have stable identifiers and a mapping source. Statements store plan version, effective period, prorated amounts and ordered expense assignments. Life-session-v5 uses savings-v1 and checkpoint-v5. Each plan change is identified by the checkpoint revision. A goal ID comes from its first request UUID. Created revision, simulated creation date, deadline, priority and status travel with the goal. An immutable checkpoint contains reconciled earmarks, emergency settings, movement references and pending gross manual totals. Each ledger transfer references its own book and posting key. No separate mutable table holds spendable goal cash.
+
+Preserve the full reader set when rolling back. Earlier binaries cannot open later formats. The original simulation book and snapshots stay unchanged when creating a new session.
+
 ## Phase 5.3 monthly checkpoints
 
 Schema 0010_simulations remains current. The immutable versions JSONB pins life-session-v3, cash-basis-v1 and checkpoint-v3. Configuration events identify a schedule item by its first request UUID. Created and updated revisions reference the checkpoint recording times. Each close stores the latest statement, cumulative figures, remaining dues, frozen assumptions, schedule and ledger cursor. The immutable command row supplies the user, request ID and timestamp. A monthly posting UUID joins to ledger_receipts within the book. The checkpoint digest covers the command, previous digest, inputs, state and journal. Older rows and digests are unchanged.

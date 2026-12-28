@@ -1,5 +1,13 @@
 # Technical architecture
 
+## Phase 5.5 integrated savings
+
+The account simulations router retains the same ownership checks and transaction boundary. Version selection keeps v1 through v4 checkpoint shapes intact. V5 includes the current funds view and name suggestions, never the profile planner's hypothetical saved amounts. Only a verified projection may be displayed. Savings transfers use existing ledger CashTransfer instructions scoped to the timeline bank and either savings or emergency cash.
+
+POST to /api/v1/account/simulations/{id} with the existing session, workspace, key and expected revision. reserve_plan sets target or months, monthly reserve and general requests. goal sets the goal terms, optional simulated deadline, priority and state. Omit goal_id on creation and supply it for subsequent edits. Configuration is available before start and between periods while running or paused. move requires explicit confirmation, ledger_cursor, direction, amount, bucket and a matching goal_id only for goal transfers. GET detail provides current balances and targets. GET /savings?offset=0&limit=20 returns newest verified movements first, including the inherited prefix of a branch. Reload from offset zero after a revision change.
+
+Preview uses the frozen or latest effective plan, prices and settles expenses, derives the surplus, simulates savings and reports gross transfer utilization alongside operating comparisons. Advance regenerates the same instructions under lock. Replay checks the entire command sequence, including exact cash-transfer keys, against ledger entries. Reconstruct earmarks from the prior verified state and commands. Reconcile the projected bank, separate reserve, savings and goal totals before inserting the fingerprinted checkpoint. Failure rolls back the complete batch. Clock, amounts and deadlines are independent of real elapsed time.
+
 ## Phase 5.4 budget versions
 
 V4 uses budget-v1 and checkpoint-v4. GET simulation detail exposes the current plan. POST budget with key, revision and mapped Allocation creates a row. Include row_id for updates and a null allocation to remove. The first key identifies a new row. Frozen profile rows use IDs derived from simulation and position. Reuse Budget validation. Each edit applies from the next unprocessed period. Preview, monthly receipt and months history include the comparison and source assignments aligned with expense lines. V3 uses its original model and digest.

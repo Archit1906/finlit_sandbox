@@ -51,7 +51,7 @@ def update(data, command):
                           **totals(items, Decimal(data["assumptions"]["income"])))
 
 
-def compare(plan, month, statement):
+def compare(plan, month, statement, transfers=None):
     rows = [dict(r, amount=inr(month.payable(r["amount"]))) for r in plan["rows"]]
     mapped = {row["source"]: row for row in rows if row["source"]}
     actual = {r["id"]: ZERO for r in rows}
@@ -67,6 +67,11 @@ def compare(plan, month, statement):
         if line["due_period"] < statement["period"]:
             arrears += paid
         assignments.append(category["id"] if category else None)
+    if sum(actual.values(), unbudgeted) != Decimal(statement["paid"]):
+        raise ValueError("Unreconciled expenses")
+    for source, amount in (transfers or {}).items():
+        if source in mapped:
+            actual[mapped[source]["id"]] = amount
     for row in rows:
         paid = actual[row["id"]]
         planned = Decimal(row["amount"])
@@ -75,8 +80,6 @@ def compare(plan, month, statement):
             row.update(actual=inr(paid), remaining=inr(planned-paid), over=inr(max(ZERO, paid-planned)),
                        utilization=two_places(paid*100/planned) if planned else None)
     paid = Decimal(statement["paid"])
-    if sum(actual.values(), unbudgeted) != paid:
-        raise ValueError("Unreconciled expenses")
     summary = totals(rows, Decimal(statement["income"]))
     remaining = Decimal(summary["expenses"]) - paid
     return dict(summary, version=plan["version"], effective=plan["effective"], rows=rows,

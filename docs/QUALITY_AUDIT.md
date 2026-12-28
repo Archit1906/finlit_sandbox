@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Phase 5.4 and 5.5 financial integration
+
+[Budget tests](PHASE_5_4_IMPLEMENTATION_REPORT.md) and [savings checks](PHASE_5_5_IMPLEMENTATION_REPORT.md) include the five numerical cases, atomic rollback, same-key concurrency, over-allocation, arrears settlement, cross-owner denial, held cash, goal caps, archival and journal drift. Existing v3 data from af9dcc6 replayed and completed under its original model. No external identity-provider or manual assistive technology verification.
+
 ## Phase 5.2 and 5.3 monthly regression
 
 See [income verification](PHASE_5_2_IMPLEMENTATION_REPORT.md) and [integrated results](PHASE_5_3_IMPLEMENTATION_REPORT.md). Duplicate requests after a fresh application process and a new test login preserved both numerical examples. Payment batches share the checkpoint transaction. History verification still scales with the journal prefix. Test reruns corrected a pytest origin mismatch and a projection drift fixture that assigned the existing balance.

@@ -1,5 +1,17 @@
 # Simulation rules for review
 
+## Phase 5.5 virtual savings
+
+The v5 timeline keeps the v3 expense order and v4 nominal budget. Start with zero earmarks and zero emergency cash, even when a profile has hypothetical savings goals. Profile starting capital remains bank cash. Select an explicit emergency target or multiply the frozen essential assumption by a chosen number of months. This planning input is illustrative. No interest, rewards or crisis withdrawals.
+
+Operating surplus is net income less cash expenses, including payments against earlier obligations. If essentials remain unpaid, scheduled funding is zero. Otherwise limit funding to the lesser of positive operating surplus and spendable bank cash. Prorate each request separately, half-even to paise. Fill emergency first, then active goals by ascending priority number and ascending stable UUID, then optional general savings. Each may receive a partial amount. Never exceed remaining target capacity. Retain the rest in the bank.
+
+Confirmed manual transfers in running or paused sessions use available cash, including earlier savings in the bank. Unpaid essentials block deposits. Withdrawals may return only the selected bucket's balance to bank. Held cash cannot fund deposits. Deposits count toward their mapped transfer plan in the upcoming period, alongside scheduled contributions. Withdrawals are shown separately. Manual movements already affect period opening cash. Closing bank equals opening bank plus operating surplus less scheduled transfers. A transfer never changes income, expense or total assets.
+
+Total savings equals unallocated savings plus all goal balances. Emergency reserves use a separate account. Settled cash equals available bank plus held INR, savings and emergency cash. Baseline net worth adds signed opening principal to settled cash. Unpaid essential bills are separate from net worth. No loan repayment is implied by funding a debt goal.
+
+A goal is complete at its exact target and retains its funds. A withdrawal from a completed goal reactivates it. Paused goals accept manual movements but skip scheduling. Empty goals may be archived and then remain read-only. A simulated date later than an unfunded active or paused goal's deadline marks it overdue without charging fees. Changing a target below its funded amount is rejected.
+
 ## Phase 5.4 nominal budgets
 
 Prorate each allocation once with the same day counts and half-even rule as income. The planned operating result is income less planned expenses. Subtract planned transfers to obtain unallocated income. Negative means overallocated. Paid expenses map first to a specific recurring or baseline source, then its spending class, otherwise unbudgeted. Count each payment once including settlement of old dues. Report old and current payments separately. A row's remainder is plan less paid. Overspend is the positive excess. Utilization is paid divided by plan times 100, rounded half-even to two places, or null for zero plan. Never roll forward, index, reserve or enforce a budget.

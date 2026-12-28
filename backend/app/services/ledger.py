@@ -7,7 +7,7 @@ from fastapi import HTTPException
 
 from app.engines import ledger, quotes
 from app.repositories import ledger as repo
-from app.schemas.ledger import Adjustment, BookSpec, Cash, Instruction, Release, Reserve, Trade, parse
+from app.schemas.ledger import Adjustment, BookSpec, Cash, CashTransfer, Instruction, Release, Reserve, Trade, parse
 from app.services.access import digest, require_owned
 
 
@@ -138,7 +138,11 @@ class Ledger:
         if purpose not in ("life", "branch") or book["revision"] != len(state.entries):
             conflict("Stale or incompatible monthly book.")
         for command in commands:
-            if not isinstance(command, Cash) or command.kind not in (
+            if isinstance(command, CashTransfer):
+                if {command.source, command.destination} not in (
+                        {"available", "savings"}, {"available", "emergency"}):
+                    raise ValueError("Unsupported savings transfer")
+            elif not isinstance(command, Cash) or command.kind not in (
                     "income", "essential_expense", "discretionary_expense"):
                 raise ValueError("Unsupported monthly entry")
             entry = state.post(command)

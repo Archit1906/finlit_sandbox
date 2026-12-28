@@ -5,7 +5,7 @@ from decimal import Context, Decimal, ROUND_HALF_EVEN, localcontext
 from uuid import UUID, uuid5
 
 from app.engines import clock, ledger
-from app.schemas.ledger import Cash, Money
+from app.schemas.ledger import Cash, CashTransfer, Money
 from app.schemas.simulations import ClockCheckpoint
 from pydantic import TypeAdapter
 
@@ -30,7 +30,7 @@ class Month:
     actual_days: int
     full_days: int
     index: Decimal
-    entries: list[Cash] = field(default_factory=list)
+    entries: list[Cash | CashTransfer] = field(default_factory=list)
 
     def payable(self, raw, indexed=False):
         base = Decimal(money.validate_python(raw))

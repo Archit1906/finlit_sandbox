@@ -5,6 +5,7 @@ import {
   type BudgetChange,
   type Comparison,
 } from "./budget";
+import { Savings, Balances, type Funds, type SavingsChange } from "./savings";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -46,6 +47,11 @@ type Totals = {
 };
 type Statement = Totals & {
   budget?: Comparison;
+  funds?: Funds;
+  scheduled_savings?: string;
+  manual_savings?: string;
+  withdrawals?: string;
+  movements?: { label: string; amount: string; posting: string }[];
   period: number;
   start: string;
   end: string;
@@ -75,6 +81,8 @@ type Statement = Totals & {
 type Receipt = { revision: number; month: Statement };
 export type MonthlyData = {
   budget?: Budget;
+  funds?: Funds;
+  suggestions?: string[];
   assumptions: {
     essential: string;
     discretionary: string;
@@ -86,6 +94,7 @@ export type MonthlyData = {
   month: Statement | null;
 };
 export type MonthlyChange =
+  | SavingsChange
   | BudgetChange
   | {
       action: "configure";
@@ -137,6 +146,21 @@ function Breakdown({ row }: { row: Statement }) {
           "Closing available": row.closing,
         }}
       />
+      {row.funds && (
+        <>
+          <p>
+            Scheduled transfers ₹{row.scheduled_savings} · Manual deposits
+            before processing ₹{row.manual_savings} · Withdrawals ₹
+            {row.withdrawals}
+          </p>
+          {row.movements?.map((r) => (
+            <p key={r.posting}>
+              {r.label} · ₹{r.amount}
+            </p>
+          ))}
+          <Balances funds={row.funds} />
+        </>
+      )}
       {row.budget && <ComparisonView plan={row.budget} />}
       {row.outstanding !== "0.00" && (
         <p>
@@ -398,10 +422,10 @@ export function Monthly(props: Props) {
   }
   return (
     <section className="cashflow" aria-label="Monthly cash flow">
-      <h3>Baseline monthly cash flow</h3>
+      <h3>Monthly cash flow</h3>
       <p>
-        Virtual primary bank cash only. Debt stays fixed. Repayments, interest,
-        automatic savings and market changes are excluded.
+        Virtual cash only. Debt stays fixed. Repayments, interest and market
+        changes are excluded.
       </p>
       <Facts
         values={{
@@ -423,6 +447,19 @@ export function Monthly(props: Props) {
           Original cash-flow rules. Create a new life session from the saved
           profile for integrated planning.
         </p>
+      )}
+      {data.funds ? (
+        <Savings
+          {...props}
+          funds={data.funds}
+          suggestions={data.suggestions ?? []}
+        />
+      ) : (
+        data.budget && (
+          <p>
+            Budget-only version. Create a new session for savings transfers.
+          </p>
+        )
       )}
       {data.schedule.map((i) => (
         <p key={i.id} className="bill">
@@ -458,7 +495,11 @@ export function Monthly(props: Props) {
                 preview.income +
                 " income and ₹" +
                 preview.paid +
-                " payments. Closing available cash will be ₹" +
+                " payments. " +
+                (preview.funds
+                  ? `Scheduled transfers ₹${preview.scheduled_savings}. `
+                  : "") +
+                "Closing available cash will be ₹" +
                 preview.closing +
                 ". This period cannot be undone."
               }

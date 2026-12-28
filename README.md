@@ -2,6 +2,17 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Simulation budgets and savings
+
+Sign in, open [Saved Simulations](http://127.0.0.1:3000/saved-simulations) and create a life session with a saved profile. Existing sessions stay on their original engine. New sessions use the current budget and savings model.
+
+1. Under **Budget planner**, name an allocation, choose Expense or Transfer and map it to a bill, class, baseline or savings bucket. Saved profile allocations start unmapped. The plan never authorizes a cash movement.
+2. Open **Savings and goals**. Set the emergency target and monthly requests, including optional general savings. Save each goal with its priority. Only these schedules authorize recurring deposits from surplus. Leave requests at zero for manual funding only.
+3. Prepare and start. Review the next month and expand **Budget versus actual**. Confirming the month stores the statement. Expand income and expense history for previous periods.
+4. While running or paused, use **Transfer virtual cash** for a confirmed deposit or withdrawal. Review **Savings history**. Withdraw the entire balance before archiving a goal. No transfers can be made after simulation completion.
+
+The profile planner and wallet remain independent. No new environment variables or schema upgrade are needed on 0010_simulations. See the [budget report](docs/PHASE_5_4_IMPLEMENTATION_REPORT.md) and [savings report](docs/PHASE_5_5_IMPLEMENTATION_REPORT.md).
+
 ## Simulation clock
 
 See the [Phase 5 baseline](docs/PHASE_5_BASELINE_AUDIT.md) and [clock report](docs/PHASE_5_1_IMPLEMENTATION_REPORT.md). In [Saved Simulations](http://127.0.0.1:3000/saved-simulations), sign in and open a financial life session. New sessions show the verified calendar, next boundary, completed and remaining periods, and an illustrative annual assumption. Older sessions retain their lifecycle-only view. Start, pause and resume change status without moving time. For new sessions, open **Income and recurring expense setup** before starting. Save any bills individually. Included bills allocate part of the frozen essential or discretionary base. Confirm additional charges separately. After **Prepare session** and **Start session**, choose **Review next month**, inspect the preview and select **Advance Month** then **Confirm month**. Review posted statements under **Income and expense history**. Legacy saves retain their controls. Create a new session from an available saved profile to use the [baseline monthly model](docs/PHASE_5_3_IMPLEMENTATION_REPORT.md).

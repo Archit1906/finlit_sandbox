@@ -168,11 +168,42 @@ for (const theme of ["light", "dark"] as const) {
         await audit(page);
         await button("Save recurring expense").press("Enter");
         await expect(page.getByText(/Campus rent · ₹1000/)).toBeVisible();
+        await page.getByText("Budget planner", { exact: true }).press("Enter");
+        await page.getByLabel("Allocation name").fill("Living");
+        await page.getByLabel("Planned amount (₹)").fill("2900");
+        await page.getByLabel("Match payments").selectOption("essential");
+        await audit(page);
+        await button("Save allocation").press("Enter");
+        await expect(
+          page.getByText("Saved · created · Revision 2"),
+        ).toBeVisible();
+        const openSavings = () =>
+          page.getByText("Savings and goals", { exact: true }).press("Enter");
+        await openSavings();
+        await page
+          .getByText("Reserve and general savings schedule")
+          .press("Enter");
+        await page.getByLabel("Emergency target (₹)").fill("10000");
+        await page.getByLabel("Monthly emergency deposit (₹)").fill("500");
+        await button("Save savings schedule").click();
+        await expect(
+          page.getByText("Saved · created · Revision 3"),
+        ).toBeVisible();
+        await openSavings();
+        await page.getByText("Manage financial goals").press("Enter");
+        await page.getByLabel("Goal name", { exact: true }).fill("Travel");
+        await page.getByLabel("Goal target (₹)").fill("7000");
+        await page.getByLabel("Monthly goal deposit (₹)").fill("700");
+        await audit(page);
+        await button("Save goal").click();
+        await expect(
+          page.getByText("Saved · created · Revision 4"),
+        ).toBeVisible();
         await button("Prepare session").click();
         await button("Start session").click();
         await button("Pause session").press("Enter");
         await expect(
-          page.getByText("Saved · paused · Revision 4"),
+          page.getByText("Saved · paused · Revision 7"),
         ).toBeVisible();
         await page.getByText("Verified journal balances").press("Enter");
         await expect(page.getByText("available · 40000.01 INR")).toBeVisible();
@@ -181,7 +212,7 @@ for (const theme of ["light", "dark"] as const) {
         await other.getByRole("button", { name: "Open session" }).click();
         await other.getByRole("button", { name: "Resume session" }).click();
         await expect(
-          other.getByText("Saved · running · Revision 5"),
+          other.getByText("Saved · running · Revision 8"),
         ).toBeVisible();
         await expect(
           other.getByRole("progressbar", { name: /Period progress/ }),
@@ -196,14 +227,14 @@ for (const theme of ["light", "dark"] as const) {
           .getByRole("button", { name: "Cancel", exact: true })
           .click();
         await expect(
-          other.getByText("Saved · running · Revision 5"),
+          other.getByText("Saved · running · Revision 8"),
         ).toBeVisible();
         await other.getByRole("button", { name: "Advance Month" }).click();
         await other
           .getByRole("button", { name: "Confirm month" })
           .press("Enter");
         await expect(
-          other.getByText("Saved · running · Revision 6"),
+          other.getByText("Saved · running · Revision 9"),
         ).toBeVisible();
         await other.getByText("Income and expense history").click();
         await other
@@ -217,6 +248,35 @@ for (const theme of ["light", "dark"] as const) {
         await page.reload();
         await button("Open session").click();
         await expect(page.getByText("Last saved month")).toBeVisible();
+        await page.getByText("Budget versus actual").press("Enter");
+        await expect(
+          page.getByText(/Overspend ₹1100.01 · Unbudgeted ₹1000.01/),
+        ).toBeVisible();
+        await expect(
+          page.getByText(/Over ₹100.00 · 103.45% used/),
+        ).toBeVisible();
+        await openSavings();
+        await expect(page.getByText(/₹700.00 of ₹7000/)).toBeVisible();
+        await page.getByText("Transfer virtual cash").press("Enter");
+        await page
+          .getByRole("combobox", { name: "Savings account", exact: true })
+          .selectOption({ index: 2 });
+        await page
+          .getByRole("combobox", { name: "Direction", exact: true })
+          .selectOption("withdraw");
+        await page
+          .getByLabel("Transfer amount (₹)", { exact: true })
+          .fill("200");
+        await audit(page);
+        await button("Review transfer").press("Enter");
+        await button("Confirm transfer").press("Enter");
+        await expect(
+          page.getByText("Saved · running · Revision 10"),
+        ).toBeVisible();
+        await openSavings();
+        await page.getByText("Savings history").press("Enter");
+        await button("Load transfers").click();
+        await expect(page.getByText(/Manual withdraw · ₹200.00/)).toBeVisible();
         await button("Review next month").click();
         await expect(button("Advance Month")).toBeVisible();
         await audit(page);
