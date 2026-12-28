@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.schemas.simulations import (
-    Advance, Choose, Configure, Control, Create, Detail, Fork, MonthlyReceipt, Page, Receipt, Statement,
+    Advance, BudgetCommand, BudgetStatement, Choose, Configure, Control, Create, Detail, Fork, MonthlyReceipt, Page, Receipt, Statement,
 )
 from app.services import simulations
 
@@ -38,13 +38,13 @@ def detail(request: Request, response: Response, simulation: UUID,
 
 @router.post("/{simulation}")
 def update(request: Request, response: Response, simulation: UUID,
-           command: Control | Choose | Fork | Configure | Advance) -> MonthlyReceipt | Receipt:
+           command: Control | Choose | Fork | Configure | BudgetCommand | Advance) -> MonthlyReceipt | Receipt:
     return simulations.mutate(request, response, command, simulation)
 
 
 @router.get("/{simulation}/preview")
 def preview(request: Request, response: Response, simulation: UUID,
-            revision: int = Query(ge=0, le=9223372036854775806)) -> Statement:
+            revision: int = Query(ge=0, le=9223372036854775806)) -> BudgetStatement | Statement:
     return simulations.preview(request, response, simulation, revision)
 
 

@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import Field, TypeAdapter, field_validator
 
 from app.schemas.ledger import Cursor, Line, Money
-from app.schemas.planning import Amount, Input
+from app.schemas.planning import Allocation, Amount, Input
 from app.schemas.profiles import Difficulty
 
 Status = Literal["created", "ready", "running", "paused", "decision_required", "completed", "archived"]
@@ -116,7 +116,17 @@ class Advance(Command):
     ledger_cursor: Cursor
 
 
-parse = TypeAdapter(Annotated[Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
+class MappedAllocation(Allocation):
+    source: str | None = Field(default=None, max_length=36)
+
+
+class BudgetCommand(Command):
+    action: Literal["budget"]
+    row_id: UUID | None = None
+    allocation: MappedAllocation | None = None
+
+
+parse = TypeAdapter(Annotated[BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
 
 
 class Receipt(Input):
@@ -256,12 +266,57 @@ class MonthlyCheckpoint(ClockCheckpoint):
     month: Statement | None
 
 
+class PlanRow(MappedAllocation):
+    id: UUID
+
+
+class PlanTotals(Input):
+    version: int
+    effective: int
+    income: Money
+    expenses: Money
+    transfers: Money
+    allocated: Money
+    unallocated: str
+    planned_net: str
+
+
+class SimulationBudget(PlanTotals):
+    rows: list[PlanRow]
+
+
+class ComparedRow(PlanRow):
+    actual: Money
+    remaining: str
+    over: Money
+    utilization: str | None
+
+
+class BudgetResult(PlanTotals):
+    rows: list[ComparedRow]
+    unbudgeted: Money
+    settled_arrears: Money
+    current_paid: Money
+    remaining: str
+    over: Money
+    assignments: list[UUID | None]
+
+
+class BudgetStatement(Statement):
+    budget: BudgetResult
+
+
+class BudgetCheckpoint(MonthlyCheckpoint):
+    budget: SimulationBudget
+    month: BudgetStatement | None
+
+
 class MonthlyReceipt(Receipt):
     digest: str
     ledger_cursor: int
-    month: Statement
+    month: BudgetStatement | Statement
 
 
 class Detail(Summary):
-    checkpoint: MonthlyCheckpoint | ClockCheckpoint | Checkpoint
+    checkpoint: BudgetCheckpoint | MonthlyCheckpoint | ClockCheckpoint | Checkpoint
     digest: str

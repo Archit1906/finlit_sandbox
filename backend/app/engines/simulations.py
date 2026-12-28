@@ -5,15 +5,16 @@ from hashlib import sha256
 
 from numpy.random import PCG64
 
-from app.engines import clock, expenses, ledger, monthly, quotes
+from app.engines import budgets, clock, expenses, ledger, monthly, quotes
 from app.engines.ledger_adapters import lines
-from app.schemas.simulations import Checkpoint, ClockCheckpoint, MonthlyCheckpoint
+from app.schemas.simulations import BudgetCheckpoint, Checkpoint, ClockCheckpoint, MonthlyCheckpoint
 
 LEGACY = dict(engine="life-session-v1", rules="lifecycle-v1", snapshot="checkpoint-v1",
                 ledger=ledger.VERSION, dataset=quotes.VERSION, algorithm="PCG64")
 CALENDAR = dict(LEGACY, engine="life-session-v2", rules="calendar-v1", snapshot="checkpoint-v2",
                 clock=clock.CLOCK, inflation=clock.INFLATION, annual_percent=clock.ANNUAL_PERCENT)
-VERSIONS = dict(CALENDAR, engine="life-session-v3", rules="cash-basis-v1", snapshot="checkpoint-v3")
+CASHFLOW = dict(CALENDAR, engine="life-session-v3", rules="cash-basis-v1", snapshot="checkpoint-v3")
+VERSIONS = dict(CALENDAR, engine="life-session-v4", rules="budget-v1", snapshot="checkpoint-v4")
 TRANSITIONS = {
     ("created", "prepare"): "ready",
     ("ready", "start"): "running",
@@ -51,9 +52,13 @@ def resolve(previous, decision_id, choice):
 
 
 def calculate(header, previous, revision, cursor):
-    if header["versions"] != VERSIONS or previous["versions"] != VERSIONS:
+    if header["versions"] not in (CASHFLOW, VERSIONS) or previous["versions"] != header["versions"]:
         raise ValueError("Create a new monthly session")
-    return monthly.process(header, previous, revision, cursor, expenses.settle, MonthlyCheckpoint)
+    model = BudgetCheckpoint if "budget" in previous else MonthlyCheckpoint
+    month, receipt = monthly.process(header, previous, revision, cursor, expenses.settle, model)
+    if "budget" in previous:
+        receipt["budget"] = budgets.compare(previous["budget"], month, receipt)
+    return month, receipt
 
 
 def close_month(previous, command, money, plan):
@@ -68,7 +73,8 @@ def close_month(previous, command, money, plan):
             "current_date": closing.current_date, "clock": closing, "period": receipt["period"],
             "month": receipt, "arrears": list(expenses.outstanding(receipt)),
             "cumulative_income": receipt["cumulative_income"]}
-    return MonthlyCheckpoint.model_validate(data).model_dump(mode="json")
+    model = BudgetCheckpoint if "budget" in previous else MonthlyCheckpoint
+    return model.model_validate(data).model_dump(mode="json")
 
 
 def project(header, command, money, previous=None, origin=None):
@@ -79,7 +85,9 @@ def project(header, command, money, previous=None, origin=None):
                 raise ValueError("Mismatched profile inputs")
             data = dict(state="created", current_date=header["start_date"], period=0, decisions={},
                         pending_decision=None, obligations=[], random_state=random_state(header["seed"]))
-            if header["versions"]["engine"] == "life-session-v3":
+            if header["versions"] not in (LEGACY, CALENDAR):
+                if header["versions"] != CASHFLOW:
+                    data["budget"] = budgets.initial(header)
                 data.update(schedule=[], income_type="other", cumulative_income="0.00", month=None, arrears=[],
                             assumptions={k: header["setup"][k] for k in ("income", "essential", "discretionary", "debt")})
         elif command.action == "fork" and origin:
@@ -95,13 +103,18 @@ def project(header, command, money, previous=None, origin=None):
                     book_id=header["book_id"], versions=header["versions"], seed=header["seed"])
     else:
         target = TRANSITIONS.get((previous["state"], command.action))
-        if (command.action == "configure" and header["versions"] == VERSIONS
+        if (command.action == "configure" and header["versions"] in (CASHFLOW, VERSIONS)
                 and previous["state"] in ("created", "ready")):
+            target = previous["state"]
+        if command.action == "budget" and "budget" in previous and previous["state"] in (
+                "created", "ready", "running", "paused"):
             target = previous["state"]
         if not target or command.revision != previous["revision"]:
             raise ValueError("Stale revision or invalid transition")
         data = dict(previous, state=target, revision=command.revision + 1)
-        if command.action == "configure":
+        if command.action == "budget":
+            budgets.update(data, command)
+        elif command.action == "configure":
             expenses.configure(header["setup"], data, command)
         elif command.action == "require":
             if str(command.decision.id) in previous["decisions"]:
@@ -113,7 +126,7 @@ def project(header, command, money, previous=None, origin=None):
             raise ValueError("Decision required")
     if header["versions"] == LEGACY:
         return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
-    if header["versions"] not in (CALENDAR, VERSIONS):
+    if header["versions"] not in (CALENDAR, CASHFLOW, VERSIONS):
         raise ValueError("Unsupported version")
     # Lifecycle commands never move time.
     expected = clock.calendar_at(header["start_date"], header["setup"]["duration_days"], data["period"])
@@ -124,6 +137,8 @@ def project(header, command, money, previous=None, origin=None):
                 or data["current_date"] != expected.current_date.isoformat()):
             raise ValueError("Clock does not match frozen inputs")
     model = ClockCheckpoint if header["versions"] == CALENDAR else MonthlyCheckpoint
+    if "budget" in data:
+        model = BudgetCheckpoint
     return model.model_validate({**data, **money, "clock": expected}).model_dump(mode="json")
 
 

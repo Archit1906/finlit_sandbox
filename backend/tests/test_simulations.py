@@ -42,6 +42,8 @@ def saved(app, request, monkeypatch):
     with monkeypatch.context() as patch:
         if getattr(request, "param", None) == "legacy":
             patch.setattr(engine, "VERSIONS", engine.LEGACY)
+        elif getattr(request, "param", None) == "cashflow":
+            patch.setattr(engine, "VERSIONS", engine.CASHFLOW)
         elif getattr(request, "param", None) == "clock":
             patch.setattr(engine, "VERSIONS", engine.CALENDAR)
         result = c.post(base, json=payload)

@@ -1,3 +1,10 @@
+import {
+  BudgetPlanner,
+  ComparisonView,
+  type Budget,
+  type BudgetChange,
+  type Comparison,
+} from "./budget";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -38,6 +45,7 @@ type Totals = {
   skipped: string;
 };
 type Statement = Totals & {
+  budget?: Comparison;
   period: number;
   start: string;
   end: string;
@@ -66,6 +74,7 @@ type Statement = Totals & {
 };
 type Receipt = { revision: number; month: Statement };
 export type MonthlyData = {
+  budget?: Budget;
   assumptions: {
     essential: string;
     discretionary: string;
@@ -77,6 +86,7 @@ export type MonthlyData = {
   month: Statement | null;
 };
 export type MonthlyChange =
+  | BudgetChange
   | {
       action: "configure";
       income_type: Income;
@@ -127,6 +137,7 @@ function Breakdown({ row }: { row: Statement }) {
           "Closing available": row.closing,
         }}
       />
+      {row.budget && <ComparisonView plan={row.budget} />}
       {row.outstanding !== "0.00" && (
         <p>
           <strong>₹{row.outstanding} unpaid essentials.</strong> Tracked
@@ -400,6 +411,19 @@ export function Monthly(props: Props) {
           "Opening debt": data.assumptions.debt,
         }}
       />
+      {data.budget ? (
+        <BudgetPlanner
+          plan={data.budget}
+          bills={data.schedule}
+          editable={["created", "ready", "running", "paused"].includes(state)}
+          submit={submit}
+        />
+      ) : (
+        <p>
+          Original cash-flow rules. Create a new life session from the saved
+          profile for integrated planning.
+        </p>
+      )}
       {data.schedule.map((i) => (
         <p key={i.id} className="bill">
           {i.name} · ₹{i.amount} · {i.category} · {i.classification} ·{" "}

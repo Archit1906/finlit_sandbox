@@ -4,7 +4,7 @@ import json
 from sqlalchemy import text
 
 HEADER = """
-    SELECT s.*,v.payload->'setup' AS setup,b.purpose
+    SELECT s.*,v.payload->'setup' AS setup,v.payload->'plan' AS plan,b.purpose
     FROM simulation_sessions s
     JOIN financial_profile_versions v ON (v.profile_id,v.version)=(s.profile_id,s.profile_version)
     JOIN ledger_books b ON b.id=s.book_id

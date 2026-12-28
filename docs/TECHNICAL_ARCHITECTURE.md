@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 5.4 budget versions
+
+V4 uses budget-v1 and checkpoint-v4. GET simulation detail exposes the current plan. POST budget with key, revision and mapped Allocation creates a row. Include row_id for updates and a null allocation to remove. The first key identifies a new row. Frozen profile rows use IDs derived from simulation and position. Reuse Budget validation. Each edit applies from the next unprocessed period. Preview, monthly receipt and months history include the comparison and source assignments aligned with expense lines. V3 uses its original model and digest.
+
 ## Phase 5.3 monthly commands
 
 Under /api/v1/account/simulations/{id}, GET returns a verified checkpoint, including the latest statement, schedule, obligations and assumptions for v3. GET /preview?revision=N computes a read-only statement. GET /months?before=P&limit=L returns newest first, exclusive of P, default 12 and maximum 60. Each receipt includes income and individual expense history. Branches inherit verified history through the fork. Historical detail remains available via through=revision.

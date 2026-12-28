@@ -42,7 +42,7 @@ class Timeline:
 
     def header(self, simulation):
         row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
-        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.VERSIONS):
+        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.VERSIONS):
             conflict("This simulation requires another engine or input version.")
         return row
 
@@ -113,6 +113,8 @@ class Timeline:
             snapshot = engine.project(header, command, money, previous and previous["snapshot"],
                                       origin and origin["snapshot"])
         except ValueError as exc:
+            if command.action == "budget":
+                raise HTTPException(422, "Check the category, unique mapping and editable session state.") from exc
             if command.action == "configure":
                 raise HTTPException(422, "Check active periods, confirmation and included totals against the profile.") from exc
             raise HTTPException(409, "Invalid transition or decision. Reload the session.") from exc

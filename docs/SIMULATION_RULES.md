@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 5.4 nominal budgets
+
+Prorate each allocation once with the same day counts and half-even rule as income. The planned operating result is income less planned expenses. Subtract planned transfers to obtain unallocated income. Negative means overallocated. Paid expenses map first to a specific recurring or baseline source, then its spending class, otherwise unbudgeted. Count each payment once including settlement of old dues. Report old and current payments separately. A row's remainder is plan less paid. Overspend is the positive excess. Utilization is paid divided by plan times 100, rounded half-even to two places, or null for zero plan. Never roll forward, index, reserve or enforce a budget.
+
 ## Phase 5.3 baseline monthly cash flow
 
 For new v3 sessions, use the Phase 5.1 calendar and fictional 4.00% assumption below. Period p uses the pinned multiplier raised to p−1, with no intermediate money rounding. Use a 23,000-digit Decimal context for the index and proration to cover the supported horizon. Store the index, dates, numerator and denominator. Income is nominal. Deduct each active included nominal amount from its class before applying inflation. Index the residual and each eligible bill separately. Fixed bills only prorate. Round each final charge half-even to paise. Independent line rounding can differ by a paise from rounding a combined amount.

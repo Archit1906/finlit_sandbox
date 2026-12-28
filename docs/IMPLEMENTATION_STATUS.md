@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 5.4 integrated budget planner
+
+[Budget report](PHASE_5_4_IMPLEMENTATION_REPORT.md). Versioned plans and comparisons extend 3.1 without promoting its status or enabling alerts.
+
 ## Phase 5.3 baseline monthly cash flow
 
 [Processing and verification](PHASE_5_3_IMPLEMENTATION_REPORT.md). Authenticated v3 timelines support one confirmed period at a time, nominal income, indexed and fixed bills, cash-basis payments, outstanding essentials, skips and history. V1 and v2 remain readable. Features 2.2, 2.6 and 3.4 now have partial implementations. Career progression is still planned. No complete feature promoted to Tested. Stop before Phase 5.4.
