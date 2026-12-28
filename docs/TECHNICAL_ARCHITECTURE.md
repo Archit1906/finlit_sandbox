@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 5.2 period planning
+
+Use clock.preview on the locked checkpoint. Calculate net income, then require expense settlement before closing. Only the transaction owner may append the resulting ordered batch to a replayed book. Each key binds session, period, posting kind and source. The previous stage list remains an extension contract for future work.
+
 ## Phase 5.1 clock and monthly processing contract
 
 The existing account simulation routes are unchanged. GET detail reconstructs a verified checkpoint before exposing its clock. The paginated directory remains a summary. A clock preview accepts only a consistent running checkpoint, an expected revision and its session identifier. It returns an immutable MonthPlan with opening and proposed closing calendars, book, ledger cursor and ordered stages. It is an internal calculation, never a receipt or a public operation. No calendar method reads elapsed wall time.

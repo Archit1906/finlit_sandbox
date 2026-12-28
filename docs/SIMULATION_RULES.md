@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 5.2 net income
+
+Credit the single frozen profile income before payments. Multiply by actual days and divide by the full anchored interval, rounding once to paise half-even. Neither classification nor inflation changes income. Zero income has no journal entry.
+
 ## Phase 5.1 calendar and inflation
 
 New sessions pin life-session-v2, calendar-v1, checkpoint-v2, anniversary-v1 and effective-annual-v1. The ISO start date and the immutable profile's 1–36,500 days define a half-open interval. The exclusive end is start plus duration in Gregorian days. Reject invalid or overflowing dates. Boundary n uses the original day in month n, clamped to that month's last day. Never advance from a previously clamped day. Clip the last period at the exclusive end and count any positive remainder as one period. An exact anniversary adds no extra period.

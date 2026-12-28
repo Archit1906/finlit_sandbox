@@ -132,6 +132,19 @@ class Ledger:
         verify(self.db, book_id, state)
         return len(state.entries)
 
+    def append_month(self, book_id, purpose, state, commands):
+        """Append a server-generated batch to this transaction's verified timeline."""
+        book = self.lock(book_id, purpose)
+        if purpose not in ("life", "branch") or book["revision"] != len(state.entries):
+            conflict("Stale or incompatible monthly book.")
+        for command in commands:
+            if not isinstance(command, Cash) or command.kind not in (
+                    "income", "essential_expense", "discretionary_expense"):
+                raise ValueError("Unsupported monthly entry")
+            entry = state.post(command)
+            repo.append(self.db, book_id, self.actor(), state, entry, fingerprint(command))
+        verify(self.db, book_id, state)
+
     def open_profile(self, book_id, setup):
         revision = 0
         for field, kind in (("savings", "opening"), ("debt", "opening_debt")):
