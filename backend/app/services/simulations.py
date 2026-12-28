@@ -1,11 +1,10 @@
 """Account persistence. All mutations share the caller's PostgreSQL transaction."""
-from datetime import timedelta
 from secrets import token_hex
 from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.engines import simulations as engine
+from app.engines import clock, simulations as engine
 from app.repositories import profiles as profile_repo, simulations as repo
 from app.schemas.ledger import BookSpec
 from app.schemas.simulations import Complete, Create, Fork, Require, parse
@@ -43,7 +42,7 @@ class Timeline:
 
     def header(self, simulation):
         row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
-        if row["versions"] != engine.VERSIONS:
+        if row["versions"] not in (engine.LEGACY, engine.VERSIONS):
             conflict("This simulation requires another engine or input version.")
         return row
 
@@ -90,7 +89,7 @@ class Timeline:
                 snapshot = engine.project(header, cmd, money, previous, origin)
                 digest = engine.digest(header, digest, cmd, snapshot, journal)
                 if (index != row["revision"] or row["request_id"] != cmd.key or
-                        snapshot != row["snapshot"] or digest != row["digest"]):
+                        engine.fingerprint(snapshot) != engine.fingerprint(row["snapshot"]) or digest != row["digest"]):
                     conflict("Checkpoint does not match the journal and events.")
                 previous = snapshot
         except (ValueError, TypeError, LookupError, ArithmeticError) as exc:
@@ -112,8 +111,8 @@ class Timeline:
         profile = profiles.owned(self.db, self.user, command.profile_id)
         profiles.check_version(profile, command.profile_version)
         try:
-            command.start_date + timedelta(days=profile["setup"]["duration_days"])
-        except OverflowError as exc:
+            clock.calendar_at(command.start_date, profile["setup"]["duration_days"])
+        except ValueError as exc:
             raise HTTPException(422, "Start date exceeds calendar range.") from exc
         book = self.ledger.create_book(BookSpec(id=uuid4(), purpose="life"))
         self.ledger.open_profile(book, profile["setup"])

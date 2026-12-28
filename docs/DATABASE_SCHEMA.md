@@ -1,5 +1,11 @@
 # PostgreSQL schema
 
+## Phase 5.1 compatibility
+
+Head remains 0010_simulations. Existing immutable versions and snapshot JSONB fields support both formats, with no DDL or backfill. The original life-session-v1 and checkpoint-v1 retain their exact event and digest shape, including historical internal completion. A new version set pins the calendar, inflation conversion and annual percentage string. Each checkpoint-v2 contains the clock, including the computed monthly factor, with its ledger evidence. Profile duration comes from the pinned version. The canonical digest covers those inputs, previous digest, command, snapshot and journal evidence. Recompute before returning detail, including historical reads. Reject unknown version sets and drift. Forks inherit the source versions. Neither list nor resume upgrades a historical record.
+
+Rollback requires an application build supporting all persisted versions. A v1-only binary cannot open v2 records. Preserve the database and use a compatible build or a verified restore on a separate instance. Never delete a checkpoint to roll back code.
+
 ## Phase 4.8 compatibility
 
 No change to 0010_simulations. Immutable setup JSON may include a historical difficulty. New records can omit it. Old market books, events, optional account slots and lesson attempts stay in place. The active stock catalog and learning views exclude retired products. See [scope mapping](PHASE_4_8_MANIFEST.md).

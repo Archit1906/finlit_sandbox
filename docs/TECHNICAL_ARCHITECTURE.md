@@ -1,5 +1,28 @@
 # Technical architecture
 
+## Phase 5.1 clock and monthly processing contract
+
+The existing account simulation routes are unchanged. GET detail reconstructs a verified checkpoint before exposing its clock. The paginated directory remains a summary. A clock preview accepts only a consistent running checkpoint, an expected revision and its session identifier. It returns an immutable MonthPlan with opening and proposed closing calendars, book, ledger cursor and ordered stages. It is an internal calculation, never a receipt or a public operation. No calendar method reads elapsed wall time.
+
+| Order | Responsibility | Required inputs and outputs |
+| --- | --- | --- |
+| 1 | State and clock | Freeze session, branch, profile, version set, cursor, obligations, date window and random state. Derive boundaries from the opening date. |
+| 2 | Income | Determine eligible income for the pinned period. Submit balanced entries through the ledger. |
+| 3 | Budget | Evaluate category limits and available funds. Allocations alone cannot move cash. |
+| 4–5 | Expenses and recurring bills | Determine eligible charges, deduplicate recurring obligations and record separate expense classifications. |
+| 6 | Debt | Resolve due obligations with separate principal and interest postings under approved contract rules. |
+| 7 | Savings | Process contributions as authorized transfers with no net worth creation. |
+| 8–9 | Valuation and inflation | Value eligible holdings at the publication cutoff. Produce a versioned index for approved uses without posting price marks as cash. |
+| 10–11 | Life events and decisions | Use pinned random streams. Stop at unresolved choices and retain a continuation and ledger cursor. |
+| 12–13 | Ledger and financial health | Verify commodity balances, active holds and projections. Score observed evidence after reconciliation. |
+| 14–15 | Clock close and persistence | Close exactly one period, complete only at the exclusive end, append the verified checkpoint and return its receipt. |
+
+Only calendar computation, the assumption and the ordered contract are new. Existing medical, health, stock, wallet and ledger behavior stays separate. The ordering is a dependency plan for the future processor. It does not decide cash shortfall policy, partial-period financial proration or which categories inflate.
+
+### Future command transaction
+
+Use one FastAPI service transaction. Verify identity, selected workspace and ownership. Serialize by user, bind the command UUID to session and payload, return identical receipts and reject conflicting retries. Lock session then book, replay the chain and check the expected revision and ledger cursor. Derive each stage identity from timeline, period and step. Keep monetary writes inside Ledger. Persist any mandatory decision as a separate atomic stop with an exact continuation and unchanged closed-period count. A later authorized command resumes from that point without repeating prior stages. Commit the new clock only with reconciled postings, random state and checkpoint. Roll back every write on exceptions. No public month command exists in 5.1.
+
 ## Phase 5.0 baseline
 
 [Audit](PHASE_5_BASELINE_AUDIT.md) describes the existing transaction, replay and profile boundaries. Product priority changes do not alter financial rules, migration history or implementation status.

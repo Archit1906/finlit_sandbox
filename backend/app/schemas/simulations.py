@@ -136,6 +136,26 @@ class Checkpoint(Input):
     book_id: UUID
 
 
+class Clock(Input):
+    model_config = {"frozen": True}
+    start_date: date
+    end_exclusive: date
+    duration_days: int
+    current_date: date
+    current_period: int | None
+    next_boundary: date | None
+    completed_periods: int
+    remaining_periods: int
+    total_periods: int
+    progress_percent: str
+    annual_percent: str
+    monthly_factor: str
+
+
+class ClockCheckpoint(Checkpoint):
+    clock: Clock
+
+
 class Detail(Summary):
-    checkpoint: Checkpoint
+    checkpoint: ClockCheckpoint | Checkpoint
     digest: str

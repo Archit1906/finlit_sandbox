@@ -145,6 +145,20 @@ for (const theme of ["light", "dark"] as const) {
         await page.getByText("Create a life session").press("Enter");
         await page.getByLabel("Simulation start date").fill("2028-02-29");
         await button("Create session").press("Enter");
+        const clock = page.getByRole("region", { name: "Simulation clock" });
+        await expect(clock).toContainText("2028-02-29");
+        await expect(clock).toContainText("2028-03-29");
+        await expect(clock).toContainText("2028-05-29");
+        await expect(clock).toContainText("90 days");
+        await expect(clock).toContainText("4.00%");
+        await expect(clock.getByRole("progressbar")).toHaveAttribute(
+          "max",
+          "3",
+        );
+        await expect(clock.getByRole("progressbar")).toHaveAttribute(
+          "value",
+          "0",
+        );
         await button("Prepare session").click();
         await button("Start session").click();
         await button("Pause session").press("Enter");
@@ -160,6 +174,9 @@ for (const theme of ["light", "dark"] as const) {
         await expect(
           other.getByText("Saved · running · Revision 4"),
         ).toBeVisible();
+        await expect(
+          other.getByRole("progressbar", { name: /Period progress/ }),
+        ).toHaveAttribute("value", "0");
         await button("Resume session").click();
         await expect(button("Reload sessions")).toBeVisible();
         await page.goto("/profile");

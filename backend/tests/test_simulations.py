@@ -2,6 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID, uuid4
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
@@ -33,12 +34,15 @@ def read(c, path):
 
 
 @pytest.fixture
-def saved(app):
+def saved(app, request, monkeypatch):
     c = browser(app)
     user, token = login(c)
     profile = create(c)
     payload = opening(profile)
-    result = c.post(base, json=payload)
+    with monkeypatch.context() as patch:
+        if getattr(request, "param", None) == "legacy":
+            patch.setattr(engine, "VERSIONS", engine.LEGACY)
+        result = c.post(base, json=payload)
     result.raise_for_status()
     assert c.post(base, json=payload).json() == result.json()
     return c, base+"/"+result.json()["id"], profile, user, token
@@ -115,6 +119,7 @@ def internal(app, token, path, event, effects=None):
         return timeline.execute(UUID(path.split("/")[-1]), event, effects)
 
 
+@pytest.mark.parametrize("saved", ["legacy", "clock"], indirect=True)
 def test_decision_gate_and_fork(saved, app):
     c, path, _, _, token = saved
     for i, action in enumerate(("prepare", "start")):
@@ -156,9 +161,17 @@ def test_decision_gate_and_fork(saved, app):
     def release(ledger, book, purpose):
         ledger.release(book, purpose, amount="10.01", key=uuid4(), reservation=hold, tick=0, revision=3)
 
-    internal(app, token, child, Complete(**cmd("complete", 1)), release)
-    assert read(c, child)["state"] == "completed"
-    assert not read(c, child)["checkpoint"]["reservations"]
+    if "clock" in pending["checkpoint"]:
+        assert branch["checkpoint"]["clock"] == pending["checkpoint"]["clock"]
+        before = read(c, child)
+        with pytest.raises(HTTPException) as failure:
+            internal(app, token, child, Complete(**cmd("complete", 1)), release)
+        assert failure.value.status_code == 409
+        assert read(c, child) == before  # Early completion also rolls back the release.
+    else:
+        internal(app, token, child, Complete(**cmd("complete", 1)), release)
+        assert read(c, child)["state"] == "completed"
+        assert not read(c, child)["checkpoint"]["reservations"]
     assert read(c, path) == parent
     assert read(c, path+"?through=3") == pending
 

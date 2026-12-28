@@ -1,5 +1,15 @@
 # Simulation rules for review
 
+## Phase 5.1 calendar and inflation
+
+New sessions pin life-session-v2, calendar-v1, checkpoint-v2, anniversary-v1 and effective-annual-v1. The ISO start date and the immutable profile's 1–36,500 days define a half-open interval. The exclusive end is start plus duration in Gregorian days. Reject invalid or overflowing dates. Boundary n uses the original day in month n, clamped to that month's last day. Never advance from a previously clamped day. Clip the last period at the exclusive end and count any positive remainder as one period. An exact anniversary adds no extra period.
+
+For example, 60 days from 31 January 2024 ends on 31 March after boundaries on 29 February and 31 March. The same duration starting 31 January 2023 reaches 28 February, 31 March and a final one-day period ending 1 April. No monthly monetary proration is defined.
+
+The stored period counts fully closed intervals from zero. Current period is one-based while time remains. Current date is the last closed boundary or the start. Progress is 100 times closed periods divided by total periods, rounded half-even to two percentage decimals. At the exclusive end progress is 100.00%, remaining periods are zero and both current period and next boundary are absent. A version 2 completion before this boundary fails. Only the pure internal preview can calculate a proposed next clock. Paused, unresolved, created, ready, completed and archived states cannot preview a step. Lifecycle events never close periods. There is no public advance operation.
+
+The approved fictional effective annual rate is 4.00 percent. Compute (1 + 4.00 / 100) raised to (1 / 12) in an isolated 60-digit Decimal context. Round the multiplier once to 18 decimal places using half-even rounding, yielding 1.003273739782198864. The corresponding fractional rate is that multiplier minus one. Future INR postings must use the ledger's half-even paise rule. No inflation, salary, expense, savings, debt, event or score changes occur here. Changes to assumptions or rounding require another pinned rule version.
+
 ## Phase 4.8 scope
 
 Financial profiles have no difficulty control. Retired metadata has no effect on calculations. The independent stock simulator, health scoring, risk analysis, decision comparisons and strategy benchmarks remain in scope. The seven current fraud exercises count only active question IDs. No existing attempts are rewritten. Simulation random state remains pinned for reproducibility.
@@ -78,7 +88,7 @@ Validate ownership, account context, allowed market session, symbol, quantity in
 
 Version principal, rate type, term, installment dates and payment allocation. Accrue using the contract's stated period and day-count basis. Separate principal, accrued interest, fees and payments in the schedule and journal. Verify final residual and zero-rate behavior before shipping. Compounding convention, minimum dues, penalties, grace periods and tax treatment are unresolved.
 
-Record nominal values and the base/current price-index versions used for real values. Apply category inflation only where supported. Avoid counting inflation twice when using historical nominal prices. Index selection, annual-to-month conversion and publication lag remain open. Evaluate event eligibility against the current state. Persist options, known immediate impacts and chosen action. Event probabilities, chain rules, insurance coverage and score weights require versioned approval.
+Record nominal values and the base/current price-index versions used for real values. Apply category inflation only where supported. Avoid counting inflation twice when using historical nominal prices. External index selection and publication lag remain open. The fictional session assumption follows Phase 5.1. Evaluate event eligibility against the current state. Persist options, known immediate impacts and chosen action. Event probabilities, chain rules, insurance coverage and score weights require versioned approval.
 
 ## F9 health model
 

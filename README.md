@@ -2,6 +2,10 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Simulation clock
+
+See the [Phase 5 baseline](docs/PHASE_5_BASELINE_AUDIT.md) and [clock report](docs/PHASE_5_1_IMPLEMENTATION_REPORT.md). In [Saved Simulations](http://127.0.0.1:3000/saved-simulations), sign in and open a financial life session. New sessions show the verified calendar, next boundary, completed and remaining periods, and an illustrative annual assumption. Older sessions retain their lifecycle-only view. Start, pause and resume change status without moving time. No processing button or external clock is needed.
+
 ## Active scope
 
 Phase 4.8 retains 90 features in 12 modules. See the [scope report](docs/PHASE_4_8_IMPLEMENTATION_REPORT.md) and [retired IDs](docs/PHASE_4_8_MANIFEST.md). Original planning documents and earlier reports are historical. No new migration is required beyond 0010_simulations. Existing profiles, guest records, balances and simulations stay in place.
@@ -87,7 +91,7 @@ After an interrupted command, reload the record to check its latest revision bef
 
 Run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` through `0010_simulations` before starting both services. Sign in, save a financial profile and open [Saved Simulations](http://127.0.0.1:3000/saved-simulations). Choose **Create a life session**, select a profile and start date, then create, prepare and start the session. Use **Pause session** and reopen from the same account and life workspace on another device. A stale tab must reload and reopen the latest save before submitting another action.
 
-Each session opens an isolated virtual book from its frozen profile version. The session clock stays at the chosen start date. Monthly processing is pending Phase 5. Archiving is terminal and preserves read access. Existing medical exercises continue in their original library.
+Each session opens an isolated virtual book from its frozen profile version. The session clock stays at the chosen start date. Monthly processing remains pending Phase 5.2. Archiving is terminal and preserves read access. Existing medical exercises continue in their original library.
 
 See [session persistence](docs/TECHNICAL_ARCHITECTURE.md#phase-45-account-timelines). Against a migrated disposable PostgreSQL database run `backend/.venv/Scripts/python -m pytest backend/tests/test_simulations.py -q`. With the [identity test settings](docs/AUTHENTICATION_DECISION.md#verification), run `npm.cmd --prefix frontend run test:e2e -- --workers=1 profiles.spec.ts library.spec.ts`.
 

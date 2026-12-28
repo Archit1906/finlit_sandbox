@@ -19,6 +19,7 @@ type Session = {
   state: string;
   revision: number;
   profile_version: number;
+  start_date: string;
   current_date: string;
   duration_days: number;
   parent_id: string | null;
@@ -26,11 +27,71 @@ type Session = {
 type Page = { items: Session[]; next_before: string | null };
 type Detail = Session & {
   checkpoint: {
+    clock?: {
+      end_exclusive: string;
+      current_period: number | null;
+      completed_periods: number;
+      remaining_periods: number;
+      total_periods: number;
+      next_boundary: string | null;
+      progress_percent: string;
+      annual_percent: string;
+    };
     ledger_cursor: number;
     balances: { account: string; commodity: string; amount: string }[];
     pending_decision: { id: string; options: string[] } | null;
   };
 };
+
+function SessionClock({ detail }: { detail: Detail }) {
+  const clock = detail.checkpoint.clock;
+  const fields = [
+    ["Start date", detail.start_date],
+    ["Current date", detail.current_date],
+    ["Duration", `${detail.duration_days} days`],
+  ];
+  if (clock) {
+    fields.push(
+      ["End date (exclusive)", clock.end_exclusive],
+      ["Current period", clock.current_period?.toString() ?? "Finished"],
+      ["Next boundary", clock.next_boundary ?? "None"],
+      ["Completed periods", String(clock.completed_periods)],
+      ["Remaining periods", String(clock.remaining_periods)],
+    );
+  }
+  return (
+    <section aria-label="Simulation clock">
+      <dl className="clock-facts">
+        {fields.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {clock ? (
+        <>
+          <label className="clock-progress">
+            Period progress · {clock.completed_periods} of {clock.total_periods}{" "}
+            ({clock.progress_percent}%)
+            <progress
+              value={clock.completed_periods}
+              max={clock.total_periods}
+            />
+          </label>
+          <p>
+            Annual inflation assumption · {clock.annual_percent}%
+            (illustrative). No inflation has been applied.
+          </p>
+        </>
+      ) : (
+        <p>
+          Earlier lifecycle-only session. Monthly progress was not recorded.
+        </p>
+      )}
+    </section>
+  );
+}
 
 type Change =
   | { action: string; revision: number; choice?: string; decision_id?: string }
@@ -212,10 +273,8 @@ export function Timelines() {
                 Saved · {detail.state.replaceAll("_", " ")} · Revision{" "}
                 {detail.revision}
               </p>
-              <p>
-                {detail.current_date} · {detail.duration_days} days · Ledger
-                revision {detail.checkpoint.ledger_cursor}
-              </p>
+              <SessionClock detail={detail} />
+              <p>Ledger revision {detail.checkpoint.ledger_cursor}</p>
               <details>
                 <summary>Verified journal balances</summary>
                 <p>Signed ledger values. Liabilities carry a credit balance.</p>

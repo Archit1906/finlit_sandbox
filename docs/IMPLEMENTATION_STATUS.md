@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 5.1 clock and processing contract
+
+[Implementation report](PHASE_5_1_IMPLEMENTATION_REPORT.md). New account sessions pin the calendar and inflation assumption. Legacy sessions retain v1 replay. Internal previews are read-only. Monthly postings and public advancement remain unavailable. Backend 87 passed, frontend unit 10 passed, Windows launcher 3 passed and Edge and Firefox 44 passed each. No feature status promotions. Stop for review before Phase 5.2.
+
 ## Phase 5.0 baseline
 
 [Audit and ownership boundaries](PHASE_5_BASELINE_AUDIT.md). The approved roadmap assigns 46 P0 essential, 30 P1 enhancement and 14 P2 expansion features. Product priorities are independent of technical phases and implementation status. The original Word inventory and the tracker at a8f570e preserve earlier priorities. No feature status changed.

@@ -4,12 +4,14 @@ from hashlib import sha256
 
 from numpy.random import PCG64
 
-from app.engines import ledger, quotes
+from app.engines import clock, ledger, quotes
 from app.engines.ledger_adapters import lines
-from app.schemas.simulations import Checkpoint
+from app.schemas.simulations import Checkpoint, ClockCheckpoint
 
-VERSIONS = dict(engine="life-session-v1", rules="lifecycle-v1", snapshot="checkpoint-v1",
+LEGACY = dict(engine="life-session-v1", rules="lifecycle-v1", snapshot="checkpoint-v1",
                 ledger=ledger.VERSION, dataset=quotes.VERSION, algorithm="PCG64")
+VERSIONS = dict(LEGACY, engine="life-session-v2", rules="calendar-v1", snapshot="checkpoint-v2",
+                clock=clock.CLOCK, inflation=clock.INFLATION, annual_percent=clock.ANNUAL_PERCENT)
 TRANSITIONS = {
     ("created", "prepare"): "ready",
     ("ready", "start"): "running",
@@ -78,7 +80,19 @@ def project(header, command, money, previous=None, origin=None):
             data.update(resolve(previous, command.decision_id, command.choice))
         elif previous["pending_decision"]:
             raise ValueError("Decision required")
-    return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
+    if header["versions"] == LEGACY:
+        return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
+    if header["versions"] != VERSIONS:
+        raise ValueError("Unsupported version")
+    # This version has no financial month-close event. Lifecycle commands never move time.
+    expected = clock.calendar_at(header["start_date"], header["setup"]["duration_days"], data["period"])
+    if data["state"] == "completed" and expected.remaining_periods:
+        raise ValueError("Monthly processing incomplete")
+    if previous or origin:
+        if (data.get("clock") != expected.model_dump(mode="json")
+                or data["current_date"] != expected.current_date.isoformat()):
+            raise ValueError("Clock does not match frozen inputs")
+    return ClockCheckpoint.model_validate({**data, **money, "clock": expected}).model_dump(mode="json")
 
 
 def digest(header, previous_digest, command, snapshot, journal_digest):
