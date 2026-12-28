@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 5.0 baseline
+
+[Audit and ownership boundaries](PHASE_5_BASELINE_AUDIT.md). The approved roadmap assigns 46 P0 essential, 30 P1 enhancement and 14 P2 expansion features. Product priorities are independent of technical phases and implementation status. The original Word inventory and the tracker at a8f570e preserve earlier priorities. No feature status changed.
+
 ## Phase checklist (historical milestones)
 
 - [x] Phase 1 written design and product scope supplied. Interactive wireframes and manual accessibility checks remain open. See F12 for automated evidence.
@@ -27,7 +31,7 @@ Phase 4.8 governs active scope. [90 retained features](#product-inventory) acros
 - [x] Phase 4.6 frontend and backend integration. Verified locally with isolated PostgreSQL and Edge.
 - [x] Phase 4.7 integration, security and financial integrity audit. Local foundation gate passed. Live provider verification remains open.
 
-Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred covers P2 work and explicitly postponed provider-dependent staff functions. Foundation tests confer no product-feature status.
+Planned means approved for future work. In progress means code is under development. Implemented means code exists with verification pending. Tested requires recorded passing feature checks. Deferred records a prior postponement and can apply to any priority. Foundation tests confer no product-feature status.
 
 ## Phase 4.8 verification record
 
@@ -231,7 +235,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 |---|---|---|---|
 | 1.1 | User authentication | P0 | In progress |
 | 1.2 | Financial persona selection | P0 | In progress |
-| 1.3 | Custom financial profile | P1 | In progress |
+| 1.3 | Custom financial profile | P0 | In progress |
 | 1.4 | Financial goal selection | P0 | In progress |
 | 1.6 | Initial financial literacy assessment | P1 | Planned |
 
@@ -254,7 +258,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 3.1 | Monthly budget allocation | P0 | In progress |
 | 3.2 | Expense tracking | P0 | In progress |
 | 3.3 | Lifestyle decision system | P1 | Planned |
-| 3.4 | Recurring expense management | P1 | Planned |
+| 3.4 | Recurring expense management | P0 | Planned |
 | 3.5 | Emergency fund management | P0 | Planned |
 | 3.6 | Goal-based savings | P0 | In progress |
 | 3.7 | Budget alerts | P1 | Planned |
@@ -272,7 +276,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 4.7 | Market news and economic events | P1 | Planned |
 | 4.8 | Risk and return analytics | P1 | Planned |
 | 4.9 | F&O risk demonstration | P2 | Deferred |
-| 4.10 | Historical market challenges | P1 | Planned |
+| 4.10 | Historical market challenges | P2 | Planned |
 
 ### Module 5: Debt, credit and loan management
 
@@ -292,19 +296,19 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 6.2 | Interactive crisis decisions | P0 | In progress |
 | 6.3 | Chain reaction system | P1 | Planned |
 | 6.4 | Insurance simulator | P1 | In progress |
-| 6.5 | Recession survival mode | P1 | Planned |
-| 6.6 | Financial recovery engine | P1 | Planned |
+| 6.5 | Recession survival mode | P2 | Planned |
+| 6.6 | Financial recovery engine | P0 | Planned |
 
 ### Module 7: Financial fraud and cybersecurity awareness
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 7.1 | Interactive UPI scam simulator | P1 | Tested |
-| 7.2 | Phishing detection challenges | P1 | Tested |
-| 7.3 | Investment scam awareness | P1 | Tested |
-| 7.4 | Social engineering scenarios | P2 | Deferred |
-| 7.5 | Fraud awareness score | P1 | Tested |
-| 7.6 | Fraud recovery education | P2 | Deferred |
+| 7.1 | Interactive UPI scam simulator | P0 | Tested |
+| 7.2 | Phishing detection challenges | P0 | Tested |
+| 7.3 | Investment scam awareness | P0 | Tested |
+| 7.4 | Social engineering scenarios | P1 | Deferred |
+| 7.5 | Fraud awareness score | P0 | Tested |
+| 7.6 | Fraud recovery education | P1 | Deferred |
 
 ### Module 8: Financial Health Score and behavioral analytics
 
@@ -321,7 +325,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 9.1 | Financial decision timeline | P1 | In progress |
+| 9.1 | Financial decision timeline | P0 | In progress |
 | 9.2 | Rewind and replay | P1 | In progress |
 | 9.3 | What-if analysis | P1 | In progress |
 | 9.4 | Side-by-side timeline comparison | P1 | In progress |
@@ -332,26 +336,26 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | ID | Feature | Priority | Status |
 |---|---|---|---|
 | 11.1 | Context-aware financial assistant | P1 | In progress |
-| 11.2 | AI decision explanation | P1 | Tested |
+| 11.2 | AI decision explanation | P0 | Tested |
 | 11.3 | Post-simulation AI debrief | P1 | In progress |
-| 11.4 | AI-powered personalized learning | P2 | Deferred |
+| 11.4 | AI-powered personalized learning | P1 | Deferred |
 | 11.5 | AI scenario generator | P2 | Deferred |
 | 11.6 | AI financial report generator | P1 | In progress |
-| 11.7 | Financial concept assistant | P1 | Tested |
+| 11.7 | Financial concept assistant | P0 | Tested |
 | 11.8 | AI mentor assistance modes | P2 | Deferred |
 
 ### Module 12: Gamification and educational ecosystem
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| 12.1 | Financial missions | P1 | In progress |
+| 12.1 | Financial missions | P0 | In progress |
 | 12.2 | Achievement and badge system | P1 | In progress |
-| 12.3 | Financial learning academy | P1 | In progress |
-| 12.4 | Financial literacy quizzes | P1 | Tested |
+| 12.3 | Financial learning academy | P0 | In progress |
+| 12.4 | Financial literacy quizzes | P0 | Tested |
 | 12.5 | Financial challenge leaderboard | P2 | Deferred |
 | 12.6 | Multiplayer financial challenges | P2 | Deferred |
 | 12.7 | Faculty and institution dashboard | P2 | Deferred |
-| 12.8 | Admin scenario management | P1 | Deferred |
+| 12.8 | Admin scenario management | P2 | Deferred |
 | 12.9 | Course completion certificate | P2 | Deferred |
 
 ### Module 13: Stock Market Simulator

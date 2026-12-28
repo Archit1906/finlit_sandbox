@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 5.0 baseline
+
+[Audit](PHASE_5_BASELINE_AUDIT.md) describes the existing transaction, replay and profile boundaries. Product priority changes do not alter financial rules, migration history or implementation status.
+
 ## Phase 4.8 active boundaries
 
 The [scope manifest](PHASE_4_8_MANIFEST.md) maps 12 active modules and 90 features to original IDs. Only stocks pass public market, journal and practice wallet validation. Legacy commodity definitions stay available internally. Requests to retired product pages redirect to stock practice or financial health. The projection endpoint and engine were removed. Financial goals, decision alternatives, risk analytics and simulation checkpoints keep their existing code paths. Old optional trading slots are hidden after reconciliation. If an old empty slot was selected, the wallet displays bank selection without updating the database.
