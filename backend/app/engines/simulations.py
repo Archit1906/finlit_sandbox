@@ -1,17 +1,19 @@
-"""Deterministic session lifecycle only. No economic events or clock advancement."""
+"""Versioned simulation lifecycle and checkpoint reconstruction."""
 import json
+from decimal import Decimal
 from hashlib import sha256
 
 from numpy.random import PCG64
 
-from app.engines import clock, ledger, quotes
+from app.engines import clock, expenses, ledger, monthly, quotes
 from app.engines.ledger_adapters import lines
-from app.schemas.simulations import Checkpoint, ClockCheckpoint
+from app.schemas.simulations import Checkpoint, ClockCheckpoint, MonthlyCheckpoint
 
 LEGACY = dict(engine="life-session-v1", rules="lifecycle-v1", snapshot="checkpoint-v1",
                 ledger=ledger.VERSION, dataset=quotes.VERSION, algorithm="PCG64")
-VERSIONS = dict(LEGACY, engine="life-session-v2", rules="calendar-v1", snapshot="checkpoint-v2",
+CALENDAR = dict(LEGACY, engine="life-session-v2", rules="calendar-v1", snapshot="checkpoint-v2",
                 clock=clock.CLOCK, inflation=clock.INFLATION, annual_percent=clock.ANNUAL_PERCENT)
+VERSIONS = dict(CALENDAR, engine="life-session-v3", rules="cash-basis-v1", snapshot="checkpoint-v3")
 TRANSITIONS = {
     ("created", "prepare"): "ready",
     ("ready", "start"): "running",
@@ -48,6 +50,27 @@ def resolve(previous, decision_id, choice):
     return dict(state="paused", pending_decision=None, decisions={**previous["decisions"], pending["id"]: choice})
 
 
+def calculate(header, previous, revision, cursor):
+    if header["versions"] != VERSIONS or previous["versions"] != VERSIONS:
+        raise ValueError("Create a new monthly session")
+    return monthly.process(header, previous, revision, cursor, expenses.settle, MonthlyCheckpoint)
+
+
+def close_month(previous, command, money, plan):
+    month, receipt = plan
+    if (month.plan.expected_revision != command.revision or command.ledger_cursor != previous["ledger_cursor"]
+            or money["ledger_cursor"] != command.ledger_cursor + len(month.entries)
+            or monthly.balance(money, "available") != Decimal(receipt["closing"])):
+        raise ValueError("Month does not match ledger")
+    closing = month.plan.closing
+    data = {**previous, **money, "revision": command.revision + 1,
+            "state": "running" if closing.remaining_periods else "completed",
+            "current_date": closing.current_date, "clock": closing, "period": receipt["period"],
+            "month": receipt, "arrears": list(expenses.outstanding(receipt)),
+            "cumulative_income": receipt["cumulative_income"]}
+    return MonthlyCheckpoint.model_validate(data).model_dump(mode="json")
+
+
 def project(header, command, money, previous=None, origin=None):
     if previous is None:
         if command.action == "create" and not header["parent_id"]:
@@ -56,6 +79,9 @@ def project(header, command, money, previous=None, origin=None):
                 raise ValueError("Mismatched profile inputs")
             data = dict(state="created", current_date=header["start_date"], period=0, decisions={},
                         pending_decision=None, obligations=[], random_state=random_state(header["seed"]))
+            if header["versions"]["engine"] == "life-session-v3":
+                data.update(schedule=[], income_type="other", cumulative_income="0.00", month=None, arrears=[],
+                            assumptions={k: header["setup"][k] for k in ("income", "essential", "discretionary", "debt")})
         elif command.action == "fork" and origin:
             if (command.checkpoint, command.decision_id, command.alternative) != (
                     header["fork_checkpoint"], header["original_decision"], header["alternative"]):
@@ -69,10 +95,15 @@ def project(header, command, money, previous=None, origin=None):
                     book_id=header["book_id"], versions=header["versions"], seed=header["seed"])
     else:
         target = TRANSITIONS.get((previous["state"], command.action))
+        if (command.action == "configure" and header["versions"] == VERSIONS
+                and previous["state"] in ("created", "ready")):
+            target = previous["state"]
         if not target or command.revision != previous["revision"]:
             raise ValueError("Stale revision or invalid transition")
         data = dict(previous, state=target, revision=command.revision + 1)
-        if command.action == "require":
+        if command.action == "configure":
+            expenses.configure(header["setup"], data, command)
+        elif command.action == "require":
             if str(command.decision.id) in previous["decisions"]:
                 raise ValueError("Already decided")
             data.update(pending_decision=command.decision, obligations=command.obligations)
@@ -82,9 +113,9 @@ def project(header, command, money, previous=None, origin=None):
             raise ValueError("Decision required")
     if header["versions"] == LEGACY:
         return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
-    if header["versions"] != VERSIONS:
+    if header["versions"] not in (CALENDAR, VERSIONS):
         raise ValueError("Unsupported version")
-    # This version has no financial month-close event. Lifecycle commands never move time.
+    # Lifecycle commands never move time.
     expected = clock.calendar_at(header["start_date"], header["setup"]["duration_days"], data["period"])
     if data["state"] == "completed" and expected.remaining_periods:
         raise ValueError("Monthly processing incomplete")
@@ -92,7 +123,8 @@ def project(header, command, money, previous=None, origin=None):
         if (data.get("clock") != expected.model_dump(mode="json")
                 or data["current_date"] != expected.current_date.isoformat()):
             raise ValueError("Clock does not match frozen inputs")
-    return ClockCheckpoint.model_validate({**data, **money, "clock": expected}).model_dump(mode="json")
+    model = ClockCheckpoint if header["versions"] == CALENDAR else MonthlyCheckpoint
+    return model.model_validate({**data, **money, "clock": expected}).model_dump(mode="json")
 
 
 def digest(header, previous_digest, command, snapshot, journal_digest):

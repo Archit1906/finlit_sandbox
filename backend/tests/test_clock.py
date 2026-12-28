@@ -61,6 +61,7 @@ def test_inflation_precision():
             monthly_factor(rate)
 
 
+@pytest.mark.parametrize("saved", ["clock"], indirect=True)
 def test_clock_is_verified_and_never_publicly_advanced(saved, monkeypatch):
     c, path, profile, *_ = saved
     initial = read(c, path)

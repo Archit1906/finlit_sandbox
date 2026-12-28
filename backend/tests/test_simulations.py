@@ -42,6 +42,8 @@ def saved(app, request, monkeypatch):
     with monkeypatch.context() as patch:
         if getattr(request, "param", None) == "legacy":
             patch.setattr(engine, "VERSIONS", engine.LEGACY)
+        elif getattr(request, "param", None) == "clock":
+            patch.setattr(engine, "VERSIONS", engine.CALENDAR)
         result = c.post(base, json=payload)
     result.raise_for_status()
     assert c.post(base, json=payload).json() == result.json()
@@ -119,7 +121,7 @@ def internal(app, token, path, event, effects=None):
         return timeline.execute(UUID(path.split("/")[-1]), event, effects)
 
 
-@pytest.mark.parametrize("saved", ["legacy", "clock"], indirect=True)
+@pytest.mark.parametrize("saved", ["legacy", "clock", "monthly"], indirect=True)
 def test_decision_gate_and_fork(saved, app):
     c, path, _, _, token = saved
     for i, action in enumerate(("prepare", "start")):

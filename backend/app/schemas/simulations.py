@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import Field, TypeAdapter, field_validator
 
 from app.schemas.ledger import Cursor, Line, Money
-from app.schemas.planning import Input
+from app.schemas.planning import Amount, Input
 from app.schemas.profiles import Difficulty
 
 Status = Literal["created", "ready", "running", "paused", "decision_required", "completed", "archived"]
@@ -78,7 +78,45 @@ class Fork(Command):
     alternative: Choice
 
 
-parse = TypeAdapter(Annotated[Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
+IncomeType = Literal["salary", "freelance", "business", "other"]
+Classification = Literal["essential", "discretionary"]
+Category = Literal["rent", "electricity", "water", "internet", "mobile plans", "transportation",
+                   "groceries", "subscriptions", "education", "healthcare", "other"]
+Period = Annotated[int, Field(strict=True, ge=1, le=1200)]
+
+
+class Item(Input):
+    name: str = Field(min_length=1, max_length=60, pattern=r"^[^\x00-\x1f]+$")
+    category: Category
+    classification: Classification
+    amount: Amount
+    start: Period
+    end: Period | None
+    active: bool = Field(strict=True)
+    indexed: bool = Field(strict=True)
+    allocation: Literal["included", "additional"]
+
+
+class Scheduled(Item):
+    id: UUID
+    created_revision: Cursor
+    updated_revision: Cursor
+
+
+class Configure(Command):
+    action: Literal["configure"]
+    income_type: IncomeType
+    item: Item | None = None
+    item_id: UUID | None = None
+    confirm_additional: bool = Field(default=False, strict=True)
+
+
+class Advance(Command):
+    action: Literal["advance"]
+    ledger_cursor: Cursor
+
+
+parse = TypeAdapter(Annotated[Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
 
 
 class Receipt(Input):
@@ -156,6 +194,74 @@ class ClockCheckpoint(Checkpoint):
     clock: Clock
 
 
+class Due(Input):
+    source: str
+    due_period: int
+    name: str
+    category: Category
+    classification: Classification
+    allocation: Literal["baseline", "included", "additional"]
+    amount: Money
+
+
+class Expense(Due):
+    paid: Money
+    unpaid: Money
+    skipped: Money
+    posting: UUID | None
+
+
+class Totals(Input):
+    scheduled: Money
+    essential: Money
+    discretionary: Money
+    recurring: Money
+    paid: Money
+    skipped: Money
+
+
+class Statement(Totals):
+    period: int
+    start: date
+    end: date
+    days: int
+    full_days: int
+    price_index: str
+    opening: Money
+    closing: Money
+    income_type: IncomeType
+    income_base: Money
+    income: Money
+    income_key: UUID | None
+    cumulative_income: Money
+    expenses: list[Expense]
+    outstanding: Money
+    net: str
+    cumulative: Totals
+
+
+class Assumptions(Input):
+    income: Money
+    essential: Money
+    discretionary: Money
+    debt: Money
+
+
+class MonthlyCheckpoint(ClockCheckpoint):
+    assumptions: Assumptions
+    income_type: IncomeType
+    schedule: list[Scheduled]
+    arrears: list[Due]
+    cumulative_income: Money
+    month: Statement | None
+
+
+class MonthlyReceipt(Receipt):
+    digest: str
+    ledger_cursor: int
+    month: Statement
+
+
 class Detail(Summary):
-    checkpoint: ClockCheckpoint | Checkpoint
+    checkpoint: MonthlyCheckpoint | ClockCheckpoint | Checkpoint
     digest: str

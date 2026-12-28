@@ -1,4 +1,5 @@
 import { get, post } from "@/lib/api";
+import { Monthly, type MonthlyChange, type MonthlyData } from "./monthly";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ type Session = {
 };
 type Page = { items: Session[]; next_before: string | null };
 type Detail = Session & {
-  checkpoint: {
+  checkpoint: Partial<MonthlyData> & {
     clock?: {
       end_exclusive: string;
       current_period: number | null;
@@ -80,8 +81,10 @@ function SessionClock({ detail }: { detail: Detail }) {
             />
           </label>
           <p>
-            Annual inflation assumption · {clock.annual_percent}%
-            (illustrative). No inflation has been applied.
+            Annual inflation assumption · {clock.annual_percent}% (educational).{" "}
+            {detail.checkpoint.assumptions
+              ? "Eligible expenses use the opening price index."
+              : "No inflation has been applied."}
           </p>
         </>
       ) : (
@@ -94,6 +97,7 @@ function SessionClock({ detail }: { detail: Detail }) {
 }
 
 type Change =
+  | (MonthlyChange & { revision: number })
   | { action: string; revision: number; choice?: string; decision_id?: string }
   | {
       action: string;
@@ -110,6 +114,7 @@ export function Timelines() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const [notice, setNotice] = useState("");
   const key = useRef<{ body: string; key: string } | null>(null);
   const choices =
     profiles?.profiles.filter((p) => p.state === "available") ?? [];
@@ -153,6 +158,7 @@ export function Timelines() {
     if (busy) return;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       await task();
     } catch (e) {
@@ -162,6 +168,31 @@ export function Timelines() {
     } finally {
       setBusy(false);
     }
+  }
+  function monthly(change: MonthlyChange) {
+    return run(async () => {
+      if (!detail) return;
+      const path = `/${detail.id}`;
+      let message = "";
+      try {
+        await call(path, { ...change, revision: detail.revision });
+      } catch (e) {
+        message =
+          (e instanceof Error ? e.message : "Could not confirm the command.") +
+          " Latest checkpoint reloaded. Check before trying again.";
+      }
+      const latest = await call<Detail>(path);
+      setDetail(latest);
+      setPage(
+        (old) =>
+          old && {
+            ...old,
+            items: old.items.map((r) => (r.id === latest.id ? latest : r)),
+          },
+      );
+      setNotice(message);
+      key.current = null;
+    });
   }
   function save(action: string, choice?: string) {
     return run(async () => {
@@ -212,8 +243,8 @@ export function Timelines() {
     <section className="panel timelines" aria-label="Account sessions">
       <h2>Financial life sessions</h2>
       <p>
-        Save and resume across devices. The simulation clock stays at the start
-        date until monthly processing is available.
+        Save and resume across devices. New sessions process one confirmed
+        period at a time.
       </p>
       {error && (
         <p role="alert">
@@ -222,7 +253,9 @@ export function Timelines() {
         </p>
       )}
       {(busy || (!profiles && !error)) && (
-        <p role="status">Checking saved sessions…</p>
+        <p role="status">
+          Checking sessions and processing any pending changes…
+        </p>
       )}
       {profiles && (
         <fieldset disabled={busy || !!error}>
@@ -274,6 +307,25 @@ export function Timelines() {
                 {detail.revision}
               </p>
               <SessionClock detail={detail} />
+              {notice && <p role="alert">{notice}</p>}
+              {detail.checkpoint.assumptions && detail.checkpoint.clock ? (
+                <Monthly
+                  key={`${detail.id}:${detail.revision}`}
+                  data={detail.checkpoint as MonthlyData}
+                  state={detail.state}
+                  revision={detail.revision}
+                  periods={detail.checkpoint.clock.total_periods}
+                  cursor={detail.checkpoint.ledger_cursor}
+                  load={(suffix) => call(`/${detail.id}${suffix}`)}
+                  submit={monthly}
+                />
+              ) : (
+                <p>
+                  This earlier session retains its original controls. Use Create
+                  a life session above with the saved profile to start monthly
+                  processing separately.
+                </p>
+              )}
               <p>Ledger revision {detail.checkpoint.ledger_cursor}</p>
               <details>
                 <summary>Verified journal balances</summary>

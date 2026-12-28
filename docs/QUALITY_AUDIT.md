@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Phase 5.2 and 5.3 monthly regression
+
+See [income verification](PHASE_5_2_IMPLEMENTATION_REPORT.md) and [integrated results](PHASE_5_3_IMPLEMENTATION_REPORT.md). Duplicate requests after a fresh application process and a new test login preserved both numerical examples. Payment batches share the checkpoint transaction. History verification still scales with the journal prefix. Test reruns corrected a pytest origin mismatch and a projection drift fixture that assigned the existing balance.
+
 ## Phase 5.1 clock regression
 
 See [Phase 5.1 verification](PHASE_5_1_IMPLEMENTATION_REPORT.md). All 87 backend tests and both 44-case browser runs passed. A pre-change v1 fixture resumed without changing its historical digest or profile wallet. New tests cover the final partial period, leap years, checkpoint drift, stale commands and transaction rollback on early completion. Live identity-provider and manual assistive technology checks remain open.

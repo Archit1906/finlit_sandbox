@@ -3,7 +3,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.schemas.simulations import Choose, Control, Create, Detail, Fork, Page, Receipt
+from app.schemas.simulations import (
+    Advance, Choose, Configure, Control, Create, Detail, Fork, MonthlyReceipt, Page, Receipt, Statement,
+)
 from app.services import simulations
 
 
@@ -35,5 +37,18 @@ def detail(request: Request, response: Response, simulation: UUID,
 
 
 @router.post("/{simulation}")
-def update(request: Request, response: Response, simulation: UUID, command: Control | Choose | Fork) -> Receipt:
+def update(request: Request, response: Response, simulation: UUID,
+           command: Control | Choose | Fork | Configure | Advance) -> MonthlyReceipt | Receipt:
     return simulations.mutate(request, response, command, simulation)
+
+
+@router.get("/{simulation}/preview")
+def preview(request: Request, response: Response, simulation: UUID,
+            revision: int = Query(ge=0, le=9223372036854775806)) -> Statement:
+    return simulations.preview(request, response, simulation, revision)
+
+
+@router.get("/{simulation}/months")
+def months(request: Request, response: Response, simulation: UUID,
+           before: int = Query(1201, ge=1, le=1201), limit: int = Query(12, ge=1, le=60)) -> list[MonthlyReceipt]:
+    return simulations.months(request, response, simulation, before, limit)

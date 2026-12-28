@@ -127,3 +127,22 @@
     break-inside: avoid;
   }
 }
+
+.cashflow {
+  margin-block: 20px;
+  overflow-wrap: anywhere;
+}
+.cashflow .bill {
+  border-inline-start: 3px solid var(--information);
+  padding-inline-start: 12px;
+  margin-block: 16px;
+}
+.cashflow .field,
+.cashflow h4 {
+  margin-block: 12px;
+  min-width: 0;
+}
+.cashflow summary,
+.cashflow .action {
+  min-height: 44px;
+}

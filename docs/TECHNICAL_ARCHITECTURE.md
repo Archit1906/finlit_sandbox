@@ -1,5 +1,18 @@
 # Technical architecture
 
+## Phase 5.3 monthly commands
+
+Under /api/v1/account/simulations/{id}, GET returns a verified checkpoint, including the latest statement, schedule, obligations and assumptions for v3. GET /preview?revision=N computes a read-only statement. GET /months?before=P&limit=L returns newest first, exclusive of P, default 12 and maximum 60. Each receipt includes income and individual expense history. Branches inherit verified history through the fork. Historical detail remains available via through=revision.
+
+POST configure accepts a request key, expected revision, income type and optionally one named recurring item. It is available only before start. POST advance accepts a request key, expected revision and ledger_cursor. Only a running v3 session without a pending decision can close one period. Reusing the same request returns the original receipt. A changed payload or target conflicts.
+
+1. Verify identity, workspace and ownership, serialize the user command, lock the timeline and book, verify frozen inputs, checkpoint chain, journal and projections.
+2. Compute anchored boundaries and exact day ratio, credit net income, price charges, settle outstanding and current essentials then discretionary items. Recurring lines participate once in their class. Record arrears and skips.
+3. Reconcile obligations, cash and totals. Append the ordered ledger batch against the verified opening state, verify projections and close the clock. Write the fingerprinted statement and checkpoint in the same transaction. Any exception rolls back the full period.
+4. On replay regenerate and compare the exact ordered ledger commands for every period. No second full journal replay per close. The browser reloads verified detail after a write, including an uncertain outcome, without replaying the mutation.
+
+Budget, debt, savings, valuation, events, decision generation and health processing remain extension points. The earlier stage list describes the prior planning contract.
+
 ## Phase 5.2 period planning
 
 Use clock.preview on the locked checkpoint. Calculate net income, then require expense settlement before closing. Only the transaction owner may append the resulting ordered batch to a replayed book. Each key binds session, period, posting kind and source. The previous stage list remains an extension contract for future work.

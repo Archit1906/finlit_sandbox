@@ -1,5 +1,11 @@
 # PostgreSQL schema
 
+## Phase 5.3 monthly checkpoints
+
+Schema 0010_simulations remains current. The immutable versions JSONB pins life-session-v3, cash-basis-v1 and checkpoint-v3. Configuration events identify a schedule item by its first request UUID. Created and updated revisions reference the checkpoint recording times. Each close stores the latest statement, cumulative figures, remaining dues, frozen assumptions, schedule and ledger cursor. The immutable command row supplies the user, request ID and timestamp. A monthly posting UUID joins to ledger_receipts within the book. The checkpoint digest covers the command, previous digest, inputs, state and journal. Older rows and digests are unchanged.
+
+No backfill or migration is required. Retain a v3-capable reader after any v3 creation. Older binaries cannot read new timelines.
+
 ## Phase 5.1 compatibility
 
 Head remains 0010_simulations. Existing immutable versions and snapshot JSONB fields support both formats, with no DDL or backfill. The original life-session-v1 and checkpoint-v1 retain their exact event and digest shape, including historical internal completion. A new version set pins the calendar, inflation conversion and annual percentage string. Each checkpoint-v2 contains the clock, including the computed monthly factor, with its ledger evidence. Profile duration comes from the pinned version. The canonical digest covers those inputs, previous digest, command, snapshot and journal evidence. Recompute before returning detail, including historical reads. Reject unknown version sets and drift. Forks inherit the source versions. Neither list nor resume upgrades a historical record.

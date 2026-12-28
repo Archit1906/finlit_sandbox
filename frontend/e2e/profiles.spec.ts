@@ -159,11 +159,20 @@ for (const theme of ["light", "dark"] as const) {
           "value",
           "0",
         );
+        await page
+          .getByText("Income and recurring expense setup")
+          .press("Enter");
+        await page.getByLabel("Income classification").selectOption("salary");
+        await page.getByLabel("Bill description").fill("Campus rent");
+        await page.getByLabel("Monthly bill (₹)").fill("1000");
+        await audit(page);
+        await button("Save recurring expense").press("Enter");
+        await expect(page.getByText(/Campus rent · ₹1000/)).toBeVisible();
         await button("Prepare session").click();
         await button("Start session").click();
         await button("Pause session").press("Enter");
         await expect(
-          page.getByText("Saved · paused · Revision 3"),
+          page.getByText("Saved · paused · Revision 4"),
         ).toBeVisible();
         await page.getByText("Verified journal balances").press("Enter");
         await expect(page.getByText("available · 40000.01 INR")).toBeVisible();
@@ -172,13 +181,45 @@ for (const theme of ["light", "dark"] as const) {
         await other.getByRole("button", { name: "Open session" }).click();
         await other.getByRole("button", { name: "Resume session" }).click();
         await expect(
-          other.getByText("Saved · running · Revision 4"),
+          other.getByText("Saved · running · Revision 5"),
         ).toBeVisible();
         await expect(
           other.getByRole("progressbar", { name: /Period progress/ }),
         ).toHaveAttribute("value", "0");
+        await other
+          .getByRole("button", { name: "Review next month" })
+          .press("Enter");
+        await other
+          .getByRole("button", { name: "Advance Month" })
+          .press("Enter");
+        await other
+          .getByRole("button", { name: "Cancel", exact: true })
+          .click();
+        await expect(
+          other.getByText("Saved · running · Revision 5"),
+        ).toBeVisible();
+        await other.getByRole("button", { name: "Advance Month" }).click();
+        await other
+          .getByRole("button", { name: "Confirm month" })
+          .press("Enter");
+        await expect(
+          other.getByText("Saved · running · Revision 6"),
+        ).toBeVisible();
+        await other.getByText("Income and expense history").click();
+        await other
+          .getByRole("button", { name: "Load monthly history" })
+          .click();
+        await expect(
+          other.getByText(/Period 1 · Income ₹12345.67/),
+        ).toBeVisible();
         await button("Resume session").click();
         await expect(button("Reload sessions")).toBeVisible();
+        await page.reload();
+        await button("Open session").click();
+        await expect(page.getByText("Last saved month")).toBeVisible();
+        await button("Review next month").click();
+        await expect(button("Advance Month")).toBeVisible();
+        await audit(page);
         await page.goto("/profile");
         await other.goto("/simulation/new");
         await expect(

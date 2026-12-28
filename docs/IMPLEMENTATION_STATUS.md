@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 5.3 baseline monthly cash flow
+
+[Processing and verification](PHASE_5_3_IMPLEMENTATION_REPORT.md). Authenticated v3 timelines support one confirmed period at a time, nominal income, indexed and fixed bills, cash-basis payments, outstanding essentials, skips and history. V1 and v2 remain readable. Features 2.2, 2.6 and 3.4 now have partial implementations. Career progression is still planned. No complete feature promoted to Tested. Stop before Phase 5.4.
+
 ## Phase 5.2 monthly infrastructure
 
 [Income and period planning](PHASE_5_2_IMPLEMENTATION_REPORT.md) require a settlement stage. No income-only advance is exposed. Roadmap priorities unchanged.
@@ -252,11 +256,11 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | ID | Feature | Priority | Status |
 |---|---|---|---|
 | 2.1 | Time-accelerated simulation | P0 | In progress |
-| 2.2 | Monthly financial processing engine | P0 | Planned |
+| 2.2 | Monthly financial processing engine | P0 | In progress |
 | 2.3 | Virtual banking system | P0 | Planned |
 | 2.4 | Financial command centre | P0 | In progress |
 | 2.5 | Dynamic income and career progression | P1 | Planned |
-| 2.6 | Inflation engine | P0 | Planned |
+| 2.6 | Inflation engine | P0 | In progress |
 | 2.7 | Save and resume simulation | P0 | In progress |
 
 ### Module 3: Budgeting and expense management
@@ -266,7 +270,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 3.1 | Monthly budget allocation | P0 | In progress |
 | 3.2 | Expense tracking | P0 | In progress |
 | 3.3 | Lifestyle decision system | P1 | Planned |
-| 3.4 | Recurring expense management | P0 | Planned |
+| 3.4 | Recurring expense management | P0 | In progress |
 | 3.5 | Emergency fund management | P0 | Planned |
 | 3.6 | Goal-based savings | P0 | In progress |
 | 3.7 | Budget alerts | P1 | Planned |

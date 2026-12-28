@@ -1,16 +1,26 @@
 # Simulation rules for review
 
+## Phase 5.3 baseline monthly cash flow
+
+For new v3 sessions, use the Phase 5.1 calendar and fictional 4.00% assumption below. Period p uses the pinned multiplier raised to p−1, with no intermediate money rounding. Use a 23,000-digit Decimal context for the index and proration to cover the supported horizon. Store the index, dates, numerator and denominator. Income is nominal. Deduct each active included nominal amount from its class before applying inflation. Index the residual and each eligible bill separately. Fixed bills only prorate. Round each final charge half-even to paise. Independent line rounding can differ by a paise from rounding a combined amount.
+
+One-based schedules include both effective endpoints. An omitted end means the last period. Inactive and expired items allocate nothing. Additional expenses require explicit confirmation. Reject over-allocation in any overlapping period. Freeze classification and schedule at start. A corrected setup after start requires a new session.
+
+Only available primary INR can be spent. After income, process essentials in due-period and stable ID order, including prior unpaid amounts at face value. Pay what is available. Keep each remainder with its original due period and source. Then pay each affordable discretionary item in stable order and skip unaffordable items in full. Never finance a shortfall. Recurring payments are a subset of the two classes. Only paid amounts post. Scheduled totals include new charges once. Cumulative scheduled equals paid plus skipped plus remaining obligations. Surplus or deficit equals received income less cash paid. Closing available equals opening available plus that result.
+
+Outstanding essentials are disclosed separately, excluded from ledger net worth and never added to loan principal. No debt service, interest, penalties, tax, salary changes, investment, savings or budget automation. The final checkpoint retains residual obligations.
+
 ## Phase 5.2 net income
 
 Credit the single frozen profile income before payments. Multiply by actual days and divide by the full anchored interval, rounding once to paise half-even. Neither classification nor inflation changes income. Zero income has no journal entry.
 
 ## Phase 5.1 calendar and inflation
 
-New sessions pin life-session-v2, calendar-v1, checkpoint-v2, anniversary-v1 and effective-annual-v1. The ISO start date and the immutable profile's 1–36,500 days define a half-open interval. The exclusive end is start plus duration in Gregorian days. Reject invalid or overflowing dates. Boundary n uses the original day in month n, clamped to that month's last day. Never advance from a previously clamped day. Clip the last period at the exclusive end and count any positive remainder as one period. An exact anniversary adds no extra period.
+Historical Phase 5.1 sessions pin life-session-v2, calendar-v1, checkpoint-v2, anniversary-v1 and effective-annual-v1. The ISO start date and the immutable profile's 1–36,500 days define a half-open interval. The exclusive end is start plus duration in Gregorian days. Reject invalid or overflowing dates. Boundary n uses the original day in month n, clamped to that month's last day. Never advance from a previously clamped day. Clip the last period at the exclusive end and count any positive remainder as one period. An exact anniversary adds no extra period.
 
 For example, 60 days from 31 January 2024 ends on 31 March after boundaries on 29 February and 31 March. The same duration starting 31 January 2023 reaches 28 February, 31 March and a final one-day period ending 1 April. No monthly monetary proration is defined.
 
-The stored period counts fully closed intervals from zero. Current period is one-based while time remains. Current date is the last closed boundary or the start. Progress is 100 times closed periods divided by total periods, rounded half-even to two percentage decimals. At the exclusive end progress is 100.00%, remaining periods are zero and both current period and next boundary are absent. A version 2 completion before this boundary fails. Only the pure internal preview can calculate a proposed next clock. Paused, unresolved, created, ready, completed and archived states cannot preview a step. Lifecycle events never close periods. There is no public advance operation.
+The stored period counts fully closed intervals from zero. Current period is one-based while time remains. Current date is the last closed boundary or the start. Progress is 100 times closed periods divided by total periods, rounded half-even to two percentage decimals. At the exclusive end progress is 100.00%, remaining periods are zero and both current period and next boundary are absent. A version 2 completion before this boundary fails. Only the pure internal preview can calculate a proposed next clock. Paused, unresolved, created, ready, completed and archived states cannot preview a step. Lifecycle events never close periods. There is no public advance operation for v2.
 
 The approved fictional effective annual rate is 4.00 percent. Compute (1 + 4.00 / 100) raised to (1 / 12) in an isolated 60-digit Decimal context. Round the multiplier once to 18 decimal places using half-even rounding, yielding 1.003273739782198864. The corresponding fractional rate is that multiplier minus one. Future INR postings must use the ledger's half-even paise rule. No inflation, salary, expense, savings, debt, event or score changes occur here. Changes to assumptions or rounding require another pinned rule version.
 

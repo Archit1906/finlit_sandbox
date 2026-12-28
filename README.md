@@ -4,7 +4,7 @@ A financial education platform for simulated Indian household finances and paper
 
 ## Simulation clock
 
-See the [Phase 5 baseline](docs/PHASE_5_BASELINE_AUDIT.md) and [clock report](docs/PHASE_5_1_IMPLEMENTATION_REPORT.md). In [Saved Simulations](http://127.0.0.1:3000/saved-simulations), sign in and open a financial life session. New sessions show the verified calendar, next boundary, completed and remaining periods, and an illustrative annual assumption. Older sessions retain their lifecycle-only view. Start, pause and resume change status without moving time. No processing button or external clock is needed.
+See the [Phase 5 baseline](docs/PHASE_5_BASELINE_AUDIT.md) and [clock report](docs/PHASE_5_1_IMPLEMENTATION_REPORT.md). In [Saved Simulations](http://127.0.0.1:3000/saved-simulations), sign in and open a financial life session. New sessions show the verified calendar, next boundary, completed and remaining periods, and an illustrative annual assumption. Older sessions retain their lifecycle-only view. Start, pause and resume change status without moving time. For new sessions, open **Income and recurring expense setup** before starting. Save any bills individually. Included bills allocate part of the frozen essential or discretionary base. Confirm additional charges separately. After **Prepare session** and **Start session**, choose **Review next month**, inspect the preview and select **Advance Month** then **Confirm month**. Review posted statements under **Income and expense history**. Legacy saves retain their controls. Create a new session from an available saved profile to use the [baseline monthly model](docs/PHASE_5_3_IMPLEMENTATION_REPORT.md).
 
 ## Active scope
 
@@ -83,7 +83,7 @@ The [foundation verification page](http://127.0.0.1:3000/foundation) links to [A
 
 Phase 4.6 uses schema `0010_simulations` and the existing environment files. Restart both services after updating. Open [Financial Profile](http://127.0.0.1:3000/profile) to select a saved profile and open its virtual wallet. The [Dashboard](http://127.0.0.1:3000/dashboard) shows verified balances and the five most recent wallet entries. A profile without a wallet still supports planning. Profile edits, planned transfers and goals do not fund the wallet.
 
-Use [Account](http://127.0.0.1:3000/account) to claim guest records and select a workspace. Life, learning and independent practice have separate selections. To inspect market accounting, open History on the stock desk and expand the verified practice journal. Practice equity never enters the life dashboard. Monthly processing and integrated market execution remain unavailable.
+Use [Account](http://127.0.0.1:3000/account) to claim guest records and select a workspace. Life, learning and independent practice have separate selections. To inspect market accounting, open History on the stock desk and expand the verified practice journal. Practice equity never enters the life dashboard. Monthly processing uses a separate simulation book. Integrated market execution remains unavailable.
 
 After an interrupted command, reload the record to check its latest revision before deciding whether to submit another command. The client does not automatically retry writes. For integration checks see [client and identity boundaries](docs/TECHNICAL_ARCHITECTURE.md#phase-46-client-and-identity-boundaries).
 
@@ -91,7 +91,7 @@ After an interrupted command, reload the record to check its latest revision bef
 
 Run `backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head` through `0010_simulations` before starting both services. Sign in, save a financial profile and open [Saved Simulations](http://127.0.0.1:3000/saved-simulations). Choose **Create a life session**, select a profile and start date, then create, prepare and start the session. Use **Pause session** and reopen from the same account and life workspace on another device. A stale tab must reload and reopen the latest save before submitting another action.
 
-Each session opens an isolated virtual book from its frozen profile version. The session clock stays at the chosen start date. Monthly processing remains pending Phase 5.2. Archiving is terminal and preserves read access. Existing medical exercises continue in their original library.
+Each session opens an isolated virtual book from its frozen profile version. Only a confirmed monthly command advances the clock. Outstanding essential charges remain separate from opening debt. Archiving is terminal and preserves read access. Existing medical exercises continue in their original library.
 
 See [session persistence](docs/TECHNICAL_ARCHITECTURE.md#phase-45-account-timelines). Against a migrated disposable PostgreSQL database run `backend/.venv/Scripts/python -m pytest backend/tests/test_simulations.py -q`. With the [identity test settings](docs/AUTHENTICATION_DECISION.md#verification), run `npm.cmd --prefix frontend run test:e2e -- --workers=1 profiles.spec.ts library.spec.ts`.
 
