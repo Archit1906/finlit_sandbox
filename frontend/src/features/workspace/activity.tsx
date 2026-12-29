@@ -1,4 +1,4 @@
-import { Health } from "./health";
+import { Health, type Result } from "./health";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -149,7 +149,11 @@ function Details({ item: r }: { item: Entry }) {
 }
 
 const size = 12;
-export function Activity({ load, revision }: AnalysisProps) {
+export function Activity({
+  load,
+  revision,
+  initial,
+}: AnalysisProps & { initial: Result }) {
   const timeline = useRef<HTMLDetailsElement>(null);
   const [page, setPage] = useState<Page>();
   const [period, setPeriod] = useState("");
@@ -187,6 +191,7 @@ export function Activity({ load, revision }: AnalysisProps) {
   return (
     <section className="cashflow" aria-label="Simulation history">
       <Health
+        initial={initial}
         revision={revision}
         load={load}
         locked={busy}
@@ -201,6 +206,8 @@ export function Activity({ load, revision }: AnalysisProps) {
         }}
       />
       <details
+        id="life-decisions"
+        tabIndex={-1}
         ref={timeline}
         onToggle={(e) => {
           if (e.currentTarget.open && !page && !busy && !error) void read(0);

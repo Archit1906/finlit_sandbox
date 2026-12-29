@@ -70,7 +70,7 @@ type Props = {
   funds: Funds;
   suggestions: string[];
   cursor: number;
-  state: string;
+  overview: { capabilities: string[] };
   submit: (change: SavingsChange) => Promise<void>;
   load: <T>(suffix: string) => Promise<T>;
 };
@@ -396,7 +396,7 @@ export function Balances({ funds }: { funds: Funds }) {
   );
 }
 export function Savings(props: Props) {
-  const { funds, state, load } = props;
+  const { funds, overview, load } = props;
   const [rows, setRows] = useState<Movement[]>([]);
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(false);
@@ -435,10 +435,8 @@ export function Savings(props: Props) {
           </p>
         </div>
       ))}
-      {["created", "ready", "paused", "running"].includes(state) && (
-        <Schedules {...props} />
-      )}
-      {["paused", "running"].includes(state) && <Manual {...props} />}
+      {overview.capabilities.includes("goals") && <Schedules {...props} />}
+      {overview.capabilities.includes("move") && <Manual {...props} />}
       <details>
         <summary>Savings history</summary>
         {rows.map((r) => (

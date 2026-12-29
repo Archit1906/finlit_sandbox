@@ -158,3 +158,53 @@
   padding-block: 10px;
   border-block-start: 1px solid var(--border);
 }
+
+.life-nav,
+.life-controls {
+  background: var(--surface);
+  border-block: 1px solid var(--border);
+  padding-block: 12px;
+}
+.life-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.life-nav button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--information);
+  font: inherit;
+  cursor: pointer;
+  padding: 8px;
+  min-height: 44px;
+  border-radius: 6px;
+}
+.life-nav button:hover {
+  border-color: var(--border);
+}
+.timeline-detail [id^="life-"] {
+  scroll-margin-top: 96px;
+  overflow-wrap: anywhere;
+}
+.timeline-detail [id^="life-"]:focus-visible,
+.life-nav button:focus-visible {
+  outline: 2px solid var(--information);
+  outline-offset: 2px;
+}
+.life-crisis {
+  border-inline-start: 4px solid var(--information);
+  padding: 12px;
+  font-weight: 600;
+}
+
+.life-metrics {
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.life-metrics dd {
+  font-size: 1.25rem;
+  color: var(--information);
+}

@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 5.10 consolidated session reads
+
+GET /account/simulations/{id}/overview within the versioned API verifies identity, workspace and ownership then locks and replays the book and checkpoint chain once. Return the unchanged latest checkpoint and digest with frozen persona, capabilities, balances, activity since close, final summary when complete and four recent integrated-health-v1 results. Derive totals by journal kind. GET /transactions returns descending signed entries by exclusive cursor and /statements annotates older statements with event expenses within essentials. Both require the active revision. Savings history and EMI accept an expected revision for older client compatibility. The workspace supplies that guard for dependent reads. Mutation uncertainty triggers a fresh read or blocks the workspace until reload. A new selection remounts private panels. No market or profile wallet projections participate.
+
 ## Phase 5.9 integrated health and evaluation
 
 GET /api/v1/account/simulations/{simulation}/health uses the timeline verification transaction. Optional revision guards the loaded workspace. The response contains latest plus a page of completed periods descending, with exclusive before and limit 1–60. Each carries cursor, digest, revision, simulated closing boundary, version, classification, assessed weight, missing components, component inputs and explanations. Full validation runs before pagination. Derived views never post or mutate. Opening or partial-period processing without close cannot append a score.

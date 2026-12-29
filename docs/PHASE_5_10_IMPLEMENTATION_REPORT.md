@@ -1,0 +1,9 @@
+# Phase 5.10 integrated dashboard and controls
+
+Baseline 1935906 passed 164 backend and 10 frontend tests, pip check and inventory validation. The prior library scattered actions across panels, loaded score evidence independently and lacked revision guards for savings history and quotes. The general dashboard represents the profile context. The account session now has its own verified overview within Saved Simulations.
+
+Reuse the clock, monthly forms, budget comparisons, savings controls, card and loan management, event decisions, timeline and score panels. Keyboard-accessible navigation opens the relevant panel. One verified overview supplies current cash, liabilities, net worth, outstanding bills, current activity, completed score, source metadata and backend lifecycle capabilities. Historical monthly figures reflect their own closing boundary. The journal view exposes signed postings. Completed sessions retain debt and unpaid bills. Archival preserves the summary.
+
+Settled cash includes bank, held cash, emergency reserves and underlying savings once. Operating surplus follows the pinned statement rules. Scheduled dues already belong to recognized principal and interest. Totals separate financing, repayments, interest, credit purchases and cash expenses. Early engines disclose missing evidence. No schema change or scoring revision.
+
+Five PostgreSQL overview tests passed. The initial test asked for revision 6 after committing revision 7 and correctly received a conflict. The fixed assertion confirms ₹103,000, ₹123,000 and ₹118,000 bank with ₹115,000 net worth throughout borrowing and principal repayment. An initial JSX error and lint warning were corrected. TypeScript, lint, formatting and 10 unit tests passed. Production browser, security and performance evidence follow in Phase 5.11.

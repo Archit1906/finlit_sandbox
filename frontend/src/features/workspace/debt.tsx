@@ -100,6 +100,7 @@ type Schedule = {
   }[];
 };
 type Props = {
+  dues: import("./overview").Overview["dues"];
   book: Book;
   cursor: number;
   enabled: boolean;
@@ -148,7 +149,7 @@ export function DebtPeriod({ row }: { row: DebtSummary }) {
   );
 }
 
-export function Debt({ book, cursor, enabled, submit, load }: Props) {
+export function Debt({ dues, book, cursor, enabled, submit, load }: Props) {
   const [review, setReview] = useState<{
     draft: Draft;
     description: string;
@@ -300,6 +301,18 @@ export function Debt({ book, cursor, enabled, submit, load }: Props) {
         principal only. New credit purchases first accrue next period. Dues are
         included in liabilities.
       </p>
+      {dues.map((d) => (
+        <p key={d.id}>
+          {d.name} · {d.id.slice(0, 6)} · Unpaid dues ₹{d.past} ·{" "}
+          {d.next_boundary
+            ? `Next boundary ${d.next_boundary}`
+            : "No upcoming open boundary"}{" "}
+          ·{" "}
+          {d.installment
+            ? `Contract EMI ₹${d.installment} for full periods. Final payment may differ.`
+            : "Next charge unavailable until billing."}
+        </p>
+      ))}
       {Array.from(new Set(book.warnings)).map((w) => (
         <p key={w}>
           <strong>Practice warning</strong> · {w}

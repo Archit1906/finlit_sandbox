@@ -1,4 +1,5 @@
 import { get, post } from "@/lib/api";
+import { Navigation, Summary, JournalView, type Overview } from "./overview";
 import { Activity } from "./activity";
 import { Monthly, type MonthlyChange, type MonthlyData } from "./monthly";
 import Link from "next/link";
@@ -28,6 +29,7 @@ type Session = {
 };
 type Page = { items: Session[]; next_before: string | null };
 type Detail = Session & {
+  overview: Overview;
   checkpoint: Partial<MonthlyData> & {
     clock?: {
       end_exclusive: string;
@@ -117,6 +119,7 @@ export function Timelines() {
   const [error, setError] = useState("");
 
   const [notice, setNotice] = useState("");
+  const controller = useRef<AbortController | null>(null);
   const key = useRef<{ body: string; key: string } | null>(null);
   const choices =
     profiles?.profiles.filter((p) => p.state === "available") ?? [];
@@ -126,13 +129,14 @@ export function Timelines() {
     choices[0];
 
   useEffect(() => {
-    const controller = new AbortController();
+    const lifecycle = new AbortController();
+    controller.current = lifecycle;
     async function init() {
-      const account = await directory(controller.signal);
+      const account = await directory(lifecycle.signal);
       if (account) {
         setPage(
           await get<Page>(base, {
-            signal: controller.signal,
+            signal: lifecycle.signal,
             session: account.session_id,
           }),
         );
@@ -140,10 +144,10 @@ export function Timelines() {
       setProfiles(account);
     }
     init().catch(() => {
-      if (!controller.signal.aborted)
+      if (!lifecycle.signal.aborted)
         setError("Could not load account sessions.");
     });
-    return () => controller.abort();
+    return () => lifecycle.abort();
   }, []);
 
   function call<T>(path: string, body?: Change): Promise<T> {
@@ -154,7 +158,7 @@ export function Timelines() {
           { ...body, key: requestKey(key, { path, body }) },
           options,
         )
-      : get<T>(base + path, options);
+      : get<T>(base + path, { ...options, signal: controller.current?.signal });
   }
   async function run(task: () => Promise<void>) {
     if (busy) return;
@@ -164,6 +168,8 @@ export function Timelines() {
     try {
       await task();
     } catch (e) {
+      setDetail(undefined);
+      setPage(undefined);
       setError(
         e instanceof Error ? e.message : "Reload to check the latest save.",
       );
@@ -183,7 +189,7 @@ export function Timelines() {
           (e instanceof Error ? e.message : "Could not confirm the command.") +
           " Latest checkpoint reloaded. Check before trying again.";
       }
-      const latest = await call<Detail>(path);
+      const latest = await call<Detail>(`${path}/overview`);
       setDetail(latest);
       setPage(
         (old) =>
@@ -223,7 +229,7 @@ export function Timelines() {
         opening ? "" : `/${detail?.id}`,
         body,
       );
-      const next: Detail = await call(`/${result.id}`);
+      const next: Detail = await call(`/${result.id}/overview`);
       if (opening) {
         setPage(await call<Page>(""));
         setDate("");
@@ -240,7 +246,33 @@ export function Timelines() {
     });
   }
   if (profiles === null) return null;
-  const next = detail && actions[detail.state];
+  const next =
+    detail?.overview.capabilities.includes(actions[detail.state]) &&
+    actions[detail.state];
+  const controls = detail && (
+    <div className="hub-actions">
+      {next && (
+        <Button onClick={() => save(next)}>
+          {next[0].toUpperCase() + next.slice(1)} session
+        </Button>
+      )}
+      {!detail.checkpoint.pending &&
+        detail.checkpoint.pending_decision?.options.map((option) => (
+          <Button key={option} onClick={() => save("choose", option)}>
+            Choose {option.replaceAll("_", " ")}
+          </Button>
+        ))}
+      {detail.overview.capabilities.includes("archive") && (
+        <ConfirmDialog
+          trigger="Archive session"
+          title="Archive this session?"
+          description="You can still inspect its checkpoint. Archiving permanently stops this timeline."
+          confirmLabel="Archive timeline"
+          onConfirm={() => save("archive")}
+        />
+      )}
+    </div>
+  );
   return (
     <section className="panel timelines" aria-label="Account sessions">
       <h2>Financial life sessions</h2>
@@ -276,7 +308,10 @@ export function Timelines() {
                   <select
                     className="control"
                     value={profile.id}
-                    onChange={(e) => setProfileId(e.target.value)}
+                    onChange={(e) => {
+                      setDetail(undefined);
+                      setProfileId(e.target.value);
+                    }}
                   >
                     {choices.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -316,8 +351,17 @@ export function Timelines() {
                 Saved · {detail.state.replaceAll("_", " ")} · Revision{" "}
                 {detail.revision}
               </p>
+              <Navigation monthly={!!detail.checkpoint.assumptions} />
               <SessionClock detail={detail} />
+              <Summary data={detail.overview} />
+              {detail.checkpoint.pending && (
+                <p className="life-crisis" role="status">
+                  Decision required · Review the event under Controls. Other
+                  actions are locked until you confirm.
+                </p>
+              )}
               <Activity
+                initial={detail.overview.health}
                 key={`analysis:${detail.id}:${detail.revision}`}
                 revision={detail.revision}
                 load={(suffix) => call(`/${detail.id}${suffix}`)}
@@ -326,21 +370,35 @@ export function Timelines() {
               {detail.checkpoint.assumptions && detail.checkpoint.clock ? (
                 <Monthly
                   key={`${detail.id}:${detail.revision}`}
+                  overview={detail.overview}
+                  controls={controls}
                   data={detail.checkpoint as MonthlyData}
                   state={detail.state}
                   revision={detail.revision}
                   periods={detail.checkpoint.clock.total_periods}
                   cursor={detail.checkpoint.ledger_cursor}
-                  load={(suffix) => call(`/${detail.id}${suffix}`)}
+                  load={(suffix) =>
+                    call(
+                      `/${detail.id}${suffix}${suffix.includes("revision=") ? "" : `${suffix.includes("?") ? "&" : "?"}revision=${detail.revision}`}`,
+                    )
+                  }
                   submit={monthly}
                 />
               ) : (
-                <p>
-                  This earlier session retains its original controls. Use Create
-                  a life session above with the saved profile to start monthly
-                  processing separately.
-                </p>
+                <div id="life-controls" tabIndex={-1}>
+                  {controls}
+                  <p>
+                    This earlier session retains its original controls. Use
+                    Create a life session above with the saved profile to start
+                    monthly processing separately.
+                  </p>
+                </div>
               )}
+              <JournalView
+                key={`journal:${detail.id}:${detail.revision}`}
+                revision={detail.revision}
+                load={(suffix) => call(`/${detail.id}${suffix}`)}
+              />
               <p>Ledger revision {detail.checkpoint.ledger_cursor}</p>
               <details>
                 <summary>Verified journal balances</summary>
@@ -354,30 +412,6 @@ export function Timelines() {
                   <p>No posted amounts.</p>
                 )}
               </details>
-              <div className="hub-actions">
-                {next && (
-                  <Button onClick={() => save(next)}>
-                    {next[0].toUpperCase() + next.slice(1)} session
-                  </Button>
-                )}
-                {!detail.checkpoint.pending &&
-                  detail.checkpoint.pending_decision?.options.map((option) => (
-                    <Button key={option} onClick={() => save("choose", option)}>
-                      Choose {option.replaceAll("_", " ")}
-                    </Button>
-                  ))}
-                {["created", "ready", "paused", "completed"].includes(
-                  detail.state,
-                ) && (
-                  <ConfirmDialog
-                    trigger="Archive session"
-                    title="Archive this session?"
-                    description="You can still inspect its checkpoint. Archiving permanently stops this timeline."
-                    confirmLabel="Archive timeline"
-                    onConfirm={() => save("archive")}
-                  />
-                )}
-              </div>
             </div>
           )}
           {page?.items.map((row) => (
@@ -396,7 +430,9 @@ export function Timelines() {
                 variant="secondary"
                 onClick={() =>
                   run(async () => {
-                    setDetail(await call<Detail>(`/${row.id}`));
+                    setDetail(undefined);
+                    key.current = null;
+                    setDetail(await call<Detail>(`/${row.id}/overview`));
                   })
                 }
               >

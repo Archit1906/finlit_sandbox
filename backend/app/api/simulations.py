@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.engines import debt, health, timeline
+from app.engines import debt, health, timeline, overview
 from app.schemas.planning import Amount
 from app.schemas.simulations import (
     DecisionPreview, EventStatement, PendingReceipt, Resolve, DebtCommand, DebtStatement,
@@ -54,20 +54,22 @@ def preview(request: Request, response: Response, simulation: UUID,
 
 @router.get("/{simulation}/months")
 def months(request: Request, response: Response, simulation: UUID,
-           before: int = Query(1201, ge=1, le=1201), limit: int = Query(12, ge=1, le=60)) -> list[MonthlyReceipt]:
-    return simulations.months(request, response, simulation, before, limit)
+           revision: int | None = Query(None, ge=0), before: int = Query(1201, ge=1, le=1201), limit: int = Query(12, ge=1, le=60)) -> list[MonthlyReceipt]:
+    return simulations.months(request, response, simulation, before, limit, revision=revision)
 
 
 @router.get("/{simulation}/savings")
 def savings_history(request: Request, response: Response, simulation: UUID,
-                    offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100)) -> list[Movement]:
-    return simulations.months(request, response, simulation, offset, limit, transfers=True)
+                    revision: int | None = Query(None, ge=0), offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100)) -> list[Movement]:
+    return simulations.months(request, response, simulation, offset, limit, transfers=True, revision=revision)
 
 
 @router.get("/{simulation}/emi")
 def loan_preview(request: Request, response: Response, simulation: UUID, principal: Amount,
-                 annual: Amount, tenure: int = Query(ge=1, le=600)):
+                 annual: Amount, revision: int | None = Query(None, ge=0), tenure: int = Query(ge=1, le=600)):
     data = simulations.read(request, response, simulation)
+    if revision is not None and data["revision"] != revision:
+        raise HTTPException(409, "Session changed. Reopen the session.")
     if "debt" not in data["checkpoint"]:
         raise HTTPException(409, "Create a new debt-enabled simulation.")
     try:
@@ -91,3 +93,23 @@ def health_history(request: Request, response: Response, simulation: UUID,
                    revision: int | None = Query(None, ge=0), before: int | None = Query(None, ge=1, le=1201),
                    limit: int = Query(12, ge=1, le=60)):
     return simulations.analysis(request, response, simulation, revision, health.page, before=before, limit=limit)
+
+
+@router.get("/{simulation}/overview")
+def dashboard(request: Request, response: Response, simulation: UUID):
+    return simulations.overview(request, response, simulation)
+
+
+@router.get("/{simulation}/transactions")
+def transactions(request: Request, response: Response, simulation: UUID,
+                 revision: int = Query(ge=0), before: int | None = Query(None, ge=1),
+                 limit: int = Query(20, ge=1, le=60)):
+    return simulations.analysis(request, response, simulation, revision, overview.transactions,
+                                before=before, limit=limit)
+
+
+@router.get("/{simulation}/statements")
+def statements(request: Request, response: Response, simulation: UUID, revision: int = Query(ge=0),
+               before: int = Query(1201, ge=1, le=1201), limit: int = Query(12, ge=1, le=60)):
+    rows = simulations.months(request, response, simulation, before, limit, revision=revision)
+    return [dict(row, month=overview.breakdown(row["month"])) for row in rows]

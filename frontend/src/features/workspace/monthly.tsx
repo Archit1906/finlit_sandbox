@@ -13,6 +13,7 @@ import {
   type DebtChange,
   type DebtSummary,
 } from "./debt";
+import type { Overview } from "./overview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EventCard, type EventChange, type EventRecord } from "./events";
@@ -58,6 +59,8 @@ type Statement = EventRecord &
   DebtSummary & {
     budget?: Comparison;
     funds?: Funds;
+    event_paid?: string;
+    refund?: string;
     scheduled_savings?: string;
     manual_savings?: string;
     withdrawals?: string;
@@ -119,6 +122,8 @@ export type MonthlyChange =
     }
   | { action: "advance"; ledger_cursor: number };
 type Props = {
+  overview: Overview;
+  controls: React.ReactNode;
   data: MonthlyData;
   state: string;
   revision: number;
@@ -149,18 +154,28 @@ function Breakdown({ row }: { row: Statement }) {
       </p>
       <Facts
         values={{
-          "Opening available": row.opening,
+          "Bank before processing": row.opening,
+          ...(row.refund ? { Refunds: row.refund } : {}),
+          ...(row.event_paid
+            ? { "Event payments within essentials": row.event_paid }
+            : {}),
+          Skipped: row.skipped,
           [`Income · ${row.income_type}`]: row.income,
           "Essential paid": row.essential,
           "Discretionary paid": row.discretionary,
           "Recurring within payments": row.recurring,
           "New charges": row.scheduled,
-          "Total actually paid": row.paid,
-          "Surplus or deficit": row.net,
+          "Cash expenses paid": row.paid,
+          "Operating surplus or deficit": row.net,
           [row.stage ? "Available before decision" : "Closing available"]:
             row.closing,
         }}
       />
+      <p>
+        Bank at processing already includes manual activity. Credit purchases
+        and interest accrual are recorded separately. Debt payments and savings
+        transfers are excluded from operating expenses.
+      </p>
       {row.funds && (
         <>
           <p>
@@ -411,6 +426,7 @@ function Setup({ data, periods, submit }: Props) {
 }
 
 export function Monthly(props: Props) {
+  const allowed = props.overview.capabilities;
   const { data, state, load, revision, cursor, submit } = props;
   const [preview, setPreview] = useState<Statement>();
   const [rows, setRows] = useState<Receipt[]>([]);
@@ -423,7 +439,7 @@ export function Monthly(props: Props) {
     try {
       if (history) {
         const next = await load<Receipt[]>(
-          `/months${before ? `?before=${before}` : ""}`,
+          `/statements${before ? `?before=${before}` : ""}`,
         );
         if (!before && next[0]?.month.period !== data.month?.period)
           throw Error("Session changed. Open it again.");
@@ -446,27 +462,74 @@ export function Monthly(props: Props) {
           scenario. Ineligible draws stay quiet.
         </p>
       )}
-      {data.pending && (
-        <>
-          <p>
-            Period {data.pending.period} · Income ₹{data.pending.income} ·
-            Expenses paid ₹{data.pending.paid} · Available ₹
-            {data.pending.closing}
-          </p>
-          <EventCard
-            row={data.pending}
-            decide={(decision_id, choice) =>
-              submit({
-                action: "resolve_event",
-                decision_id,
-                choice,
-                confirmed: true,
-                ledger_cursor: cursor,
-              })
-            }
-          />
-        </>
-      )}
+      <section
+        id="life-controls"
+        tabIndex={-1}
+        className="life-controls"
+        aria-label="Simulation controls"
+      >
+        <h4>Control centre</h4>
+        {props.controls}
+        {state === "archived" && <p>Archived · Read only.</p>}
+        {state === "paused" && <p>Resume to preview another month.</p>}
+        {data.pending && (
+          <>
+            <p>
+              Period {data.pending.period} · Income ₹{data.pending.income} ·
+              Expenses paid ₹{data.pending.paid} · Available ₹
+              {data.pending.closing}
+            </p>
+            <EventCard
+              row={data.pending}
+              decide={(decision_id, choice) =>
+                submit({
+                  action: "resolve_event",
+                  decision_id,
+                  choice,
+                  confirmed: true,
+                  ledger_cursor: cursor,
+                })
+              }
+            />
+          </>
+        )}
+        {loading && <p role="status">Checking journal and schedule…</p>}
+        {error && <p role="alert">{error}</p>}
+        {allowed.includes("preview") &&
+          (preview ? (
+            <div className="bill">
+              <h4>Next month preview · unsaved</h4>
+              <Breakdown row={preview} />
+              <ConfirmDialog
+                trigger="Advance Month"
+                title={`Process period ${preview.period}?`}
+                description={
+                  "Post ₹" +
+                  preview.income +
+                  " income and ₹" +
+                  preview.paid +
+                  " payments. " +
+                  (preview.funds
+                    ? `Scheduled transfers ₹${preview.scheduled_savings}. `
+                    : "") +
+                  (preview.stage
+                    ? "Save these stages and pause before savings without advancing time. Available ₹"
+                    : "Closing available cash will be ₹") +
+                  preview.closing +
+                  ". This period cannot be undone."
+                }
+                confirmLabel="Confirm month"
+                onConfirm={() =>
+                  submit({ action: "advance", ledger_cursor: cursor })
+                }
+              />
+            </div>
+          ) : (
+            <Button disabled={loading} onClick={() => review(false)}>
+              Review next month
+            </Button>
+          ))}
+      </section>
       <p>
         Virtual cash only.{" "}
         {data.debt
@@ -481,43 +544,50 @@ export function Monthly(props: Props) {
           "Opening debt": data.assumptions.debt,
         }}
       />
-      {data.debt ? (
-        <Debt
-          book={data.debt}
-          enabled={["running", "paused"].includes(state)}
-          cursor={cursor}
-          submit={submit}
-          load={load}
-        />
-      ) : (
-        <p>Start a new session for loan and card processing.</p>
-      )}
-      {data.budget ? (
-        <BudgetPlanner
-          plan={data.budget}
-          bills={data.schedule}
-          editable={["created", "ready", "running", "paused"].includes(state)}
-          submit={submit}
-        />
-      ) : (
-        <p>
-          Original cash-flow rules. Create a new life session from the saved
-          profile for integrated planning.
-        </p>
-      )}
-      {data.funds ? (
-        <Savings
-          {...props}
-          funds={data.funds}
-          suggestions={data.suggestions ?? []}
-        />
-      ) : (
-        data.budget && (
+      <div id="life-debt" tabIndex={-1}>
+        {data.debt ? (
+          <Debt
+            book={data.debt}
+            enabled={allowed.includes("debt")}
+            dues={props.overview.dues}
+            cursor={cursor}
+            submit={submit}
+            load={load}
+          />
+        ) : (
+          <p>Start a new session for loan and card processing.</p>
+        )}
+      </div>
+      <div id="life-budget" tabIndex={-1}>
+        {data.budget ? (
+          <BudgetPlanner
+            plan={data.budget}
+            bills={data.schedule}
+            editable={allowed.includes("budget")}
+            submit={submit}
+          />
+        ) : (
           <p>
-            Budget-only version. Create a new session for savings transfers.
+            Original cash-flow rules. Create a new life session from the saved
+            profile for integrated planning.
           </p>
-        )
-      )}
+        )}
+      </div>
+      <div id="life-savings" tabIndex={-1}>
+        {data.funds ? (
+          <Savings
+            {...props}
+            funds={data.funds}
+            suggestions={data.suggestions ?? []}
+          />
+        ) : (
+          data.budget && (
+            <p>
+              Budget-only version. Create a new session for savings transfers.
+            </p>
+          )
+        )}
+      </div>
       {data.schedule.map((i) => (
         <p key={i.id} className="bill">
           {i.name} · ₹{i.amount} · {i.category} · {i.classification} ·{" "}
@@ -525,54 +595,50 @@ export function Monthly(props: Props) {
           –{i.end ?? props.periods} · {i.active ? "active" : "inactive"}
         </p>
       ))}
-      {["created", "ready"].includes(state) && <Setup {...props} />}
+      {allowed.includes("configure") && <Setup {...props} />}
       {state === "completed" && (
         <p role="status">Simulation complete. All periods are saved.</p>
       )}
-      {data.month ? (
-        <>
-          <h4>Last saved month</h4>
-          <Breakdown row={data.month} />
-        </>
-      ) : (
-        <p>No month has closed yet.</p>
-      )}
-      {loading && <p role="status">Checking journal and schedule…</p>}
-      {error && <p role="alert">{error}</p>}
-      {state === "running" &&
-        (preview ? (
-          <div className="bill">
-            <h4>Next month preview · unsaved</h4>
-            <Breakdown row={preview} />
-            <ConfirmDialog
-              trigger="Advance Month"
-              title={`Process period ${preview.period}?`}
-              description={
-                "Post ₹" +
-                preview.income +
-                " income and ₹" +
-                preview.paid +
-                " payments. " +
-                (preview.funds
-                  ? `Scheduled transfers ₹${preview.scheduled_savings}. `
-                  : "") +
-                (preview.stage
-                  ? "Save these stages and pause before savings without advancing time. Available ₹"
-                  : "Closing available cash will be ₹") +
-                preview.closing +
-                ". This period cannot be undone."
-              }
-              confirmLabel="Confirm month"
-              onConfirm={() =>
-                submit({ action: "advance", ledger_cursor: cursor })
-              }
-            />
-          </div>
+      <div id="life-events" tabIndex={-1}>
+        <h4>Life events and recovery</h4>
+        {data.month?.recovery
+          ?.filter((item) => item.status !== "Recovered")
+          .map((item) => (
+            <p className="bill" key={item.id}>
+              {item.name} · Period {item.period} · Last close · Unpaid ₹
+              {item.remaining} · Linked loan ₹{item.loan_balance} · Reserve gap
+              ₹{item.reserve_gap}
+            </p>
+          ))}
+        {data.pending ? (
+          <p>
+            {data.pending.event?.name} · ₹{data.pending.event?.amount}. Confirm
+            in the control centre.
+          </p>
+        ) : data.pending === undefined ? (
+          <p>Dynamic events are unavailable for this engine.</p>
         ) : (
-          <Button disabled={loading} onClick={() => review(false)}>
-            Review next month
-          </Button>
-        ))}
+          <p>
+            Review the event and recovery record in each saved monthly
+            statement, or filter the Decision Timeline by event.
+          </p>
+        )}
+      </div>
+      <div id="life-statement" tabIndex={-1}>
+        {data.month ? (
+          <>
+            <h4>Last saved month</h4>
+            <Breakdown
+              row={{
+                ...data.month,
+                event_paid: props.overview.event_paid ?? undefined,
+              }}
+            />
+          </>
+        ) : (
+          <p>No month has closed yet.</p>
+        )}
+      </div>
       {data.month && (
         <details>
           <summary>Income and expense history</summary>

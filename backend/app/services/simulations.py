@@ -268,7 +268,7 @@ def preview(request, response, simulation, revision):
             raise HTTPException(409, "Preview requires a current, running monthly session.") from exc
 
 
-def months(request, response, simulation, before, limit, *, transfers=False):
+def months(request, response, simulation, before, limit, *, transfers=False, revision=None):
     with authorized(request) as (db, actor):
         timeline = Timeline(db, actor, Credentials(request, response))
         header = timeline.header(simulation)
@@ -276,11 +276,13 @@ def months(request, response, simulation, before, limit, *, transfers=False):
         while len(rows) < (limit + before if transfers else limit):
             local = []
             if transfers:
-                timeline.verified(header, through, movements=local)
+                current = timeline.verified(header, through, movements=local)
                 rows.extend(reversed(local))
             else:
-                timeline.verified(header, through, history=local)
+                current = timeline.verified(header, through, history=local)
                 rows.extend(r for r in reversed(local) if r["month"]["period"] < before)
+            if through is None and revision is not None and current["revision"] != revision:
+                conflict("History changed. Reopen the session.")
             if not header["parent_id"]:
                 break
             through = header["fork_checkpoint"]
@@ -315,3 +317,17 @@ def analysis(request, response, simulation, revision, project, **filters):
             return project(header, rows, batch["state"].entries, **filters)
         except (ValueError, ArithmeticError, LookupError) as exc:
             raise HTTPException(409, "Analysis could not be verified.") from exc
+
+
+def overview(request, response, simulation):
+    from app.engines import overview as report
+
+    def project(header, rows, journal):
+        row = rows[-1]
+        s = row["snapshot"]
+        metrics = report.project(header, rows, journal)
+        return dict(summary(header,row["revision"],s["state"],s["current_date"],row["recorded_at"]),
+                    checkpoint=s,
+                    digest=row["digest"], overview=metrics)
+
+    return analysis(request, response, simulation, None, project)

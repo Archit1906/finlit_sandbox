@@ -23,7 +23,7 @@ type Close = {
   changes: string[];
   warnings: string[];
 };
-type Result = {
+export type Result = {
   latest: Close | null;
   items: Close[];
   reason: string | null;
@@ -89,8 +89,14 @@ function Evidence({ row: r, jump, locked }: Jump & { row: Close }) {
   );
 }
 
-export function Health({ revision, load, jump, locked }: AnalysisProps & Jump) {
-  const [data, setData] = useState<Result>();
+export function Health({
+  revision,
+  load,
+  jump,
+  locked,
+  initial,
+}: AnalysisProps & Jump & { initial: Result }) {
+  const [data, setData] = useState<Result>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function read(before?: number) {
@@ -111,6 +117,8 @@ export function Health({ revision, load, jump, locked }: AnalysisProps & Jump) {
   }
   return (
     <details
+      id="life-health"
+      tabIndex={-1}
       onToggle={(e) => {
         if (e.currentTarget.open && !data && !busy && !error) void read();
       }}
