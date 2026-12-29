@@ -24,7 +24,7 @@ for (const theme of ["light", "dark"] as const) {
     browser,
     baseURL,
   }) => {
-    test.setTimeout(180000);
+    test.setTimeout(300000);
     page.setDefaultTimeout(10000);
     const url = process.env.FINLIT_IDENTITY_TEST_DB;
     test.skip(!url, "Requires a disposable profile database");
@@ -80,14 +80,20 @@ for (const theme of ["light", "dark"] as const) {
       await next.click();
       await page.getByLabel("Custom profile").check();
       await next.click();
+      await expect(
+        page.getByRole("heading", { name: "Set your finances" }),
+      ).toBeFocused();
       for (const [label, amount] of [
         ["Monthly income", "12345.67"],
         ["Starting capital", "40000.01"],
         ["Opening liabilities", "2.22"],
         ["Essential monthly", "3000"],
         ["Discretionary monthly", "1000.01"],
-      ])
-        await page.getByLabel(label).fill(amount);
+      ]) {
+        const field = page.getByLabel(label);
+        await field.fill(amount);
+        await expect(field).toHaveValue(amount);
+      }
       await audit(page);
       await next.click();
       await page.getByLabel("Home", { exact: true }).check();
@@ -292,6 +298,7 @@ for (const theme of ["light", "dark"] as const) {
         await page.getByLabel("Loan principal (₹)").fill("100");
         await page.getByLabel("Annual loan rate (%)").fill("12");
         await page.getByLabel("Tenure in months").fill("12");
+        await page.getByLabel("Authorize scheduled installments").check();
         await button("Preview loan").press("Enter");
         await page
           .getByText("Hypothetical amortization · full periods")
@@ -302,6 +309,92 @@ for (const theme of ["light", "dark"] as const) {
         await expect(
           page.getByText("Saved · running · Revision 11"),
         ).toBeVisible();
+        const overview = page.getByRole("region", {
+          name: "Simulation overview",
+        });
+        const navigation = page.getByRole("navigation", {
+          name: "Selected simulation",
+        });
+        const go = (name: string) =>
+          navigation.getByRole("button", { name, exact: true }).press("Enter");
+        await expect(overview).toContainText("life-session-v6");
+        await go("Cards & loans");
+        await page.getByText("Open virtual credit card").press("Enter");
+        await page.getByLabel("Card name").fill("Campus");
+        await page.getByLabel("Credit limit (₹)").fill("2000");
+        await page.getByLabel("Annual card rate (%)").fill("12");
+        await page.getByLabel("Authorize minimum payments").check();
+        await button("Review card").click();
+        await button("Confirm debt action").click();
+        await button("Commit transaction").click();
+        await expect(
+          page.getByText("Saved · running · Revision 12"),
+        ).toBeVisible();
+        await go("Cards & loans");
+        await page.getByLabel("Purchase description").fill("Books");
+        await page.getByLabel("Credit purchase (₹)").fill("1000");
+        await button("Review purchase").click();
+        await button("Confirm debt action").click();
+        await button("Commit transaction").click();
+        await expect(
+          page.getByText("Saved · running · Revision 13"),
+        ).toBeVisible();
+        await expect(overview).toContainText("₹1000.00");
+        await go("Controls");
+        await button("Review next month").click();
+        await button("Advance Month").click();
+        let writes = 0;
+        await page.route("**/api/account/simulations/*", async (route) => {
+          if (route.request().method() !== "POST") return route.continue();
+          writes++;
+          const response = await route.fetch();
+          expect(response.ok()).toBeTruthy();
+          await route.abort("failed");
+        });
+        await button("Confirm month").click();
+        await expect(
+          page.getByText("Saved · running · Revision 14"),
+        ).toBeVisible();
+        await expect(
+          page.getByText(/Latest checkpoint reloaded/),
+        ).toBeVisible();
+        expect(writes).toBe(1);
+        await page.unroute("**/api/account/simulations/*");
+        await go("Transactions");
+        await expect(page.locator("#life-transactions")).toContainText(
+          "principal repayment",
+        );
+        await button("Review next month").click();
+        await button("Advance Month").click();
+        // Refresh while the final write is in flight from the browser's perspective.
+        // Wait for durable commit so the assertion does not depend on server speed.
+        let committed = false;
+        await page.route("**/api/account/simulations/*", async (route) => {
+          if (route.request().method() !== "POST") return route.continue();
+          writes++;
+          const response = await route.fetch();
+          expect(response.ok()).toBeTruthy();
+          committed = true;
+          await page.waitForEvent("framenavigated");
+          await route.abort();
+        });
+        await button("Confirm month").click();
+        await expect.poll(() => committed).toBe(true);
+        await page.reload();
+        await page.unroute("**/api/account/simulations/*");
+        expect(writes).toBe(2);
+        await page
+          .locator(".hub-row")
+          .filter({ hasText: "completed · Revision 15" })
+          .getByRole("button", { name: "Open session" })
+          .click();
+        const final = page.getByRole("region", { name: "Final summary" });
+        await expect(final).toContainText("₹1000.00");
+        await expect(button("Review next month")).toHaveCount(0);
+        const original = page.viewportSize();
+        await page.setViewportSize({ width: 768, height: 1024 });
+        await audit(page);
+        if (original) await page.setViewportSize(original);
         await page.reload();
         await page.getByText("Create a life session").press("Enter");
         await page.getByLabel("Enable dynamic life events").check();
@@ -345,7 +438,7 @@ for (const theme of ["light", "dark"] as const) {
             .getByText(/Financial recovery · at period close/)
             .press("Enter");
           await expect(
-            page.getByText(/Outstanding event obligation/),
+            page.getByRole("heading", { name: /Outstanding event obligation/ }),
           ).toBeVisible();
           await expect(
             page.getByRole("region", { name: "Simulation history" }),
@@ -375,6 +468,24 @@ for (const theme of ["light", "dark"] as const) {
         await audit(page);
         await button("View period 1 activity").press("Enter");
         await expect(page.getByLabel("Period number")).toHaveValue("1");
+        await expect(overview).toContainText("life-session-v7");
+        await expect(final).toHaveCount(0);
+        await page
+          .locator(".hub-row")
+          .filter({ hasText: "completed · Revision 15" })
+          .getByRole("button", { name: "Open session" })
+          .click();
+        await expect(overview).toContainText("life-session-v6");
+        await expect(final).toContainText("₹1000.00");
+        await expect(page.locator("#life-decisions")).not.toHaveAttribute(
+          "open",
+          "",
+        );
+        await page.goto("/dashboard");
+        await page.goBack();
+        await expect(page.getByText("Financial life sessions")).toBeVisible();
+        await page.goForward();
+        await expect(page).toHaveURL(/dashboard/);
         await page.goto("/profile");
         await other.goto("/simulation/new");
         await expect(

@@ -76,3 +76,95 @@ def test_pending(app,monkeypatch):
 def test_legacy(saved):
     c,path,*_=saved
     assert dashboard(c,path)["health"]["latest"] is None
+
+
+@pytest.mark.parametrize("events", [True, False])
+@pytest.mark.parametrize("funded", [True, False])
+def test_complete_journey(app,monkeypatch,events,funded):
+    from decimal import Decimal
+    from test_cashflow import config
+    from test_budgets import allocate
+    from app.services.simulations import Timeline
+    from app.services.access import Credentials, authorized
+    from fastapi import Request, Response
+    from uuid import UUID
+
+    params=dict(days=60,savings="100000" if funded else "0",income="50000" if funded else "100",
+                essential="20000",discretionary="5000",debt="0")
+    if events:
+        c,path,user=dynamic(app,monkeypatch,12,**params)
+    else:
+        c,path,_,user=session(app,**params)
+    post(c,path,config(0,amount="5000"))
+    post(c,path,allocate(1,"Living","20000","essential"))
+    post(c,path,reserve(2))
+    post(c,path,goal(3))
+    start(c,path,4)
+    loan(c,path,principal="10000",tenure=2,automatic=True)
+    card=command(c,path,"card",name="Practice",annual="12",automatic=True,limit="5000")
+    post(c,path,card)
+    post(c,path,command(c,path,"purchase",contract=card["key"],description="Books",amount="1000"))
+    before=read(c,path)
+    body=advance(before)
+    wrong=dict(body,ledger_cursor=0)
+    assert c.post(path,json=wrong).status_code==409
+    preview=read(c,path+f"/preview?revision={before['revision']}")
+    assert read(c,path)==before
+    with ThreadPoolExecutor(2) as pool:
+        a,b=list(pool.map(lambda _:post(c,path,body),range(2)))
+    assert a==b
+    if events:
+        assert a["pending"]==preview
+        pending=read(c,path)
+        choice=resolve(pending,"bank" if funded else "defer")
+        c=browser(app)
+        login(c,user)
+        assert read(c,path)==pending
+        with ThreadPoolExecutor(2) as pool:
+            a,b=list(pool.map(lambda _:post(c,path,choice),range(2)))
+        assert a==b
+    first=a["month"]
+    assert first["recurring"]=="5000.00"
+    assert first["interest_paid"]==("100.00" if funded else "0.00")
+    assert Decimal(first["outstanding"])>0 if not funded else first["outstanding"]=="0.00"
+    assert dashboard(c,path)["health"]["latest"]["period"]==1
+    saved=post(c,path,cmd("pause",a["revision"]))
+    c=browser(app)
+    login(c,user)
+    post(c,path,cmd("resume",saved["revision"]))
+    last=step(c,path)
+    d=dashboard(c,path)
+    assert d["final"]["Credit purchases"]=="1000.00"
+    assert d["final"]["Financing inflows"]=="10000.00"
+    assert d["balances"]["Net worth"]==last["funds"]["net_worth"]
+    assert len(d["health"]["items"])==2
+    if funded:
+        assert d["balances"]["Loan principal"]=="0.00"
+        assert last["scheduled_savings"]=="12000.00"
+        assert last["debt"]["accounts"][1]["carried"]=="5.00"
+        assert d["final"]["Final debt"]=="5.00"
+        assert d["final"]["Principal repaid"]=="10995.00"
+        assert last["debt"]["accounts"][1]["interest"]=="0.00"
+        if events:
+            assert last["recovery"][0]["status"]=="Recovered"
+    else:
+        assert last["scheduled_savings"]=="0.00" and Decimal(last["outstanding"])>0
+        assert Decimal(d["balances"]["Card principal"])==1000
+    assert read(c,path+"/timeline?category=session")["items"][-1]["title"]=="Simulation completed"
+    receipts=read(c,path+"/months")
+    assert len(receipts)==2 and receipts[1]==a and receipts[0]["month"]==last
+
+    @app.get("/inspect-book")
+    def inspect_book(request: Request,response: Response):
+        with authorized(request) as (db,actor):
+            service=Timeline(db,actor,Credentials(request,response))
+            header=service.header(UUID(path.split("/")[-1]))
+            rows,batch=[],{}
+            service.verified(header,batch=batch,verified_rows=rows)
+            for entry in batch["state"].entries:
+                assert sum(entry.legs.values())==0
+            for row in rows:
+                assert all(Decimal(line["amount"])>=0 for line in row["snapshot"]["balances"]
+                           if line["account"] in ("held","available","emergency","savings"))
+            return len(batch["state"].entries)
+    assert read(c,"/inspect-book")==d["cursor"]

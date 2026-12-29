@@ -2,6 +2,12 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Simulation control centre
+
+Open [Saved Simulations](http://127.0.0.1:3000/saved-simulations) after signing in and select **Open session**. The overview identifies the frozen profile, simulation clock and current revision. Use the section buttons to review statements, transfers, debt, events and signed journal entries. Confirm a month only after checking the preview. If a request is interrupted, wait for the verified reload or reopen the session before acting again. Completed runs retain their final summary. The separate profile wallet and stock practice balances stay outside this view.
+
+See the [Phase 5 audit](docs/PHASE_5_FINAL_AUDIT.md) for local verification and deployment limits.
+
 ## Decision Timeline and Financial Health
 
 Sign in, open [Saved Simulations](http://127.0.0.1:3000/saved-simulations) and open an account session. Expand **Decision Timeline** to filter activity by period or category. Open a resolved choice to inspect original options, immediate effects and ledger postings. **Financial Health** shows the latest reconciled monthly score and earlier results. Use **View period activity** to check supporting transactions. Unfinished periods do not produce scores. Older sessions may lack evidence.

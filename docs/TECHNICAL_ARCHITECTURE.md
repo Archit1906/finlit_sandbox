@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 5.11 verification boundary
+
+The overview includes four recent score results for initial rendering. Further journal and analytics pages verify the selected history on demand. Response pagination does not bound the cost of replay. [Measurements and limitations](PHASE_5_FINAL_AUDIT.md#performance) include both the projection and full response.
+
 ## Phase 5.10 consolidated session reads
 
 GET /account/simulations/{id}/overview within the versioned API verifies identity, workspace and ownership then locks and replays the book and checkpoint chain once. Return the unchanged latest checkpoint and digest with frozen persona, capabilities, balances, activity since close, final summary when complete and four recent integrated-health-v1 results. Derive totals by journal kind. GET /transactions returns descending signed entries by exclusive cursor and /statements annotates older statements with event expenses within essentials. Both require the active revision. Savings history and EMI accept an expected revision for older client compatibility. The workspace supplies that guard for dependent reads. Mutation uncertainty triggers a fresh read or blocks the workspace until reload. A new selection remounts private panels. No market or profile wallet projections participate.

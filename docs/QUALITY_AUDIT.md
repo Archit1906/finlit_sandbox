@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Phase 5.10 and 5.11
+
+[Final audit and prioritized issues](PHASE_5_FINAL_AUDIT.md) and [test log](PHASE_5_11_IMPLEMENTATION_REPORT.md) cover PostgreSQL journeys, browser interruptions, pending process recovery, accessibility, historical compatibility, dependencies and 120-month measurements. Local scope only. Track the Pillow advisory before enabling any untrusted image handling.
+
 ## Phase 5.8 and 5.9 analytics
 
 [Timeline verification](PHASE_5_8_IMPLEMENTATION_REPORT.md) and [score verification](PHASE_5_9_IMPLEMENTATION_REPORT.md) cover the six acceptance examples, historical replay and coverage boundaries. PostgreSQL suite 164 passed. Both Edge account cases passed after correcting duplicate React keys, supplementing 42 passing cases on the first run. Firefox passed all 44 on a full rerun. Manual screen-reader, live identity-provider and production-load testing remain open.

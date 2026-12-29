@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 5.11 compatibility
+
+No dashboard migration. The [disposable upgrade and restore rehearsal](PHASE_5_FINAL_AUDIT.md#historical-compatibility-and-recovery) compared PostgreSQL catalogs and guest rows through 0010_simulations. Current session compatibility is checked separately by replaying pinned histories.
+
 ## Phase 5.8–5.9 derived history
 
 No DDL or backfill. Existing append-only simulation checkpoints, ledger commands and reconciled projections supply all evidence under schema 0010_simulations. Logical score identity is simulation UUID, closed period and scoring version. The verified closing revision, cursor and digest provide provenance. Pending advances have no closing result. Derived history is reproducible after restart and has no duplicate write path.

@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 5.11 reconciliation evidence
+
+[Controlled reconciliation](PHASE_5_FINAL_AUDIT.md#financial-integrity) verifies that explicit borrowing and principal repayment change bank and debt equally. Manual activity leaves earlier statements and their health assessments at the original closing revision. No changes to rates, weights, schedules, event draws or scoring rules.
+
 ## Phase 5.9 integrated-health-v1
 
 The medical health-v1 formula remains separate. Recompute the integrated series only from fully reconciled non-branch v3–v7 monthly closes. There is no score at initialization, on a manual action or while a period is pending. Each close uses only its own and earlier evidence.
