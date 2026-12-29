@@ -158,7 +158,52 @@ class Move(Command):
     confirmed: bool = Field(strict=True)
 
 
-parse = TypeAdapter(Annotated[Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
+class Financial(Command):
+    ledger_cursor: Cursor
+    confirmed: bool = Field(strict=True)
+
+
+class Loan(Financial):
+    action: Literal["loan"]
+    category: Literal["personal", "vehicle", "home", "education", "emergency"]
+    funding: Literal["borrow", "opening"]
+    principal: Amount
+    annual: Amount
+    tenure: int = Field(strict=True, ge=1, le=600)
+    automatic: bool = Field(strict=True)
+
+
+class Card(Financial):
+    action: Literal["card"]
+    name: str = Field(max_length=48, pattern=r"^[^\x00-\x1f]+$")
+    limit: Amount
+    annual: Amount
+    percent: Amount = "5"
+    floor: Amount = "500"
+    automatic: bool = Field(strict=True)
+
+
+class Purchase(Financial):
+    action: Literal["purchase"]
+    contract: UUID
+    amount: Amount
+    description: str = Field(max_length=80, pattern=r"^[^\x00-\x1f]+$")
+
+
+class Repayment(Financial):
+    action: Literal["repay"]
+    contract: UUID
+    mode: Literal["full", "minimum", "partial"]
+    amount: Amount | None = None
+
+
+class CloseCard(Financial):
+    action: Literal["close_card"]
+    contract: UUID
+
+
+DebtCommand = Loan | Card | Purchase | Repayment | CloseCard
+parse = TypeAdapter(Annotated[DebtCommand | Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
 
 
 class Receipt(Input):
@@ -405,12 +450,44 @@ class SavingsCheckpoint(BudgetCheckpoint):
     month: SavingsStatement | None
 
 
+class DebtView(Input):
+    unassigned: Money
+    principal: Money
+    interest: Money
+    liabilities: Money
+    dues: Money
+    streak: int
+    warnings: list[str]
+    accounts: list[dict]
+    activity: list[dict]
+
+
+class DebtStatement(SavingsStatement):
+    debt: DebtView
+    financing: Money
+    principal_paid: Money
+    interest_paid: Money
+    accrued: Money
+    purchases: Money
+    scheduled_paid: Money
+    cash_surplus: str
+
+
+class DebtCheckpoint(SavingsCheckpoint):
+    debt: DebtView
+    transactions: list[dict]
+
+
+class DebtMonthCheckpoint(DebtCheckpoint):
+    month: DebtStatement | None
+
+
 class MonthlyReceipt(Receipt):
     digest: str
     ledger_cursor: int
-    month: SavingsStatement | BudgetStatement | Statement
+    month: DebtStatement | SavingsStatement | BudgetStatement | Statement
 
 
 class Detail(Summary):
-    checkpoint: SavingsCheckpoint | BudgetCheckpoint | MonthlyCheckpoint | ClockCheckpoint | Checkpoint
+    checkpoint: DebtMonthCheckpoint | SavingsCheckpoint | BudgetCheckpoint | MonthlyCheckpoint | ClockCheckpoint | Checkpoint
     digest: str

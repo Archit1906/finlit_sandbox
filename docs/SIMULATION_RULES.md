@@ -1,5 +1,17 @@
 # Simulation rules for review
 
+## Phase 5.6 debt-v1
+
+For v6 onward, opening debt stays unscheduled at zero accrual until explicitly assigned. Assignment partitions principal without cash. Borrowing creates available INR and equal principal. Manual commands require confirmation and a running or paused session. Apply payments to interest before principal and clear oldest scheduled claims first. Amounts already due are never added to liabilities again.
+
+Enter fictional nominal annual percentages 0–100. Use the outstanding principal after manual payments. Accrue once per period at annual percent divided by 1200, multiplied by actual days over full anchored days. Round half-even to paise. Never compound interest. No new installment or minimum on a clipped final period. Earlier dues remain payable. No penalties, capitalization, cash advances or automatic borrowing.
+
+For 1–600 months and monthly rate r, EMI is principal times r divided by (1 minus (1+r) raised to negative tenure). At zero rate divide by tenure. Keep EMI after prepayment and reduce projected tenure where possible. Final dues cover remaining principal and accrued interest less existing claims. Projected rows assume full on-time payments.
+
+Card purchases debit credit expense and credit principal without moving cash. A statement closes each simulated period. Charge only prior-statement principal still carried after manual repayments. Current purchases enter the next interest base. Each full close adds a minimum of the greater of the configured floor or percentage of total outstanding (defaults ₹500 and 5%), capped at the amount not already due. Available credit excludes unpaid interest. Block purchases above capacity. Warn at 75% utilization, over-limit balances, unpaid requirements, rising interest and two consecutive shortfalls. All are illustrative.
+
+After essentials, accrue interest and service authorized dues by oldest period then contract UUID. Allow partial payment. Unpaid required dues block discretionary spending and scheduled savings. Manual payments already affect opening cash. Net operating surplus excludes financing. Savings capacity also deducts manual and scheduled payments. Net worth subtracts principal and interest payable once.
+
 ## Phase 5.5 virtual savings
 
 The v5 timeline keeps the v3 expense order and v4 nominal budget. Start with zero earmarks and zero emergency cash, even when a profile has hypothetical savings goals. Profile starting capital remains bank cash. Select an explicit emergency target or multiply the frozen essential assumption by a chosen number of months. This planning input is illustrative. No interest, rewards or crisis withdrawals.

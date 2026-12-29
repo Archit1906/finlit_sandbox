@@ -4,10 +4,10 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.engines import clock, savings, simulations as engine
+from app.engines import clock, debt, savings, simulations as engine
 from app.repositories import profiles as profile_repo, simulations as repo
 from app.schemas.ledger import BookSpec
-from app.schemas.simulations import Advance, Complete, Create, Fork, Move, Require, parse
+from app.schemas.simulations import Advance, Financial, Complete, Create, Fork, Move, Require, parse
 from app.services import profiles
 from app.services.access import Credentials, authorized, require_owned
 from app.services.ledger import Ledger, conflict, replay, verify
@@ -42,7 +42,7 @@ class Timeline:
 
     def header(self, simulation):
         row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
-        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.VERSIONS):
+        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.SAVINGS, engine.VERSIONS):
             conflict("This simulation requires another engine or input version.")
         return row
 
@@ -86,7 +86,12 @@ class Timeline:
                 cmd = parse.validate_python(row["command"])
                 cursor = row["snapshot"]["ledger_cursor"]
                 money, journal = evidence[cursor]
-                if isinstance(cmd, Move):
+                if isinstance(cmd, Financial):
+                    plan = debt.manual(header, previous, cmd)
+                    if [e.command for e in state.entries[cmd.ledger_cursor:cursor]] != plan[0]:
+                        conflict("Debt history differs from journal.")
+                    snapshot = debt.close(previous, money, plan)
+                elif isinstance(cmd, Move):
                     plan = savings.manual(header, previous, cmd)
                     if state.entries[cmd.ledger_cursor].command != plan[0]:
                         conflict("Transfer differs from journal.")
@@ -168,6 +173,18 @@ class Timeline:
                     original_choice=original["choice"], alternative=command.alternative))
         return self.save(self.header(simulation), command, origin=origin)
 
+    def finance(self, header, previous, command, state, journal):
+        try:
+            plan = debt.manual(header, previous["snapshot"], command)
+            self.ledger.append_month(header["book_id"], header["purpose"], state, plan[0])
+            for entry in plan[0]:
+                journal = engine.fingerprint([journal,entry.model_dump(mode="json")])
+            snapshot = debt.close(previous["snapshot"], engine.financial(state), plan)
+        except (ValueError, ArithmeticError) as exc:
+            raise HTTPException(409, "Check debt terms, available credit, cash, dues and session state.") from exc
+        digest = engine.digest(header, previous["digest"], command, snapshot, journal)
+        return repo.append(self.db, header, command, snapshot, digest)
+
     def move(self, header, previous, command, state, journal):
         try:
             plan = savings.manual(header, previous["snapshot"], command)
@@ -211,6 +228,8 @@ class Timeline:
         previous = self.verified(header, batch=batch)
         if previous["revision"] != command.revision:
             conflict("Session changed. Reload the latest checkpoint before retrying.")
+        if isinstance(command, Financial):
+            return self.finance(header, previous, command, **batch)
         if isinstance(command, Move):
             return self.move(header, previous, command, **batch)
         if isinstance(command, Advance):

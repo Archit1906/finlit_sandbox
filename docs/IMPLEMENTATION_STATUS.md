@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 5.6 educational debt
+
+[Debt evidence](PHASE_5_6_IMPLEMENTATION_REPORT.md) covers the scoped card, loan, servicing and warning rules for 5.1, 5.3 and 5.6. Full product statuses remain unchanged.
+
 ## Phase 5.5 savings, emergency reserves and goals
 
 [Integrated verification and limitations](PHASE_5_5_IMPLEMENTATION_REPORT.md). V5 adds actual virtual transfers, verified earmarks and simulated deadlines to new sessions. Evidence covers the scoped baseline of 3.1, 3.2, 3.5 and 3.6. The inventory retains its prior statuses pending complete product acceptance. No alerts, debt engine, interest or crisis automation. Stop before Phase 5.6.

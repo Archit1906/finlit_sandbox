@@ -22,6 +22,9 @@ CASH = {
     "borrowing": ("principal", "available"),
     "principal_repayment": ("available", "principal"),
     "interest": ("available", "interest"),
+    "card_purchase": ("principal", "credit_expense"),
+    "interest_accrual": ("interest_payable", "interest"),
+    "interest_payment": ("available", "interest_payable"),
     "fee": ("available", "fee"),
     "insurance_premium": ("available", "insurance_premium"),
     "insurance_settlement": ("insurance_settlement", "available"),
@@ -80,7 +83,7 @@ def apply(balances, legs):
             value = checked(updated.get((unit, account), ZERO) + delta, unit)
             if account in ("available", "savings", "held", "investments", "emergency", "investment_cash") and value < 0:
                 raise ValueError("Insufficient funds or units")
-            if account == "principal" and value > 0:
+            if account in ("principal", "interest_payable") and value > 0:
                 raise ValueError("Principal repayment exceeds liability")
             updated[unit, account] = value
     if any(sums.values()):
@@ -193,7 +196,7 @@ class State:
         with localcontext() as ctx:
             ctx.prec = 64
             worth = sum((self.balances.get(("INR", a), ZERO)
-                         for a in ("available", "held", "savings", "emergency", "investment_cash", "principal")), ZERO)
+                         for a in ("available", "held", "savings", "emergency", "investment_cash", "principal", "interest_payable")), ZERO)
             marks = []
             for unit in sorted({u for u, _ in self.balances} - {"INR"}):
                 quantity = sum((self.balances.get((unit, a), ZERO) for a in ("available", "held")), ZERO)

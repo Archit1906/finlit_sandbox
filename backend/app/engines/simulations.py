@@ -6,9 +6,9 @@ from hashlib import sha256
 
 from numpy.random import PCG64
 
-from app.engines import budgets, clock, expenses, ledger, monthly, quotes, savings
+from app.engines import budgets, clock, debt, expenses, ledger, monthly, quotes, savings
 from app.engines.ledger_adapters import lines
-from app.schemas.simulations import BudgetCheckpoint, Checkpoint, ClockCheckpoint, MonthlyCheckpoint, SavingsCheckpoint
+from app.schemas.simulations import DebtMonthCheckpoint, BudgetCheckpoint, Checkpoint, ClockCheckpoint, MonthlyCheckpoint, SavingsCheckpoint
 
 LEGACY = dict(engine="life-session-v1", rules="lifecycle-v1", snapshot="checkpoint-v1",
                 ledger=ledger.VERSION, dataset=quotes.VERSION, algorithm="PCG64")
@@ -16,7 +16,9 @@ CALENDAR = dict(LEGACY, engine="life-session-v2", rules="calendar-v1", snapshot=
                 clock=clock.CLOCK, inflation=clock.INFLATION, annual_percent=clock.ANNUAL_PERCENT)
 CASHFLOW = dict(CALENDAR, engine="life-session-v3", rules="cash-basis-v1", snapshot="checkpoint-v3")
 BUDGET = dict(CALENDAR, engine="life-session-v4", rules="budget-v1", snapshot="checkpoint-v4")
-VERSIONS = dict(CALENDAR, engine="life-session-v5", rules="savings-v1", snapshot="checkpoint-v5")
+SAVINGS = dict(CALENDAR, engine="life-session-v5", rules="savings-v1", snapshot="checkpoint-v5")
+VERSIONS = dict(CALENDAR, engine="life-session-v6", rules="servicing-v1", snapshot="checkpoint-v6",
+                debt="debt-v1", posting="liabilities-v1", utilization="75", repeated="2")
 TRANSITIONS = {
     ("created", "prepare"): "ready",
     ("ready", "start"): "running",
@@ -54,12 +56,19 @@ def resolve(previous, decision_id, choice):
 
 
 def calculate(header, previous, revision, cursor):
-    if header["versions"] not in (CASHFLOW, BUDGET, VERSIONS) or previous["versions"] != header["versions"]:
+    if header["versions"] not in (CASHFLOW, BUDGET, SAVINGS, VERSIONS) or previous["versions"] != header["versions"]:
         raise ValueError("Create a new monthly session")
     model = BudgetCheckpoint if "budget" in previous else MonthlyCheckpoint
     if "funds" in previous:
         model = SavingsCheckpoint
-    month, receipt = monthly.process(header, previous, revision, cursor, expenses.settle, model)
+    settlement = expenses.settle
+    if "debt" in previous:
+        model = DebtMonthCheckpoint
+        settlement = debt.settle
+    month, receipt = monthly.process(header, previous, revision, cursor, settlement, model)
+    if "debt" in previous:
+        receipt["cash_surplus"] = monthly.inr(Decimal(receipt["net"]) - Decimal(receipt["principal_paid"])
+                                             - Decimal(receipt["interest_paid"]))
     if "funds" in previous:
         savings.schedule(previous, month, receipt)
     elif "budget" in previous:
@@ -87,6 +96,11 @@ def close_month(previous, command, money, plan):
         savings.reconcile(data, money)
         if data["funds"] != receipt["funds"]:
             raise ValueError("Savings receipt differs from ledger")
+    if "debt" in previous:
+        model = DebtMonthCheckpoint
+        debt.verify(receipt["debt"],money)
+        data.update(debt=dict(receipt["debt"], activity=[]),
+                    transactions=receipt["debt"]["activity"][len(previous["debt"]["activity"]):])
     return model.model_validate(data).model_dump(mode="json")
 
 
@@ -101,8 +115,11 @@ def project(header, command, money, previous=None, origin=None):
             if header["versions"] not in (LEGACY, CALENDAR):
                 if header["versions"] != CASHFLOW:
                     data["budget"] = budgets.initial(header)
-                if header["versions"]["engine"] == "life-session-v5":
+                if header["versions"] not in (CASHFLOW, BUDGET):
                     data.update(savings.initial(header))
+                    if header["versions"] != SAVINGS:
+                        data["debt"] = debt.initial(header["setup"])
+                        debt.summarize(data["debt"])
                 data.update(schedule=[], income_type="other", cumulative_income="0.00", month=None, arrears=[],
                             assumptions={k: header["setup"][k] for k in ("income", "essential", "discretionary", "debt")})
         elif command.action == "fork" and origin:
@@ -118,7 +135,7 @@ def project(header, command, money, previous=None, origin=None):
                     book_id=header["book_id"], versions=header["versions"], seed=header["seed"])
     else:
         target = TRANSITIONS.get((previous["state"], command.action))
-        if (command.action == "configure" and header["versions"] in (CASHFLOW, BUDGET, VERSIONS)
+        if (command.action == "configure" and header["versions"] in (CASHFLOW, BUDGET, SAVINGS, VERSIONS)
                 and previous["state"] in ("created", "ready")):
             target = previous["state"]
         if command.action == "budget" and "budget" in previous and previous["state"] in (
@@ -148,7 +165,7 @@ def project(header, command, money, previous=None, origin=None):
             raise ValueError("Decision required")
     if header["versions"] == LEGACY:
         return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
-    if header["versions"] not in (CALENDAR, CASHFLOW, BUDGET, VERSIONS):
+    if header["versions"] not in (CALENDAR, CASHFLOW, BUDGET, SAVINGS, VERSIONS):
         raise ValueError("Unsupported version")
     # Lifecycle commands never move time.
     expected = clock.calendar_at(header["start_date"], header["setup"]["duration_days"], data["period"])
@@ -166,6 +183,10 @@ def project(header, command, money, previous=None, origin=None):
             data.update(funds=deepcopy(origin["funds"]), movements=[])
         savings.reconcile(data, money)
         model = SavingsCheckpoint
+    if "debt" in data:
+        data["transactions"] = []
+        debt.verify(data["debt"],money)
+        model = DebtMonthCheckpoint
     return model.model_validate({**data, **money, "clock": expected}).model_dump(mode="json")
 
 

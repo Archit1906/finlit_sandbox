@@ -45,7 +45,7 @@ class Month:
         key = uuid5(self.plan.session_id, f"{period}/{kind}/{source}")
         command = Cash(kind=kind, key=key, tick=period, amount=inr(value),
                        revision=self.plan.ledger_cursor + len(self.entries))
-        self.available = ledger.checked(self.available + (value if kind == "income" else -value), "INR")
+        self.available = ledger.checked(self.available + (value if kind in ("income", "borrowing", "refund") else Decimal(0) if kind in ("interest_accrual", "card_purchase") else -value), "INR")
         if self.available < 0:
             raise ValueError("Unavailable cash")
         self.entries.append(command)
@@ -84,7 +84,8 @@ def process(header, snapshot, revision, cursor, expenses, checkpoint_type=ClockC
                    income_key=month.post("income", "profile", income),
                    cumulative_income=inr(Decimal(snapshot.get("cumulative_income", "0")) + income))
     result = expenses(header["setup"], snapshot, month)
-    if opening + income - Decimal(result["paid"]) != month.available:
+    servicing = Decimal(result.get("scheduled_paid", "0"))
+    if opening + income - Decimal(result["paid"]) - servicing != month.available:
         raise ValueError("Unreconciled period")
-    receipt.update(result, closing=inr(month.available), net=inr(month.available - opening))
+    receipt.update(result, closing=inr(month.available), net=inr(month.available - opening + servicing))
     return month, receipt

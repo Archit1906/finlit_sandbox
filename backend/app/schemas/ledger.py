@@ -38,7 +38,8 @@ class Command(Input):
 class Cash(Command):
     kind: Literal["opening", "income", "essential_expense", "discretionary_expense",
                   "transfer", "savings_contribution", "borrowing", "principal_repayment",
-                  "interest", "fee", "insurance_premium", "insurance_settlement", "refund", "opening_debt"]
+                  "interest", "fee", "insurance_premium", "insurance_settlement", "refund", "opening_debt",
+                  "card_purchase", "interest_accrual", "interest_payment"]
     amount: Money
 
 

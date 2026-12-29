@@ -6,6 +6,13 @@ import {
   type Comparison,
 } from "./budget";
 import { Savings, Balances, type Funds, type SavingsChange } from "./savings";
+import {
+  Debt,
+  DebtPeriod,
+  type Book,
+  type DebtChange,
+  type DebtSummary,
+} from "./debt";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -45,42 +52,44 @@ type Totals = {
   paid: string;
   skipped: string;
 };
-type Statement = Totals & {
-  budget?: Comparison;
-  funds?: Funds;
-  scheduled_savings?: string;
-  manual_savings?: string;
-  withdrawals?: string;
-  movements?: { label: string; amount: string; posting: string }[];
-  period: number;
-  start: string;
-  end: string;
-  days: number;
-  full_days: number;
-  opening: string;
-  income: string;
-  income_type: Income;
-  cumulative_income: string;
-  cumulative: Totals;
-  closing: string;
-  outstanding: string;
-  net: string;
-  expenses: {
-    source: string;
-    due_period: number;
-    name: string;
-    category: string;
-    classification: string;
-    allocation: string;
-    amount: string;
-    paid: string;
-    skipped: string;
-    unpaid: string;
-  }[];
-};
+type Statement = Totals &
+  DebtSummary & {
+    budget?: Comparison;
+    funds?: Funds;
+    scheduled_savings?: string;
+    manual_savings?: string;
+    withdrawals?: string;
+    movements?: { label: string; amount: string; posting: string }[];
+    period: number;
+    start: string;
+    end: string;
+    days: number;
+    full_days: number;
+    opening: string;
+    income: string;
+    income_type: Income;
+    cumulative_income: string;
+    cumulative: Totals;
+    closing: string;
+    outstanding: string;
+    net: string;
+    expenses: {
+      source: string;
+      due_period: number;
+      name: string;
+      category: string;
+      classification: string;
+      allocation: string;
+      amount: string;
+      paid: string;
+      skipped: string;
+      unpaid: string;
+    }[];
+  };
 type Receipt = { revision: number; month: Statement };
 export type MonthlyData = {
   budget?: Budget;
+  debt?: Book;
   funds?: Funds;
   suggestions?: string[];
   assumptions: {
@@ -94,6 +103,7 @@ export type MonthlyData = {
   month: Statement | null;
 };
 export type MonthlyChange =
+  | DebtChange
   | SavingsChange
   | BudgetChange
   | {
@@ -161,6 +171,7 @@ function Breakdown({ row }: { row: Statement }) {
           <Balances funds={row.funds} />
         </>
       )}
+      <DebtPeriod row={row} />
       {row.budget && <ComparisonView plan={row.budget} />}
       {row.outstanding !== "0.00" && (
         <p>
@@ -424,8 +435,10 @@ export function Monthly(props: Props) {
     <section className="cashflow" aria-label="Monthly cash flow">
       <h3>Monthly cash flow</h3>
       <p>
-        Virtual cash only. Debt stays fixed. Repayments, interest and market
-        changes are excluded.
+        Virtual cash only.{" "}
+        {data.debt
+          ? "Unassigned debt has no interest. Start or resume to manage contracts."
+          : "Opening debt stays fixed."}
       </p>
       <Facts
         values={{
@@ -435,6 +448,17 @@ export function Monthly(props: Props) {
           "Opening debt": data.assumptions.debt,
         }}
       />
+      {data.debt ? (
+        <Debt
+          book={data.debt}
+          enabled={["running", "paused"].includes(state)}
+          cursor={cursor}
+          submit={submit}
+          load={load}
+        />
+      ) : (
+        <p>Start a new session for loan and card processing.</p>
+      )}
       {data.budget ? (
         <BudgetPlanner
           plan={data.budget}

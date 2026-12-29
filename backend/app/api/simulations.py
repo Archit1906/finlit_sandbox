@@ -3,7 +3,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.engines import debt
+from app.schemas.planning import Amount
 from app.schemas.simulations import (
+    DebtCommand, DebtStatement,
     Advance, BudgetCommand, BudgetStatement, Choose, Configure, Control, Create, Detail, Fork, GoalPlan,
     MonthlyReceipt, Move, Movement, Page, Receipt, ReservePlan, SavingsStatement, Statement,
 )
@@ -39,13 +42,13 @@ def detail(request: Request, response: Response, simulation: UUID,
 
 @router.post("/{simulation}")
 def update(request: Request, response: Response, simulation: UUID,
-           command: Control | Choose | Fork | Configure | BudgetCommand | GoalPlan | ReservePlan | Move | Advance) -> MonthlyReceipt | Receipt:
+           command: DebtCommand | Control | Choose | Fork | Configure | BudgetCommand | GoalPlan | ReservePlan | Move | Advance) -> MonthlyReceipt | Receipt:
     return simulations.mutate(request, response, command, simulation)
 
 
 @router.get("/{simulation}/preview")
 def preview(request: Request, response: Response, simulation: UUID,
-            revision: int = Query(ge=0, le=9223372036854775806)) -> SavingsStatement | BudgetStatement | Statement:
+            revision: int = Query(ge=0, le=9223372036854775806)) -> DebtStatement | SavingsStatement | BudgetStatement | Statement:
     return simulations.preview(request, response, simulation, revision)
 
 
@@ -59,3 +62,15 @@ def months(request: Request, response: Response, simulation: UUID,
 def savings_history(request: Request, response: Response, simulation: UUID,
                     offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100)) -> list[Movement]:
     return simulations.months(request, response, simulation, offset, limit, transfers=True)
+
+
+@router.get("/{simulation}/emi")
+def loan_preview(request: Request, response: Response, simulation: UUID, principal: Amount,
+                 annual: Amount, tenure: int = Query(ge=1, le=600)):
+    data = simulations.read(request, response, simulation)
+    if "debt" not in data["checkpoint"]:
+        raise HTTPException(409, "Create a new debt-enabled simulation.")
+    try:
+        return debt.projection(principal, annual, tenure)
+    except ValueError as exc:
+        raise HTTPException(422, "Enter a positive amount and a rate from 0 to 100.") from exc

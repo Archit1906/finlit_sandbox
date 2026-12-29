@@ -59,19 +59,23 @@ def charges(setup, snapshot, month):
                    amount=inr(month.payable(inr(base), True)))
 
 
-def settle(setup, snapshot, month):
+def settle(setup, snapshot, month, before_optional=None):
     current = list(charges(setup, snapshot, month))
     due = snapshot["arrears"] + current
     totals = dict(essential=Decimal(0), discretionary=Decimal(0), recurring=Decimal(0),
                   scheduled=sum((Decimal(i["amount"]) for i in current), Decimal(0)),
                   paid=Decimal(0), skipped=Decimal(0))
     unpaid = Decimal(0)
+    blocked = False
     rows = []
     for item in sorted(due, key=lambda i: (CLASSES.index(i["classification"]), i["due_period"], i["source"])):
         kind = item["classification"]
+        if kind == "discretionary" and before_optional:
+            blocked = before_optional()
+            before_optional = None
         amount = Decimal(item["amount"])
         essential = kind == "essential"
-        paid = min(amount, month.available) if essential or amount <= month.available else Decimal(0)
+        paid = min(amount, month.available) if essential or (not blocked and amount <= month.available) else Decimal(0)
         skipped = Decimal(0) if essential else amount - paid
         rest = amount - paid - skipped
         source = f"{item['due_period']}/{item['source']}"

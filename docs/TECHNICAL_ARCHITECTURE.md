@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 5.6 debt commands
+
+V6 pins servicing-v1, debt-v1, liabilities-v1 and checkpoint-v6. Existing account simulation POST supports loan, card, purchase, repay and close_card. Each requires confirmation, revision, key and ledger cursor. GET /emi under the owned simulation returns a hypothetical schedule. Current debt and open-period activity are in detail. Closed activity remains in /months. The ordered expense settlement calls debt service before the discretionary class. Replay compares each generated command with exactly its journal slice and reconciles aggregate principal and interest payable. Old engine shapes and the existing interest expense posting remain unchanged.
+
 ## Phase 5.5 integrated savings
 
 The account simulations router retains the same ownership checks and transaction boundary. Version selection keeps v1 through v4 checkpoint shapes intact. V5 includes the current funds view and name suggestions, never the profile planner's hypothetical saved amounts. Only a verified projection may be displayed. Savings transfers use existing ledger CashTransfer instructions scoped to the timeline bank and either savings or emergency cash.

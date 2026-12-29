@@ -46,7 +46,7 @@ def refresh(funds, today, bank, reserved, principal):
 def reconcile(data, money):
     funds = data["funds"]
     refresh(funds, data["current_date"], balance(money, "available"), balance(money, "held"),
-            balance(money, "principal"))
+            balance(money, "principal") + balance(money, "interest_payable"))
     if (Decimal(funds["savings"]) != balance(money, "savings") or
             Decimal(funds["emergency"]["balance"]) != balance(money, "emergency")):
         raise ValueError("Savings allocation mismatch")
@@ -128,14 +128,21 @@ def close_manual(previous, money, plan):
     reconcile(data, money)
     if funds["settled"] != previous["funds"]["settled"]:
         raise ValueError("Transfer changed total assets")
-    return SavingsCheckpoint.model_validate(data).model_dump(mode="json")
+    model = SavingsCheckpoint
+    if "debt" in data:
+        from app.schemas.simulations import DebtMonthCheckpoint
+        data["transactions"] = []
+        model = DebtMonthCheckpoint
+    return model.model_validate(data).model_dump(mode="json")
 
 
 def schedule(previous, month, receipt):
     funds = deepcopy(previous["funds"])
     transfers = {k: Decimal(v) for k, v in funds["manual"].items()}
     manual_total = sum(transfers.values(), ZERO)
-    available = ZERO if Decimal(receipt["outstanding"]) else min(month.available, max(ZERO, Decimal(receipt["net"])))
+    blocked = Decimal(receipt["outstanding"]) or Decimal(receipt.get("debt", {}).get("dues", "0"))
+    surplus = Decimal(receipt.get("cash_surplus", receipt["net"]))
+    available = ZERO if blocked else min(month.available, max(ZERO, surplus))
     rows = []
     ordered = sorted(funds["goals"], key=lambda g: (g["priority"], g["id"]))
     requests = [("emergency", funds["emergency"])]
@@ -164,7 +171,9 @@ def schedule(previous, month, receipt):
     receipt.update(closing=inr(month.available), movements=rows, manual_savings=inr(manual_total),
                    scheduled_savings=inr(sum(transfers.values(), ZERO)-manual_total), withdrawals=funds["withdrawals"])
     funds.update(manual=EMPTY.copy(), withdrawals="0.00")
-    refresh(funds, receipt["end"], month.available, balance(previous,"held"), balance(previous,"principal"))
-    if Decimal(funds["settled"]) != Decimal(previous["funds"]["settled"]) + Decimal(receipt["net"]):
+    liability = -Decimal(receipt["debt"]["liabilities"]) if "debt" in receipt else balance(previous,"principal")
+    refresh(funds, receipt["end"], month.available, balance(previous,"held"), liability)
+    change = Decimal(receipt["net"]) - Decimal(receipt.get("scheduled_paid", "0"))
+    if Decimal(funds["settled"]) != Decimal(previous["funds"]["settled"]) + change:
         raise ValueError("Unreconciled monthly assets")
     receipt.update(funds=funds, budget=budgets.compare(previous["budget"], month, receipt, transfers))
