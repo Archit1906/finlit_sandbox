@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Phase 5.8 and 5.9 analytics
+
+[Timeline verification](PHASE_5_8_IMPLEMENTATION_REPORT.md) and [score verification](PHASE_5_9_IMPLEMENTATION_REPORT.md) cover the six acceptance examples, historical replay and coverage boundaries. PostgreSQL suite 164 passed. Both Edge account cases passed after correcting duplicate React keys, supplementing 42 passing cases on the first run. Firefox passed all 44 on a full rerun. Manual screen-reader, live identity-provider and production-load testing remain open.
+
 ## Phase 5.6 and 5.7 financial integration
 
 [Debt cases](PHASE_5_6_IMPLEMENTATION_REPORT.md) and [crisis continuation evidence](PHASE_5_7_IMPLEMENTATION_REPORT.md) cover seven numerical scenarios, 138 passing backend tests, restart, authenticated retries, rollback and migration preservation. Both production browser suites passed 42 cases initially and the two account journeys passed on targeted reruns per browser. The report records the selector correction, Firefox reload timeout, synthetic identity and performance limitations.

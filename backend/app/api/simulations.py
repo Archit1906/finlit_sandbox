@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.engines import debt, timeline
+from app.engines import debt, health, timeline
 from app.schemas.planning import Amount
 from app.schemas.simulations import (
     DecisionPreview, EventStatement, PendingReceipt, Resolve, DebtCommand, DebtStatement,
@@ -84,3 +84,10 @@ def activity(request: Request, response: Response, simulation: UUID,
              offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=60)):
     return simulations.analysis(request, response, simulation, revision, timeline.page,
                                 period=period, category=category, offset=offset, limit=limit, entry=entry)
+
+
+@router.get("/{simulation}/health")
+def health_history(request: Request, response: Response, simulation: UUID,
+                   revision: int | None = Query(None, ge=0), before: int | None = Query(None, ge=1, le=1201),
+                   limit: int = Query(12, ge=1, le=60)):
+    return simulations.analysis(request, response, simulation, revision, health.page, before=before, limit=limit)

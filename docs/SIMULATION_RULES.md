@@ -1,5 +1,22 @@
 # Simulation rules for review
 
+## Phase 5.9 integrated-health-v1
+
+The medical health-v1 formula remains separate. Recompute the integrated series only from fully reconciled non-branch v3–v7 monthly closes. There is no score at initialization, on a manual action or while a period is pending. Each close uses only its own and earlier evidence.
+
+| Component | Weight | Verified rule |
+| --- | ---: | --- |
+| Liquidity | 25 | Available bank plus emergency cash divided by full-month essentials, capped at one. Use the period index and per-line rounding. Include active fixed and indexed essential bills with included amounts deducted once from baseline. Exclude event charges, holds and other savings. Zero denominator is unassessed. |
+| Debt management | 20 | Clamp one minus (recognized principal plus accrued interest) divided by settled assets to [0, 1]. Debt-free earns one for this measure even without assets. Debt with zero assets earns zero for this measure. If required payments exist, average burden with cumulative payment compliance. |
+| Savings discipline | 20 | Automatic deposits this period divided by eligible requests, capped at one. Use actual days over anchored days, applying each target cap immediately before automatic funding. Include emergency, active goals and general savings. Exclude manual deposits from the numerator. Zero requests are unassessed. Limited cash and blocked deposits leave the denominator intact. |
+| Investment diversification | 15 | Unassessed. Independent practice holdings are excluded. |
+| Crisis resilience | 10 | Average all negative events recorded by this close. For a payable shock, average fraction paid and the binary Recovered milestone. Income interruptions use only the milestone. No credit from quiet periods or refunds alone. No negative evidence means unassessed. |
+| Fraud awareness | 10 | Unassessed. Unrelated attempts are excluded. |
+
+Contract statements add only new required rupees to cumulative dues. Subtract the verified remaining dues once to get satisfied rupees. This credits later catch-up and excludes extra principal prepayments from compliance. No dues means burden only. Outstanding event bills remain cash-basis obligations, separate from recognized debt.
+
+Use Decimal precision 64 for aggregation. Divide unrounded earned points by assessed weight and multiply by 100. Round the final result half-even to hundredths. Display component points independently to hundredths. Coverage is the sum of assessed weights, limited below 50%. With no assessed evidence return null score and classification. Apply Strong at 80 or above, Stable at 60, Vulnerable at 40 and Critical below 40. Example 57 of 75 gives 76.00 and 75% coverage. Comparisons require matching components and versions. This is an educational indicator only.
+
 ## Phase 5.7 recovery-v1
 
 V7 verifies the opening checkpoint and calendar, pays eligible income, then essential arrears and charges including recurring bills, debt interest and authorized installments, then affordable optional charges. Each expense stays in its original class. Events precede scheduled savings, budget comparison, recovery evaluation, reconciliation and close.

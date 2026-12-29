@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 5.9 integrated financial health
+
+[Evidence and limitations](PHASE_5_9_IMPLEMENTATION_REPORT.md) cover 8.1, 8.2 and 9.1. Closed monthly sessions have a separate educational series. Diversification and fraud evidence remain unassessed. The 90 active IDs retain their existing statuses and 46/30/14 priorities, with 24 retired IDs kept separately. Phase 5.10 has not started.
+
 ## Phase 5.8 decision timeline
 
 [Implementation evidence](PHASE_5_8_IMPLEMENTATION_REPORT.md) covers authenticated session history for 9.1 and consequences for 6.2. Historical evidence varies by engine. No product status or priority changes.

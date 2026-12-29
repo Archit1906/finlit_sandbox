@@ -318,7 +318,7 @@ export function Timelines() {
               </p>
               <SessionClock detail={detail} />
               <Activity
-                key={`${detail.id}:${detail.revision}`}
+                key={`analysis:${detail.id}:${detail.revision}`}
                 revision={detail.revision}
                 load={(suffix) => call(`/${detail.id}${suffix}`)}
               />

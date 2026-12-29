@@ -33,6 +33,8 @@ def test_history(app, monkeypatch):
     assert first==frozen and last["options"]==first["options"] and last["choice"]=="emergency"
     assert read(c,url+"?entry="+last["id"])["items"]==[last]
     assert len(last["transactions"])==2
+    assert any("Emergency decreased" in fact for fact in last["evaluation"]["facts"])
+    assert any("recovery" in tip for tip in last["evaluation"]["lessons"])
     impact = {r["name"]:r for r in last["comparison"]}
     assert impact["Available bank"]["after"]=="45000.00"
     assert impact["Emergency"]["after"]=="15000.00" and impact["Net worth"]["change"]=="-35000.00"

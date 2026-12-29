@@ -2,6 +2,12 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Decision Timeline and Financial Health
+
+Sign in, open [Saved Simulations](http://127.0.0.1:3000/saved-simulations) and open an account session. Expand **Decision Timeline** to filter activity by period or category. Open a resolved choice to inspect original options, immediate effects and ledger postings. **Financial Health** shows the latest reconciled monthly score and earlier results. Use **View period activity** to check supporting transactions. Unfinished periods do not produce scores. Older sessions may lack evidence.
+
+[Timeline report](docs/PHASE_5_8_IMPLEMENTATION_REPORT.md) · [Health report](docs/PHASE_5_9_IMPLEMENTATION_REPORT.md) · [Scoring rules](docs/SIMULATION_RULES.md)
+
 ## Virtual loans and life events
 
 In [Saved Simulations](http://127.0.0.1:3000/saved-simulations), create a session from a saved profile. Select **Enable dynamic life events** for the new v7 scenario, or leave it clear for v6 debt practice. Prepare and start the session. Open **Loans and credit cards** to preview installments, assign existing debt or confirm a new virtual transaction.

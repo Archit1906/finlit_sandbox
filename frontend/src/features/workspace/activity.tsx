@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Health } from "./health";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 type Entry = {
@@ -13,6 +14,7 @@ type Entry = {
   decision_id?: string;
   choice?: string;
   amount?: string;
+  evaluation?: { facts: string[]; lessons: string[] };
   legacy_options?: string[];
   options?: Record<
     string,
@@ -109,6 +111,22 @@ function Details({ item: r }: { item: Entry }) {
           </dl>
         </>
       )}
+      {r.evaluation && (
+        <>
+          <h4>Observed effects</h4>
+          {r.evaluation.facts.map((f) => (
+            <p key={f}>{f}</p>
+          ))}
+          {!!r.evaluation.lessons.length && (
+            <>
+              <h4>Educational interpretation</h4>
+              {r.evaluation.lessons.map((f) => (
+                <p key={f}>{f}</p>
+              ))}
+            </>
+          )}
+        </>
+      )}
       {recovery && (
         <p>
           {r.category === "decision"
@@ -132,6 +150,7 @@ function Details({ item: r }: { item: Entry }) {
 
 const size = 12;
 export function Activity({ load, revision }: AnalysisProps) {
+  const timeline = useRef<HTMLDetailsElement>(null);
   const [page, setPage] = useState<Page>();
   const [period, setPeriod] = useState("");
   const [category, setCategory] = useState("");
@@ -167,7 +186,22 @@ export function Activity({ load, revision }: AnalysisProps) {
   const [categories, setCategories] = useState<string[]>([]);
   return (
     <section className="cashflow" aria-label="Simulation history">
+      <Health
+        revision={revision}
+        load={load}
+        locked={busy}
+        jump={(p) => {
+          setPeriod(String(p));
+          setCategory("");
+          if (timeline.current) {
+            timeline.current.open = true;
+            timeline.current.querySelector("summary")?.focus();
+          }
+          void read(0, String(p), "");
+        }}
+      />
       <details
+        ref={timeline}
         onToggle={(e) => {
           if (e.currentTarget.open && !page && !busy && !error) void read(0);
         }}

@@ -331,6 +331,13 @@ for (const theme of ["light", "dark"] as const) {
             .getByRole("button", { name: "Open session" })
             .click();
           await expect(button("Record the unpaid bill")).toBeVisible();
+          await page
+            .locator("summary")
+            .filter({ hasText: "Financial Health" })
+            .press("Enter");
+          await expect(
+            page.getByText(/Complete a full decision cycle/),
+          ).toBeVisible();
           await audit(page);
           await button("Record the unpaid bill").press("Enter");
           await button("Confirm decision").press("Enter");
@@ -340,6 +347,9 @@ for (const theme of ["light", "dark"] as const) {
           await expect(
             page.getByText(/Outstanding event obligation/),
           ).toBeVisible();
+          await expect(
+            page.getByRole("region", { name: "Simulation history" }),
+          ).toHaveCount(1);
           await page
             .getByText("Decision Timeline", { exact: true })
             .press("Enter");
@@ -353,6 +363,18 @@ for (const theme of ["light", "dark"] as const) {
           await audit(page);
         }
         await expect(page.getByText("Last saved month")).toBeVisible();
+        await page
+          .locator("summary")
+          .filter({ hasText: "Financial Health" })
+          .press("Enter");
+        await expect(page.getByText("Component evidence")).toBeVisible();
+        await page
+          .locator("summary")
+          .filter({ hasText: "Debt management ·" })
+          .press("Enter");
+        await audit(page);
+        await button("View period 1 activity").press("Enter");
+        await expect(page.getByLabel("Period number")).toHaveValue("1");
         await page.goto("/profile");
         await other.goto("/simulation/new");
         await expect(

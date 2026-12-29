@@ -1,5 +1,15 @@
 # Technical architecture
 
+## Phase 5.9 integrated health and evaluation
+
+GET /api/v1/account/simulations/{simulation}/health uses the timeline verification transaction. Optional revision guards the loaded workspace. The response contains latest plus a page of completed periods descending, with exclusive before and limit 1–60. Each carries cursor, digest, revision, simulated closing boundary, version, classification, assessed weight, missing components, component inputs and explanations. Full validation runs before pagination. Derived views never post or mutate. Opening or partial-period processing without close cannot append a score.
+
+The integrated-health-v1 mapping covers original monthly engines v3–v7. Keep this evaluator available when adding future engine versions. Earlier engines and inherited branch histories return an explicit reason for unavailable scoring. V3–4 have no savings evidence. V5 adds savings, v6 adds servicing and v7 adds recovery. The older medical health-v1 API retains its own scoring basis.
+
+A future verified evidence provider must supply the same component contract (bounded Decimal fraction or None, structured inputs and basis) bound to owner, session, book, closing cursor and evidence version. Until a new approved model admits that source the investment and fraud slots always return missing. The decision evaluator separates observed deltas, interest postings and recovery at close from educational text. It makes no counterfactual claims.
+
+The client loads panels on demand and discards local results when the session or revision changes. Score evidence opens the same period in Decision Timeline. Historical options remain frozen. The latest closed recovery label is a separate current annotation.
+
 ## Phase 5.8 verified timeline
 
 The authenticated session GET /timeline accepts revision, period, category, entry UUID, offset and limit (1–60). Read under the existing workspace, owner and book locks. Verify the entire journal, projections and every checkpoint digest before deriving entries. Revision mismatch returns 409. Filter before paging. Entry identity is UUIDv5 in the session namespace over timeline-v1, checkpoint revision and stable emission sequence. A branch starts at its fork checkpoint. Simulated monthly dates use exclusive closing boundaries. Manual decisions use the current date.

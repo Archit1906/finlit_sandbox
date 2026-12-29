@@ -58,6 +58,37 @@ def comparison(previous, current, immediate):
             for k, v in old.items() if k in new]
 
 
+def evaluate(changes, transactions, recovery=None):
+    facts, lessons = [], []
+    labels = {r["name"]: D(r["change"]) for r in changes}
+    for name, delta in labels.items():
+        if delta:
+            verb = "increased" if delta > 0 else "decreased"
+            facts.append(f"{name} {verb} by ₹{inr(abs(delta))}.")
+    for t in transactions:
+        if t["kind"] == "interest_accrual":
+            facts.append(f"Interest accrued ₹{t['amount']}.")
+        if t["kind"] == "borrowing":
+            lessons.append("Borrowing adds an equal cash inflow and liability. Spending the proceeds reduces assets.")
+        if t["kind"] == "interest_payment":
+            lessons.append("Paying accrued interest settles a payable. Its expense was recognized earlier.")
+    if labels:
+        liquidity = labels["Available bank"] + labels["Emergency"]
+        facts.append(f"Change in liquid cash ₹{inr(liquidity)}.")
+        if labels["Goal allocations"] < 0:
+            lessons.append("A release reduces the amount earmarked for a goal.")
+        if labels["Essential obligations"] > 0:
+            lessons.append("Unpaid essentials take priority over future optional spending.")
+        if labels["Emergency"] < 0:
+            lessons.append("A lower emergency balance leaves less cash available for another shock.")
+    if recovery:
+        facts.append(f"Recovery at close · {recovery['status']}.")
+        lessons.append("Immediate payment and financial recovery are separate milestones.")
+    if not facts:
+        facts.append("No immediate change to the recorded financial balances.")
+    return dict(facts=facts, lessons=lessons)
+
+
 def instruction(entry):
     cmd = entry.command
     return dict(id=str(cmd.key), kind=cmd.kind, amount=getattr(cmd, "amount", None),
@@ -85,6 +116,9 @@ def entries(header, rows, journal):
 
         def add(category, title, description, refs=None, **details):
             nonlocal sequence
+            if details.get("comparison") or any(t["kind"]=="interest_accrual" for t in refs or []):
+                at_close = next((r for r in s.get("recovery",[]) if r["id"]==details.get("decision_id")), None)
+                details["evaluation"] = evaluate(details.get("comparison",[]), refs or [], at_close)
             result.append(dict(id=str(uuid5(header["id"], f"timeline-v1/{rev}/{sequence}")),
                                simulation=str(header["id"]), date=date, period=period, revision=rev,
                                sequence=sequence, category=category, title=title, description=description,
@@ -107,10 +141,18 @@ def entries(header, rows, journal):
             add("savings" if action=="move" else "debt", label, detail, effects,
                 comparison=comparison(previous, s, False), decision_id=cmd["key"], status="resolved")
         if monthly and not decision:
+            # Enrich existing entries without shifting stable sequence numbers.
+            carried = {line["posting"]: line for line in statement["expenses"]
+                       if line["due_period"] < period and D(line["paid"])}
             for tx in effects:
                 kind = tx["kind"]
+                title, detail = kind.replace("_"," ").capitalize(), f"₹{tx['amount']}"
+                if tx["id"] in carried:
+                    line = carried[tx["id"]]
+                    title = line["name"]+" · payment on earlier obligation"
+                    detail = f"Paid ₹{line['paid']} · Remaining ₹{line['unpaid']}"
                 add("debt" if kind in ("principal_repayment","interest_payment","interest_accrual") else "cash",
-                    kind.replace("_"," ").capitalize(), f"₹{tx['amount']}", [tx])
+                    title, detail, [tx])
             for a in s.get("debt", {}).get("accounts", []):
                 if D(a["due"]):
                     add("debt", a["name"]+" · payment shortfall", f"₹{a['due']} still due · {a['id']}")

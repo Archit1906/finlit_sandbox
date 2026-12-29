@@ -146,3 +146,15 @@
 .cashflow .action {
   min-height: 44px;
 }
+
+.score-bars {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.cashflow .score-bars > div {
+  padding-block: 10px;
+  border-block-start: 1px solid var(--border);
+}
