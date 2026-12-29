@@ -1,4 +1,5 @@
 import { get, post } from "@/lib/api";
+import { Activity } from "./activity";
 import { Monthly, type MonthlyChange, type MonthlyData } from "./monthly";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -316,6 +317,11 @@ export function Timelines() {
                 {detail.revision}
               </p>
               <SessionClock detail={detail} />
+              <Activity
+                key={`${detail.id}:${detail.revision}`}
+                revision={detail.revision}
+                load={(suffix) => call(`/${detail.id}${suffix}`)}
+              />
               {notice && <p role="alert">{notice}</p>}
               {detail.checkpoint.assumptions && detail.checkpoint.clock ? (
                 <Monthly

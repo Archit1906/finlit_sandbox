@@ -1,5 +1,11 @@
 # Technical architecture
 
+## Phase 5.8 verified timeline
+
+The authenticated session GET /timeline accepts revision, period, category, entry UUID, offset and limit (1–60). Read under the existing workspace, owner and book locks. Verify the entire journal, projections and every checkpoint digest before deriving entries. Revision mismatch returns 409. Filter before paging. Entry identity is UUIDv5 in the session namespace over timeline-v1, checkpoint revision and stable emission sequence. A branch starts at its fork checkpoint. Simulated monthly dates use exclusive closing boundaries. Manual decisions use the current date.
+
+Crisis comparisons start at the pending checkpoint. Undo the verified automatic deposit suffix on a copy of closing allocations, reconcile settled assets and exclude those instructions from immediate effects. Current recovery is labeled separately from historic options. No writes or new database tables.
+
 ## Phase 5.7 interrupted periods
 
 POST to the existing account simulations collection with action `create_events` for life-session-v7. Ordinary `create` retains life-session-v6. Both use debt-v1. The monthly GET preview simulates the next ledger entries and PCG64 state without persisting either. The workspace renders verified options and sends only the choice plus concurrency and confirmation fields.

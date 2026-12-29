@@ -340,6 +340,17 @@ for (const theme of ["light", "dark"] as const) {
           await expect(
             page.getByText(/Outstanding event obligation/),
           ).toBeVisible();
+          await page
+            .getByText("Decision Timeline", { exact: true })
+            .press("Enter");
+          await page.getByLabel("Activity category").selectOption("decision");
+          await button("Show activity").click();
+          await page
+            .locator("summary")
+            .filter({ hasText: "· resolved" })
+            .press("Enter");
+          await expect(page.getByText("Immediate impact · INR")).toBeVisible();
+          await audit(page);
         }
         await expect(page.getByText("Last saved month")).toBeVisible();
         await page.goto("/profile");

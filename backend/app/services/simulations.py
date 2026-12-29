@@ -68,7 +68,7 @@ class Timeline:
             conflict("Uncheckpointed ledger change.")
         return evidence, state
 
-    def verified(self, header, through=None, *, history=None, batch=None, movements=None):
+    def verified(self, header, through=None, *, history=None, batch=None, movements=None, verified_rows=None):
         rows = repo.history(self.db, header["id"], through)
         if not rows or (through is not None and rows[-1]["revision"] != through):
             conflict("Checkpoint unavailable.")
@@ -116,6 +116,8 @@ class Timeline:
                 previous = snapshot
         except (ValueError, TypeError, LookupError, ArithmeticError) as exc:
             raise HTTPException(409, "Cannot reproduce checkpoint.") from exc
+        if verified_rows is not None:
+            verified_rows.extend(rows)
         if batch is not None:
             batch.update(state=state, journal=journal)
         return rows[-1]
@@ -299,3 +301,17 @@ def read(request, response, simulation, through=None):
 def mutate(request, response, command, simulation=None):
     with authorized(request) as (db, actor):
         return Timeline(db, actor, Credentials(request, response)).execute(simulation, command)
+
+
+def analysis(request, response, simulation, revision, project, **filters):
+    with authorized(request) as (db, actor):
+        timeline = Timeline(db, actor, Credentials(request, response))
+        header = timeline.header(simulation)
+        rows, batch = [], {}
+        latest = timeline.verified(header, verified_rows=rows, batch=batch)
+        if revision is not None and revision != latest["revision"]:
+            conflict("Session changed. Reopen the saved simulation.")
+        try:
+            return project(header, rows, batch["state"].entries, **filters)
+        except (ValueError, ArithmeticError, LookupError) as exc:
+            raise HTTPException(409, "Analysis could not be verified.") from exc

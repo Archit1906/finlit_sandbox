@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 5.8 decision timeline
+
+[Implementation evidence](PHASE_5_8_IMPLEMENTATION_REPORT.md) covers authenticated session history for 9.1 and consequences for 6.2. Historical evidence varies by engine. No product status or priority changes.
+
 ## Phase 5.7 dynamic events
 
 [Scoped evidence and limitations](PHASE_5_7_IMPLEMENTATION_REPORT.md) for 6.1, 6.2 and 6.6 covers the eight-scenario catalog, confirmed decisions and recovery milestones in opt-in v7 sessions. The inventory keeps prior product statuses and all 46 P0, 30 P1 and 14 P2 assignments. No full-feature promotions or retired IDs restored. Stop before 5.8.
