@@ -133,6 +133,9 @@ def close_manual(previous, money, plan):
         from app.schemas.simulations import DebtMonthCheckpoint
         data["transactions"] = []
         model = DebtMonthCheckpoint
+        if "recovery" in data:
+            from app.schemas.simulations import EventCheckpoint
+            model = EventCheckpoint
     return model.model_validate(data).model_dump(mode="json")
 
 
@@ -174,6 +177,7 @@ def schedule(previous, month, receipt):
     liability = -Decimal(receipt["debt"]["liabilities"]) if "debt" in receipt else balance(previous,"principal")
     refresh(funds, receipt["end"], month.available, balance(previous,"held"), liability)
     change = Decimal(receipt["net"]) - Decimal(receipt.get("scheduled_paid", "0"))
-    if Decimal(funds["settled"]) != Decimal(previous["funds"]["settled"]) + change:
+    change += Decimal(receipt.get("event_financing", "0"))
+    if Decimal(funds["settled"]) != Decimal(receipt.get("settlement_opening", previous["funds"]["settled"])) + change:
         raise ValueError("Unreconciled monthly assets")
     receipt.update(funds=funds, budget=budgets.compare(previous["budget"], month, receipt, transfers))

@@ -1,5 +1,26 @@
 # Simulation rules for review
 
+## Phase 5.7 recovery-v1
+
+V7 verifies the opening checkpoint and calendar, pays eligible income, then essential arrears and charges including recurring bills, debt interest and authorized installments, then affordable optional charges. Each expense stays in its original class. Events precede scheduled savings, budget comparison, recovery evaluation, reconciliation and close.
+
+events-v1 consumes one PCG64 word per period from the saved state. Take floor(word × 20 / 2⁶⁴). Slots 0–11 are quiet. Each other slot has a fictional 5% weight. No redraw on ineligibility, preview or retry.
+
+| Slot | Scenario | Effect in virtual INR |
+| --- | --- | --- |
+| 12 | Medical | 35,000 |
+| 13 | Vehicle | 20,000 |
+| 14 | Housing | 15,000 |
+| 15 | Family | 8,000 |
+| 16 | Technology | 12,000 |
+| 17 | Education | 6,000 |
+| 18 | Income interruption | Next period only, pay 75% of base with ordinary proration. Quiet if already reduced, zero base or no next period |
+| 19 | Refund | Add 3,000 to cash and surplus, separate from earned income |
+
+Slots 12–17 require confirmation. Pay up to the cost from one chosen positive source, defer the bill, or explicitly borrow the full cost if a contract slot is available. A reserve or earmark release posts to bank first. Borrowing uses 12% nominal over 12 months with automatic installments starting next period. Event costs reduce eligible surplus even when financed. Unpaid amounts enter the essential queue once and block scheduled deposits. Cash-basis obligations remain separate from principal and interest.
+
+At close, reconcile payments by event source. Report unpaid bills first, then outstanding linked borrowing. Immediate settlement alone does not establish recovery. Restore emergency cash to the pre-release level, clear required dues and linked debt, and reach a later quiet or refund period without an income cut and with nonnegative cash flow after debt payments. Freeze the first qualifying milestone. An interruption records the actual lost income in its affected period. Recovery is educational and has no score.
+
 ## Phase 5.6 debt-v1
 
 For v6 onward, opening debt stays unscheduled at zero accrual until explicitly assigned. Assignment partitions principal without cash. Borrowing creates available INR and equal principal. Manual commands require confirmation and a running or paused session. Apply payments to interest before principal and clear oldest scheduled claims first. Amounts already due are never added to liabilities again.

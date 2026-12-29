@@ -4,10 +4,10 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.engines import clock, debt, savings, simulations as engine
+from app.engines import clock, debt, events, savings, simulations as engine
 from app.repositories import profiles as profile_repo, simulations as repo
 from app.schemas.ledger import BookSpec
-from app.schemas.simulations import Advance, Financial, Complete, Create, Fork, Move, Require, parse
+from app.schemas.simulations import Advance, Financial, Complete, Create, Fork, Move, Require, Resolve, parse
 from app.services import profiles
 from app.services.access import Credentials, authorized, require_owned
 from app.services.ledger import Ledger, conflict, replay, verify
@@ -42,7 +42,7 @@ class Timeline:
 
     def header(self, simulation):
         row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
-        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.SAVINGS, engine.VERSIONS):
+        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.SAVINGS, engine.VERSIONS, engine.EVENTS):
             conflict("This simulation requires another engine or input version.")
         return row
 
@@ -96,13 +96,14 @@ class Timeline:
                     if state.entries[cmd.ledger_cursor].command != plan[0]:
                         conflict("Transfer differs from journal.")
                     snapshot = savings.close_manual(previous, money, plan)
-                elif isinstance(cmd, Advance):
-                    plan = engine.calculate(header, previous, cmd.revision, cmd.ledger_cursor)
+                elif isinstance(cmd, (Advance, Resolve)):
+                    plan = (events.resume(header,previous,cmd) if isinstance(cmd,Resolve)
+                            else engine.calculate(header, previous, cmd.revision, cmd.ledger_cursor))
                     actual = state.entries[cmd.ledger_cursor:cursor]
                     if [entry.command for entry in actual] != plan[0].entries:
                         conflict("Payment history differs from frozen assumptions.")
                     snapshot = engine.close_month(previous, cmd, money, plan)
-                    if history is not None:
+                    if history is not None and not snapshot.get("pending"):
                         history.append(statement(header, row))
                 else:
                     snapshot = engine.project(header, cmd, money, previous, origin)
@@ -148,7 +149,7 @@ class Timeline:
         simulation = uuid4()
         repo.create(self.db, dict(id=simulation, user_id=self.user, owner_digest=self.owner,
                     book_id=book, profile_id=command.profile_id, profile_version=command.profile_version,
-                    start_date=command.start_date, versions=engine.VERSIONS, seed=token_hex(16),
+                    start_date=command.start_date, versions=engine.EVENTS if command.action=="create_events" else engine.VERSIONS, seed=token_hex(16),
                     parent_id=None, fork_checkpoint=None, original_decision=None, original_choice=None,
                     alternative=None))
         return self.save(self.header(simulation), command)
@@ -198,7 +199,8 @@ class Timeline:
 
     def advance(self, header, previous, command, state, journal):
         try:
-            plan = engine.calculate(header, previous["snapshot"], command.revision, command.ledger_cursor)
+            plan = (events.resume(header,previous["snapshot"],command) if isinstance(command,Resolve)
+                    else engine.calculate(header, previous["snapshot"], command.revision, command.ledger_cursor))
             self.ledger.append_month(header["book_id"], header["purpose"], state, plan[0].entries)
             for entry in plan[0].entries:
                 journal = engine.fingerprint([journal, entry.model_dump(mode="json")])
@@ -214,10 +216,10 @@ class Timeline:
         prior = repo.prior(self.db, self.user, command.key)
         if prior:
             require_owned(prior["owner_digest"] == self.owner)
-            target = {"create": None, "fork": prior["parent_id"]}.get(prior["command"]["action"], prior["id"])
+            target = {"create": None, "create_events": None, "fork": prior["parent_id"]}.get(prior["command"]["action"], prior["id"])
             if target != simulation or prior["command"] != command.model_dump(mode="json"):
                 conflict("Simulation command key already used.")
-            if isinstance(command, Advance):
+            if isinstance(command, (Advance, Resolve)):
                 header = self.header(simulation)
                 return statement(header, self.verified(header, prior["revision"]))
             return dict(id=prior["id"], revision=prior["revision"])
@@ -228,11 +230,13 @@ class Timeline:
         previous = self.verified(header, batch=batch)
         if previous["revision"] != command.revision:
             conflict("Session changed. Reload the latest checkpoint before retrying.")
+        if previous["snapshot"].get("pending") and not isinstance(command, Resolve):
+            conflict("Resolve the pending life event first.")
         if isinstance(command, Financial):
             return self.finance(header, previous, command, **batch)
         if isinstance(command, Move):
             return self.move(header, previous, command, **batch)
-        if isinstance(command, Advance):
+        if isinstance(command, (Advance, Resolve)):
             return self.advance(header, previous, command, **batch)
         if isinstance(command, Fork):
             return self.fork(header, command)
@@ -244,6 +248,9 @@ class Timeline:
 
 
 def statement(header, row):
+    if row["snapshot"].get("pending"):
+        return dict(id=header["id"],revision=row["revision"],digest=row["digest"],
+                    ledger_cursor=row["snapshot"]["ledger_cursor"],pending=row["snapshot"]["pending"])
     return dict(id=header["id"], revision=row["revision"], digest=row["digest"],
                 ledger_cursor=row["snapshot"]["ledger_cursor"], month=row["snapshot"]["month"])
 

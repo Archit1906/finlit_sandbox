@@ -1,5 +1,11 @@
 # Technical architecture
 
+## Phase 5.7 interrupted periods
+
+POST to the existing account simulations collection with action `create_events` for life-session-v7. Ordinary `create` retains life-session-v6. Both use debt-v1. The monthly GET preview simulates the next ledger entries and PCG64 state without persisting either. The workspace renders verified options and sends only the choice plus concurrency and confirmation fields.
+
+An advance returns a closed statement or a pending receipt. The latter commits income through discretionary spending, freezes the event_decision stage and updates the journal cursor without closing the clock. A pending timeline rejects unrelated commands. POST `resolve_event` with the decision UUID, option key, confirmation, revision, ledger cursor and unique command key. Verified replay reconstructs the saved stage and option set. The continuation posts only the selected effects and remaining transfers. It rechecks cash, allocations and liabilities, then appends the decision and one closed statement atomically. Old receipts remain replayable by command key. The months endpoint excludes unfinished statements. Event resolutions do not use the legacy choose/fork path.
+
 ## Phase 5.6 debt commands
 
 V6 pins servicing-v1, debt-v1, liabilities-v1 and checkpoint-v6. Existing account simulation POST supports loan, card, purchase, repay and close_card. Each requires confirmation, revision, key and ledger cursor. GET /emi under the owned simulation returns a hypothetical schedule. Current debt and open-period activity are in detail. Closed activity remains in /months. The ordered expense settlement calls debt service before the discretionary class. Replay compares each generated command with exactly its journal slice and reconciles aggregate principal and interest payable. Old engine shapes and the existing interest expense posting remain unchanged.

@@ -108,6 +108,7 @@ type Change =
 export function Timelines() {
   const [profiles, setProfiles] = useState<Directory | null>();
   const [profileId, setProfileId] = useState("");
+  const [events, setEvents] = useState(false);
   const [date, setDate] = useState("");
   const [page, setPage] = useState<Page>();
   const [detail, setDetail] = useState<Detail>();
@@ -200,7 +201,7 @@ export function Timelines() {
       let body: Change;
       if (opening && profile) {
         body = {
-          action,
+          action: events ? "create_events" : action,
           profile_id: profile.id,
           profile_version: profile.version,
           start_date: date,
@@ -289,6 +290,14 @@ export function Timelines() {
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                 />
+                <label className="hub-check">
+                  <input
+                    type="checkbox"
+                    checked={events}
+                    onChange={(e) => setEvents(e.target.checked)}
+                  />
+                  Enable dynamic life events
+                </label>
                 <Button disabled={!date} onClick={() => save("create")}>
                   Create session
                 </Button>
@@ -345,11 +354,12 @@ export function Timelines() {
                     {next[0].toUpperCase() + next.slice(1)} session
                   </Button>
                 )}
-                {detail.checkpoint.pending_decision?.options.map((option) => (
-                  <Button key={option} onClick={() => save("choose", option)}>
-                    Choose {option.replaceAll("_", " ")}
-                  </Button>
-                ))}
+                {!detail.checkpoint.pending &&
+                  detail.checkpoint.pending_decision?.options.map((option) => (
+                    <Button key={option} onClick={() => save("choose", option)}>
+                      Choose {option.replaceAll("_", " ")}
+                    </Button>
+                  ))}
                 {["created", "ready", "paused", "completed"].includes(
                   detail.state,
                 ) && (

@@ -32,10 +32,10 @@ class Month:
     index: Decimal
     entries: list[Cash | CashTransfer] = field(default_factory=list)
 
-    def payable(self, raw, indexed=False):
+    def payable(self, raw, indexed=False, factor=Decimal(1)):
         base = Decimal(money.validate_python(raw))
         with localcontext(Context(prec=PRECISION, rounding=ROUND_HALF_EVEN)):
-            numerator = base * (self.index if indexed else 1) * self.actual_days
+            numerator = base * factor * (self.index if indexed else 1) * self.actual_days
             return ledger.checked((numerator / self.full_days).quantize(ledger.CENT), "INR")
 
     def post(self, kind, source, value):
@@ -74,7 +74,8 @@ def process(header, snapshot, revision, cursor, expenses, checkpoint_type=ClockC
     month = open_month(header, snapshot, revision, cursor, checkpoint_type)
     opening = month.available
     base = header["setup"]["income"]
-    income = month.payable(base)
+    reduced = snapshot.get("reduced_period") == month.plan.closing.completed_periods
+    income = month.payable(base, factor=Decimal("0.75") if reduced else Decimal(1))
     receipt = dict(period=month.plan.closing.completed_periods,
                    start=month.plan.opening.current_date.isoformat(),
                    end=month.plan.closing.current_date.isoformat(),
@@ -83,6 +84,8 @@ def process(header, snapshot, revision, cursor, expenses, checkpoint_type=ClockC
                    income=inr(income), income_base=base, income_type=snapshot.get("income_type", "other"),
                    income_key=month.post("income", "profile", income),
                    cumulative_income=inr(Decimal(snapshot.get("cumulative_income", "0")) + income))
+    if "recovery" in snapshot:
+        receipt["income_loss"] = inr(month.payable(base)-income)
     result = expenses(header["setup"], snapshot, month)
     servicing = Decimal(result.get("scheduled_paid", "0"))
     if opening + income - Decimal(result["paid"]) - servicing != month.available:

@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.engines import debt
 from app.schemas.planning import Amount
 from app.schemas.simulations import (
-    DebtCommand, DebtStatement,
+    DecisionPreview, EventStatement, PendingReceipt, Resolve, DebtCommand, DebtStatement,
     Advance, BudgetCommand, BudgetStatement, Choose, Configure, Control, Create, Detail, Fork, GoalPlan,
     MonthlyReceipt, Move, Movement, Page, Receipt, ReservePlan, SavingsStatement, Statement,
 )
@@ -42,13 +42,13 @@ def detail(request: Request, response: Response, simulation: UUID,
 
 @router.post("/{simulation}")
 def update(request: Request, response: Response, simulation: UUID,
-           command: DebtCommand | Control | Choose | Fork | Configure | BudgetCommand | GoalPlan | ReservePlan | Move | Advance) -> MonthlyReceipt | Receipt:
+           command: Resolve | DebtCommand | Control | Choose | Fork | Configure | BudgetCommand | GoalPlan | ReservePlan | Move | Advance) -> PendingReceipt | MonthlyReceipt | Receipt:
     return simulations.mutate(request, response, command, simulation)
 
 
 @router.get("/{simulation}/preview")
 def preview(request: Request, response: Response, simulation: UUID,
-            revision: int = Query(ge=0, le=9223372036854775806)) -> DebtStatement | SavingsStatement | BudgetStatement | Statement:
+            revision: int = Query(ge=0, le=9223372036854775806)) -> DecisionPreview | EventStatement | DebtStatement | SavingsStatement | BudgetStatement | Statement:
     return simulations.preview(request, response, simulation, revision)
 
 

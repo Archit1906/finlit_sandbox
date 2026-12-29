@@ -2,6 +2,12 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Virtual loans and life events
+
+In [Saved Simulations](http://127.0.0.1:3000/saved-simulations), create a session from a saved profile. Select **Enable dynamic life events** for the new v7 scenario, or leave it clear for v6 debt practice. Prepare and start the session. Open **Loans and credit cards** to preview installments, assign existing debt or confirm a new virtual transaction.
+
+Use **Review next month** to inspect a fixed draw. If the month pauses, reopen that session to review the same options and confirm one. Recording the unpaid bill requires no loan. Review the last saved month or statement history for consequences and recovery. All rates, probabilities and funds are fictional. [Evidence and limitations](docs/PHASE_5_7_IMPLEMENTATION_REPORT.md).
+
 ## Simulation budgets and savings
 
 Sign in, open [Saved Simulations](http://127.0.0.1:3000/saved-simulations) and create a life session with a saved profile. Existing sessions stay on their original engine. New sessions use the current budget and savings model.

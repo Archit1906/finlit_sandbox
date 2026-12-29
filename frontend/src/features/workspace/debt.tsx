@@ -170,7 +170,7 @@ export function Debt({ book, cursor, enabled, submit, load }: Props) {
       amount = str("amount");
     setError("");
     setReview(undefined);
-    if (form.name === "loan") {
+    if (form.getAttribute("name") === "loan") {
       const draft: Terms = {
         action: "loan",
         category: str("category"),
@@ -195,7 +195,7 @@ export function Debt({ book, cursor, enabled, submit, load }: Props) {
       } finally {
         setBusy(false);
       }
-    } else if (form.name === "card") {
+    } else if (form.getAttribute("name") === "card") {
       const draft: Draft = {
         action: "card",
         name: str("name"),
@@ -210,7 +210,7 @@ export function Debt({ book, cursor, enabled, submit, load }: Props) {
         description: `Open ${draft.name} with ₹${draft.limit} limit and ${annual}% annual interest. Minimum ${draft.percent}% or ₹${draft.floor}, whichever is higher, capped at the balance. ${automatic ? "Authorize minimum payments." : "Manual payments only."}`,
       });
     } else if (contract) {
-      if (form.name === "purchase")
+      if (form.getAttribute("name") === "purchase")
         setReview({
           draft: {
             action: "purchase",
@@ -300,7 +300,7 @@ export function Debt({ book, cursor, enabled, submit, load }: Props) {
         principal only. New credit purchases first accrue next period. Dues are
         included in liabilities.
       </p>
-      {book.warnings.map((w) => (
+      {Array.from(new Set(book.warnings)).map((w) => (
         <p key={w}>
           <strong>Practice warning</strong> · {w}
         </p>

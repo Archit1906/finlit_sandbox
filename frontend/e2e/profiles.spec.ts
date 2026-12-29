@@ -24,7 +24,7 @@ for (const theme of ["light", "dark"] as const) {
     browser,
     baseURL,
   }) => {
-    test.setTimeout(120000);
+    test.setTimeout(180000);
     page.setDefaultTimeout(10000);
     const url = process.env.FINLIT_IDENTITY_TEST_DB;
     test.skip(!url, "Requires a disposable profile database");
@@ -236,7 +236,9 @@ for (const theme of ["light", "dark"] as const) {
         await expect(
           other.getByText("Saved · running · Revision 9"),
         ).toBeVisible();
-        await other.getByText("Income and expense history").click();
+        await other
+          .getByText("Income and expense history", { exact: true })
+          .click();
         await other
           .getByRole("button", { name: "Load monthly history" })
           .click();
@@ -280,6 +282,66 @@ for (const theme of ["light", "dark"] as const) {
         await button("Review next month").click();
         await expect(button("Advance Month")).toBeVisible();
         await audit(page);
+        await page
+          .getByText("Loans and credit cards", { exact: true })
+          .press("Enter");
+        await page.getByText("Loan and EMI calculator").press("Enter");
+        await page
+          .getByRole("combobox", { name: "Funding" })
+          .selectOption("borrow");
+        await page.getByLabel("Loan principal (₹)").fill("100");
+        await page.getByLabel("Annual loan rate (%)").fill("12");
+        await page.getByLabel("Tenure in months").fill("12");
+        await button("Preview loan").press("Enter");
+        await page
+          .getByText("Hypothetical amortization · full periods")
+          .press("Enter");
+        await audit(page);
+        await button("Confirm debt action").press("Enter");
+        await button("Commit transaction").press("Enter");
+        await expect(
+          page.getByText("Saved · running · Revision 11"),
+        ).toBeVisible();
+        await page.reload();
+        await page.getByText("Create a life session").press("Enter");
+        await page.getByLabel("Enable dynamic life events").check();
+        await page.getByLabel("Simulation start date").fill("2028-01-01");
+        await button("Create session").press("Enter");
+        await button("Prepare session").click();
+        await button("Start session").click();
+        await button("Review next month").click();
+        await expect(
+          page.getByRole("region", { name: "Life event", exact: true }),
+        ).toBeVisible();
+        await audit(page);
+        const interrupted = await page
+          .getByText(/This period will pause/)
+          .isVisible();
+        await button("Advance Month").click();
+        await button("Confirm month").click();
+        if (interrupted) {
+          await auditAfterDecision();
+        }
+        async function auditAfterDecision() {
+          await expect(button("Record the unpaid bill")).toBeVisible();
+          await page.reload();
+          await page
+            .locator(".hub-row")
+            .filter({ hasText: "decision required" })
+            .getByRole("button", { name: "Open session" })
+            .click();
+          await expect(button("Record the unpaid bill")).toBeVisible();
+          await audit(page);
+          await button("Record the unpaid bill").press("Enter");
+          await button("Confirm decision").press("Enter");
+          await page
+            .getByText(/Financial recovery · at period close/)
+            .press("Enter");
+          await expect(
+            page.getByText(/Outstanding event obligation/),
+          ).toBeVisible();
+        }
+        await expect(page.getByText("Last saved month")).toBeVisible();
         await page.goto("/profile");
         await other.goto("/simulation/new");
         await expect(
@@ -300,7 +362,7 @@ for (const theme of ["light", "dark"] as const) {
         await expect(
           page.getByText("Mira · v2", { exact: true }),
         ).toBeVisible();
-        await other.reload();
+        await other.reload({ timeout: 30000 });
         await expect(
           other.getByText(/Frozen account profile · Mira · v1/),
         ).toBeVisible();

@@ -144,7 +144,7 @@ class Ledger:
                     raise ValueError("Unsupported savings transfer")
             elif not isinstance(command, Cash) or command.kind not in (
                     "income", "essential_expense", "discretionary_expense", "card_purchase",
-                    "borrowing", "principal_repayment", "interest_accrual", "interest_payment"):
+                    "refund", "borrowing", "principal_repayment", "interest_accrual", "interest_payment"):
                 raise ValueError("Unsupported monthly entry")
             entry = state.post(command)
             repo.append(self.db, book_id, self.actor(), state, entry, fingerprint(command))

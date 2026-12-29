@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Phase 5.6 and 5.7 financial integration
+
+[Debt cases](PHASE_5_6_IMPLEMENTATION_REPORT.md) and [crisis continuation evidence](PHASE_5_7_IMPLEMENTATION_REPORT.md) cover seven numerical scenarios, 138 passing backend tests, restart, authenticated retries, rollback and migration preservation. Both production browser suites passed 42 cases initially and the two account journeys passed on targeted reruns per browser. The report records the selector correction, Firefox reload timeout, synthetic identity and performance limitations.
+
 ## Phase 5.4 and 5.5 financial integration
 
 [Budget tests](PHASE_5_4_IMPLEMENTATION_REPORT.md) and [savings checks](PHASE_5_5_IMPLEMENTATION_REPORT.md) include the five numerical cases, atomic rollback, same-key concurrency, over-allocation, arrears settlement, cross-owner denial, held cash, goal caps, archival and journal drift. Existing v3 data from af9dcc6 replayed and completed under its original model. No external identity-provider or manual assistive technology verification.

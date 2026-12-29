@@ -15,6 +15,7 @@ import {
 } from "./debt";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EventCard, type EventChange, type EventRecord } from "./events";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const categories = [
@@ -52,7 +53,8 @@ type Totals = {
   paid: string;
   skipped: string;
 };
-type Statement = Totals &
+type Statement = EventRecord &
+  Totals &
   DebtSummary & {
     budget?: Comparison;
     funds?: Funds;
@@ -88,6 +90,7 @@ type Statement = Totals &
   };
 type Receipt = { revision: number; month: Statement };
 export type MonthlyData = {
+  pending?: Statement | null;
   budget?: Budget;
   debt?: Book;
   funds?: Funds;
@@ -103,6 +106,7 @@ export type MonthlyData = {
   month: Statement | null;
 };
 export type MonthlyChange =
+  | EventChange
   | DebtChange
   | SavingsChange
   | BudgetChange
@@ -153,7 +157,8 @@ function Breakdown({ row }: { row: Statement }) {
           "New charges": row.scheduled,
           "Total actually paid": row.paid,
           "Surplus or deficit": row.net,
-          "Closing available": row.closing,
+          [row.stage ? "Available before decision" : "Closing available"]:
+            row.closing,
         }}
       />
       {row.funds && (
@@ -172,6 +177,7 @@ function Breakdown({ row }: { row: Statement }) {
         </>
       )}
       <DebtPeriod row={row} />
+      <EventCard row={row} />
       {row.budget && <ComparisonView plan={row.budget} />}
       {row.outstanding !== "0.00" && (
         <p>
@@ -434,6 +440,33 @@ export function Monthly(props: Props) {
   return (
     <section className="cashflow" aria-label="Monthly cash flow">
       <h3>Monthly cash flow</h3>
+      {data.pending !== undefined && (
+        <p>
+          Dynamic life events · Fictional draw each period. 60% quiet, 5% per
+          scenario. Ineligible draws stay quiet.
+        </p>
+      )}
+      {data.pending && (
+        <>
+          <p>
+            Period {data.pending.period} · Income ₹{data.pending.income} ·
+            Expenses paid ₹{data.pending.paid} · Available ₹
+            {data.pending.closing}
+          </p>
+          <EventCard
+            row={data.pending}
+            decide={(decision_id, choice) =>
+              submit({
+                action: "resolve_event",
+                decision_id,
+                choice,
+                confirmed: true,
+                ledger_cursor: cursor,
+              })
+            }
+          />
+        </>
+      )}
       <p>
         Virtual cash only.{" "}
         {data.debt
@@ -523,7 +556,9 @@ export function Monthly(props: Props) {
                 (preview.funds
                   ? `Scheduled transfers ₹${preview.scheduled_savings}. `
                   : "") +
-                "Closing available cash will be ₹" +
+                (preview.stage
+                  ? "Save these stages and pause before savings without advancing time. Available ₹"
+                  : "Closing available cash will be ₹") +
                 preview.closing +
                 ". This period cannot be undone."
               }

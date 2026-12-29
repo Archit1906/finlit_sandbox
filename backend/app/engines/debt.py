@@ -168,6 +168,8 @@ def manual(header, previous, cmd):
                                 amount=inr(amount),tick=period-1,revision=cmd.ledger_cursor+len(entries)))
 
     if cmd.action in ("loan","card"):
+        if "recovery" in previous and any(a["id"] == str(cmd.key) for a in book["accounts"]):
+            raise ValueError("Duplicate contract")
         a = add(book,cmd.key,cmd,period)
         if cmd.action == "loan":
             if cmd.funding == "borrow":
@@ -210,7 +212,11 @@ def close(previous, money, plan):
                 movements=[], transactions=book["activity"][len(previous["debt"]["activity"]):],
                 funds=deepcopy(previous["funds"]))
     reconcile(data,money)
-    return DebtMonthCheckpoint.model_validate(data).model_dump(mode="json")
+    model = DebtMonthCheckpoint
+    if "recovery" in data:
+        from app.schemas.simulations import EventCheckpoint
+        model = EventCheckpoint
+    return model.model_validate(data).model_dump(mode="json")
 
 
 def bill(book, month):

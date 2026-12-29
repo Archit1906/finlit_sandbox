@@ -14,7 +14,7 @@ Choice = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
 
 
 class Create(Input):
-    action: Literal["create"]
+    action: Literal["create","create_events"]
     key: UUID
     profile_id: UUID
     profile_version: int = Field(strict=True, ge=1, le=2147483647)
@@ -202,8 +202,16 @@ class CloseCard(Financial):
     contract: UUID
 
 
+class Resolve(Command):
+    action: Literal["resolve_event"]
+    ledger_cursor: Cursor
+    decision_id: UUID
+    choice: Choice
+    confirmed: bool = Field(strict=True)
+
+
 DebtCommand = Loan | Card | Purchase | Repayment | CloseCard
-parse = TypeAdapter(Annotated[DebtCommand | Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
+parse = TypeAdapter(Annotated[Resolve | DebtCommand | Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
 
 
 class Receipt(Input):
@@ -482,12 +490,51 @@ class DebtMonthCheckpoint(DebtCheckpoint):
     month: DebtStatement | None
 
 
+class EventStatement(DebtStatement):
+    event: dict
+    recovery: list[dict]
+    settlement_opening: Money
+    event_financing: Money
+    refund: Money
+    income_loss: Money
+
+
+class EventCheckpoint(DebtMonthCheckpoint):
+    month: EventStatement | None
+    pending: dict | None
+    recovery: list[dict]
+    reduced_period: int | None
+
+
+class DecisionPreview(Statement):
+    debt: DebtView
+    event: dict
+    stage: Literal["event_decision"]
+    settlement_opening: Money
+    refund: Money
+    income_loss: Money
+    event_financing: Money
+    financing: Money
+    principal_paid: Money
+    interest_paid: Money
+    accrued: Money
+    purchases: Money
+    scheduled_paid: Money
+    cash_surplus: str
+
+
+class PendingReceipt(Receipt):
+    digest: str
+    ledger_cursor: int
+    pending: dict
+
+
 class MonthlyReceipt(Receipt):
     digest: str
     ledger_cursor: int
-    month: DebtStatement | SavingsStatement | BudgetStatement | Statement
+    month: EventStatement | DebtStatement | SavingsStatement | BudgetStatement | Statement
 
 
 class Detail(Summary):
-    checkpoint: DebtMonthCheckpoint | SavingsCheckpoint | BudgetCheckpoint | MonthlyCheckpoint | ClockCheckpoint | Checkpoint
+    checkpoint: EventCheckpoint | DebtMonthCheckpoint | SavingsCheckpoint | BudgetCheckpoint | MonthlyCheckpoint | ClockCheckpoint | Checkpoint
     digest: str

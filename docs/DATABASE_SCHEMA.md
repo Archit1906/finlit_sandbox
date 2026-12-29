@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 5.7 persistence
+
+No schema migration beyond 0010_simulations. Existing immutable command and checkpoint JSON stores the catalog and draw versions, raw word as a decimal string, resulting random state, pending receipt, prior settled total, options, decision history, next reduced period and recovery milestones. Each negative bill uses a stable session/period UUID. The essential queue carries that source and original due period across settlements. Ledger entries, payment references, debt contracts and source allocations reconcile within the same transaction. Journal history remains authoritative. No change to existing profile, guest, practice or archived data.
+
 ## Phase 5.4 and 5.5 timeline storage
 
 Head 0010_simulations already provides immutable JSONB commands, versions, snapshots and unique user request keys. No new tables, migrations or backfills. The header query now also selects the frozen profile plan. Only v4 and v5 use that plan for budget seeding. Neither changes the hash input for older timelines.
