@@ -49,6 +49,7 @@ const targets = [
   ["events", "Events & recovery"],
   ["decisions", "Timeline"],
   ["health", "Health"],
+  ["portfolio", "Life portfolio"],
   ["marketplace", "Marketplace"],
   ["transactions", "Transactions"],
 ];
@@ -75,6 +76,7 @@ export function Navigation({ monthly }: { monthly: boolean }) {
               "controls",
               "decisions",
               "health",
+              "portfolio",
               "marketplace",
               "transactions",
             ].includes(id),

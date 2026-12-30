@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 6.3 portfolio foundations
+
+[Investment accounting](INVESTMENT_ACCOUNTING_SPECIFICATION.md) and [verification evidence](PHASE_6_3_IMPLEMENTATION_REPORT.md) cover 4.3. It remains In progress. v1–v7 have no investment execution, portfolio valuation or diversification score. 4.1 and 4.2 also remain In progress. See the [current test evidence](QUALITY_AUDIT.md).
+
 ## Phase 6.2 market references
 
 [Market data report](PHASE_6_2_IMPLEMENTATION_REPORT.md) covers deterministic references and fixture-only historical ingestion. 4.2 moves to In progress. No authorized historical feed is active.

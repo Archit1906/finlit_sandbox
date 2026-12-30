@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.3 private portfolio API
+
+GET /api/v1/account/simulations/{id}/portfolio?revision={revision} returns a single verified account status, book, engine, cursor, positions and newest transactions. For older history pass an exclusive before cursor and limit 1–60 (default 20). All six positions fit in the response. Unknown ownership returns 404, stale revision or inconsistent evidence returns 409. No POST handler. Current engines return unsupported, execution false, empty arrays and null financial metrics. Only the explicit test environment can resolve fixture rows. [Storage and future posting contract](INVESTMENT_ACCOUNTING_SPECIFICATION.md).
+
 ## Phase 6.2 data API
 
 GET /api/v1/catalogue/data returns mode and coverage metadata. GET /api/v1/catalogue/data/{instrument}?cutoff={aware timestamp}&days=30 returns synthetic observations and the latest eligible reference. GET /api/v1/account/simulations/{id}/observations/{instrument}?revision={revision}&days=30 verifies ownership, history and revision before deriving the cutoff. Each request covers 1–90 days. See [resolution policy](MARKET_DATA_ENGINE_SPECIFICATION.md).

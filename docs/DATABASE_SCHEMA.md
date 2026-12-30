@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 6.3 · 0011_investments
+
+[Account and journal constraints](INVESTMENT_ACCOUNTING_SPECIFICATION.md) add investment_accounts, investment_entries, a session reference index and integrity triggers. No backfill, seed, balance columns or account creation. Apply with Alembic upgrade head after a backup. Roll back code while retaining additive tables. If recovery is needed, restore the verified backup into a separate database and compare ownership, journal and checkpoint evidence before switching. Never drop live history.
+
 ## Phase 6.1 catalogue persistence
 
 No migration after 0010_simulations. The read-only repository in backend/app/repositories/catalogue.py validates the seeded revision tuple on import and stores current visibility separately as a frozen set of stable IDs. Hidden revisions remain addressable by exact public version and ID. Initial instruments have no effective-date restriction for educational browsing. A future release must keep previous resolutions and introduce a new version for changed terms. Catalogue startup never writes a database row.

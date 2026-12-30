@@ -372,6 +372,20 @@ for (const theme of ["light", "dark"] as const) {
         ).toHaveCount(0);
         expect(await overview.innerText()).toBe(snapshot);
         await market.locator("summary").first().press("Enter");
+        await go("Life portfolio");
+        const portfolio = page.locator("#life-portfolio");
+        await expect(portfolio).toContainText(
+          "Investment accounts are unavailable",
+        );
+        await expect(portfolio).toContainText("Valuation unavailable");
+        await expect(portfolio).toContainText(
+          "No integrated holdings recorded",
+        );
+        await expect(portfolio).not.toContainText("₹0");
+        await audit(page);
+        await button("Explore marketplace").press("Enter");
+        await expect(market).toHaveAttribute("open", "");
+        await market.locator("summary").first().press("Enter");
         await go("Cards & loans");
         await page.getByText("Open virtual credit card").press("Enter");
         await page.getByLabel("Card name").fill("Campus");
@@ -527,6 +541,33 @@ for (const theme of ["light", "dark"] as const) {
         await expect(market).toContainText("6 instruments · catalogue-v1");
         await expect(search).toHaveValue("");
         await market.getByLabel("Compare SIM-ARC").check();
+        await page.route(
+          "**/observations/edu-003?*",
+          async (route) => {
+            const response = await route.fetch();
+            const series = await response.json();
+            await route.fulfill({
+              response,
+              json: {
+                ...series,
+                latest: null,
+                status: "missing observation",
+                gaps: [series.cutoff.slice(0, 10)],
+                observations: [],
+              },
+            });
+          },
+          { times: 1 },
+        );
+        await market
+          .locator("summary")
+          .filter({ hasText: "SIM-ARC" })
+          .press("Enter");
+        await market
+          .getByRole("button", { name: "View synthetic data" })
+          .click();
+        await expect(market).toContainText("No eligible observation available");
+        await expect(market.getByRole("img")).toHaveCount(0);
         await expect(final).toHaveCount(0);
         await page
           .locator(".hub-row")

@@ -2,9 +2,13 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Market data and portfolio status
+
+Use Alembic through 0011_investments. In a saved life session choose **Marketplace**, expand a fictional instrument and choose **View synthetic data**. The last scheduled reference respects the simulation clock. These prices are educational and do not drive orders or net worth. Choose **Life portfolio** to check account availability. Existing engines cannot open investment accounts. No provider credentials are needed. See [market data](docs/MARKET_DATA_ENGINE_SPECIFICATION.md) and [accounting](docs/INVESTMENT_ACCOUNTING_SPECIFICATION.md).
+
 ## Investment marketplace
 
-Sign in and open a life session under [Saved Simulations](http://127.0.0.1:3000/saved-simulations). Choose **Marketplace**. Filter by asset class or search for a symbol such as SIM-GROVE. Expand a row to inspect fictional terms. Select **Compare** on two instruments, including across filters. Closing the panel or switching sessions clears comparison. No funding, quotes, trades or provider setup are involved. See the [catalogue report](docs/PHASE_6_1_IMPLEMENTATION_REPORT.md).
+Sign in and open a life session under [Saved Simulations](http://127.0.0.1:3000/saved-simulations). Choose **Marketplace**. Filter by asset class or search for a symbol such as SIM-GROVE. Expand a row to inspect fictional terms. Select **Compare** on two instruments, including across filters. Closing the panel or switching sessions clears comparison. No funding, trading or external provider setup is involved. See the [catalogue report](docs/PHASE_6_1_IMPLEMENTATION_REPORT.md).
 
 ## Simulation control centre
 

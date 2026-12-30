@@ -12,7 +12,8 @@ from app.schemas.simulations import (
     Advance, BudgetCommand, BudgetStatement, Choose, Configure, Control, Create, Detail, Fork, GoalPlan,
     MonthlyReceipt, Move, Movement, Page, Receipt, ReservePlan, SavingsStatement, Statement,
 )
-from app.services import simulations
+from app.schemas.investments import Portfolio
+from app.services import simulations, investments
 
 
 def storage():
@@ -124,3 +125,10 @@ def observations(request: Request, response: Response, simulation: UUID, instrum
         raise HTTPException(404, "Unknown instrument.")
     return simulations.analysis(request, response, simulation, revision,
                                 market_data.session_series, key=instrument, days=days)
+
+
+@router.get("/{simulation}/portfolio")
+def portfolio(request: Request, response: Response, simulation: UUID,
+              revision: int = Query(ge=0), before: int | None = Query(None, ge=1),
+              limit: int = Query(20, ge=1, le=60)) -> Portfolio:
+    return investments.portfolio(request, response, simulation, revision, before, limit)

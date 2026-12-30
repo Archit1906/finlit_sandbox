@@ -1,4 +1,5 @@
 import { get, post } from "@/lib/api";
+import { Portfolio } from "./portfolio";
 import { Marketplace } from "./marketplace";
 import { Navigation, Summary, JournalView, type Overview } from "./overview";
 import { Activity } from "./activity";
@@ -395,6 +396,11 @@ export function Timelines() {
                   </p>
                 </div>
               )}
+              <Portfolio
+                key={`portfolio:${detail.id}:${detail.revision}`}
+                revision={detail.revision}
+                load={(suffix) => call(`/${detail.id}${suffix}`)}
+              />
               <Marketplace
                 key={`market:${detail.id}:${detail.revision}`}
                 revision={detail.revision}

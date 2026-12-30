@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 6.3 fixture accounting
+
+[Investment accounting](INVESTMENT_ACCOUNTING_SPECIFICATION.md) defines approved FIFO, paise residual handling and reserved-unit conservation. These rules run on controlled fixtures only. No change to live engine versions, medical or practice journals, integrated-health-v1 or portfolio valuation.
+
 ## Phase 6.2 synthetic references
 
 [Approved calendar and price conventions](MARKET_DATA_ENGINE_SPECIFICATION.md) are display-only. No change to simulation state, life RNG, health evidence, ledger or independent practice.

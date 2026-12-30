@@ -1,5 +1,9 @@
 # Integrated investment architecture
 
+## Phase 6.3 implementation
+
+[Approved FIFO and fixture contracts](INVESTMENT_ACCOUNTING_SPECIFICATION.md) implement the accounting foundation. The service validates account ownership and ledger references. The test projection is separate from live posting rights. The earlier design below describes future integration where it goes beyond this boundary.
+
 ## Phase 6.2 implementation
 
 [Market data v1](MARKET_DATA_ENGINE_SPECIFICATION.md) supplies read-only synthetic references independently of the frozen catalogue and practice quotes. The historical provider is available only through validated internal imports. No trading, funding or valuation rights follow from a reference.

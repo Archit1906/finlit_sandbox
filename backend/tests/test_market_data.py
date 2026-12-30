@@ -120,3 +120,23 @@ def test_session_clock(app):
     c.post(path,json=advance(initial)).raise_for_status()
     assert c.get(url+"2").status_code == 409
     assert read(c,url+"3")["cutoff"] == at(31).isoformat()
+
+
+def test_configured_closure_and_bar():
+    data = fixture()
+    data["manifest"]["calendar"]["holidays"] = ["2028-01-04"]
+    assert resolve(approved(data).ingest(data),NAV,at(4,22),5).status=="closed"
+    data["manifest"]["instruments"] = ["edu-001"]
+    row = data["records"][0]
+    data["records"] = [row]
+    row.update(instrument="edu-001",kind="close",effective=at(3,15).replace(minute=30).isoformat(),
+               published=at(3,16).isoformat(),bar=dict(open="99.00",high="103.00",low="95.00",volume=100))
+    del row["checksum"]
+    row["checksum"] = fingerprint(row)
+    historical = approved(data).ingest(data)
+    assert resolve(historical,"edu-001",at(3,16),1).latest.bar.volume==100
+    row["bar"]["high"] = "100.00"
+    del row["checksum"]
+    row["checksum"] = fingerprint(row)
+    with pytest.raises(ValueError):
+        approved(data).ingest(data)

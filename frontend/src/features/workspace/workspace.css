@@ -266,3 +266,13 @@
   width: 100%;
   color: var(--information);
 }
+
+.position-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.hub .position-scroll th,
+.hub .position-scroll td {
+  padding: 8px;
+  border-block-end: 1px solid var(--border);
+}

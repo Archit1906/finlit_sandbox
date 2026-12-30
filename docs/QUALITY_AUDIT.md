@@ -1,5 +1,15 @@
 # FinLit Sandbox quality audit
 
+## Phase 6.2 and 6.3 evidence register
+
+| Feature | Status | Evidence | Remaining scope |
+|---|---|---|---|
+| 4.1 Marketplace | In progress | test_catalogue.py, profiles.spec.ts, session data retry and missing reference states | No investment execution |
+| 4.2 Historical data | In progress | test_market_data.py covers fictional vintages, corrections, closure, NAV timing, OHLCV, gaps and bounded queries | Licensed live-use data and durable ingestion |
+| 4.3 Portfolio | In progress | test_investments.py, test_simulations.py and profiles.spec.ts cover FIFO, reservations, ownership, branch books, empty states and rollback | Approved engine activation, actual holdings, execution and valuation |
+
+[Verification log](PHASE_6_3_IMPLEMENTATION_REPORT.md) records 220 backend passes, 10 frontend unit passes and 44 cases per browser. The Phase 5 feature audit remains a point-in-time record.
+
 ## Phase 6.1 marketplace
 
 [Checks and limitations](PHASE_6_1_IMPLEMENTATION_REPORT.md) include 193 backend passes, 10 frontend unit passes, 44 passes each on Edge and Firefox and disposable PostgreSQL migration recovery. Zero SQL during catalogue reads. No investment booking, provider or return model tested or enabled.

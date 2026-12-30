@@ -157,6 +157,9 @@ def test_decision_gate_and_fork(saved, app):
     branch = read(c, child)
     assert branch["parent_id"] == parent["id"] and branch["original_choice"] == "accept"
     assert branch["book_id"] != parent["book_id"]
+    for prefix, detail in ((path,parent),(child,branch)):
+        portfolio = read(c,prefix+f"/portfolio?revision={detail['revision']}")
+        assert portfolio["book"]==detail["book_id"] and portfolio["status"]=="unsupported"
     assert branch["checkpoint"]["decisions"][decision] == "decline"
     for field in ("versions", "seed", "random_state", "balances", "reservations", "obligations"):
         assert branch["checkpoint"][field] == pending["checkpoint"][field]
