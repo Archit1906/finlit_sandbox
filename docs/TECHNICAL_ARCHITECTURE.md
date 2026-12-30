@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.0 investment boundary
+
+[Investment architecture](INVESTMENT_ARCHITECTURE.md) defines ownership, version bundles and ledger reconciliation. [Proposed source evaluation](MARKET_DATA_SOURCE_EVALUATION.md) lists historical coverage and licensing gates. No external feed or execution.
+
 ## Phase 5.11 verification boundary
 
 The overview includes four recent score results for initial rendering. Further journal and analytics pages verify the selected history on demand. Response pagination does not bound the cost of replay. [Measurements and limitations](PHASE_5_FINAL_AUDIT.md#performance) include both the projection and full response.

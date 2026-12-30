@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 6.0 investment review
+
+[Baseline](PHASE_6_BASELINE_AUDIT.md) and [future contracts](INVESTMENT_ARCHITECTURE.md) cover 4.1–4.6. No status changes.
+
 ## Phase 5.11 integration audit
 
 [Final audit](PHASE_5_FINAL_AUDIT.md) · [Test log](PHASE_5_11_IMPLEMENTATION_REPORT.md) · [Per-feature evidence, gaps and next actions](PHASE_5_FEATURE_AUDIT.md). Local integration verified for the selected session workspace. No feature promotions. The 46 P0, 30 P1 and 14 P2 entries retain their priorities. Live sign-in and deployment checks remain open. Phase 6 awaits review.
