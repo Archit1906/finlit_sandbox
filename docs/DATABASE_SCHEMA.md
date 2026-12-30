@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 6.1 catalogue persistence
+
+No migration after 0010_simulations. The read-only repository in backend/app/repositories/catalogue.py validates the seeded revision tuple on import and stores current visibility separately as a frozen set of stable IDs. Hidden revisions remain addressable by exact public version and ID. Initial instruments have no effective-date restriction for educational browsing. A future release must keep previous resolutions and introduce a new version for changed terms. Catalogue startup never writes a database row.
+
 ## Phase 5.11 compatibility
 
 No dashboard migration. The [disposable upgrade and restore rehearsal](PHASE_5_FINAL_AUDIT.md#historical-compatibility-and-recovery) compared PostgreSQL catalogs and guest rows through 0010_simulations. Current session compatibility is checked separately by replaying pinned histories.

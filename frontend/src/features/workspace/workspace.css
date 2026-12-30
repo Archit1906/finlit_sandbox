@@ -208,3 +208,51 @@
   font-size: 1.25rem;
   color: var(--information);
 }
+
+.instrument-filter,
+.instrument-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+.instrument-filter {
+  align-items: center;
+}
+.instrument-filter .field {
+  flex: 1 1 14rem;
+}
+.instrument-row {
+  border-block-start: 1px solid var(--border);
+  padding-block: 8px;
+}
+.instrument-row details {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.instrument-row label,
+.instrument-row summary {
+  cursor: pointer;
+  padding-block: 12px;
+  min-height: 44px;
+}
+.instrument-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 16px;
+}
+.instrument-terms {
+  margin-block: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cashflow .instrument-terms div {
+  border-block-start: 1px solid var(--border);
+  padding-block: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px;
+}
+.instrument-terms dd {
+  margin: 0;
+  font-weight: 600;
+}

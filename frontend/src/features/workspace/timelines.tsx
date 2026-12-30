@@ -1,4 +1,5 @@
 import { get, post } from "@/lib/api";
+import { Marketplace } from "./marketplace";
 import { Navigation, Summary, JournalView, type Overview } from "./overview";
 import { Activity } from "./activity";
 import { Monthly, type MonthlyChange, type MonthlyData } from "./monthly";
@@ -394,6 +395,7 @@ export function Timelines() {
                   </p>
                 </div>
               )}
+              <Marketplace key={detail.id} />
               <JournalView
                 key={`journal:${detail.id}:${detail.revision}`}
                 revision={detail.revision}

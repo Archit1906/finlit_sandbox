@@ -2,6 +2,10 @@
 
 A financial education platform for simulated Indian household finances and paper trading. The guest workspace includes planning, a seven-day life exercise, synthetic stock practice, decision replay, a local mentor and a learning academy. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for tested scope and limitations.
 
+## Investment marketplace
+
+Sign in and open a life session under [Saved Simulations](http://127.0.0.1:3000/saved-simulations). Choose **Marketplace**. Filter by asset class or search for a symbol such as SIM-GROVE. Expand a row to inspect fictional terms. Select **Compare** on two instruments, including across filters. Closing the panel or switching sessions clears comparison. No funding, quotes, trades or provider setup are involved. See the [catalogue report](docs/PHASE_6_1_IMPLEMENTATION_REPORT.md).
+
 ## Simulation control centre
 
 Open [Saved Simulations](http://127.0.0.1:3000/saved-simulations) after signing in and select **Open session**. The overview identifies the frozen profile, simulation clock and current revision. Use the section buttons to review statements, transfers, debt, events and signed journal entries. Confirm a month only after checking the preview. If a request is interrupted, wait for the verified reload or reopen the session before acting again. Completed runs retain their final summary. The separate profile wallet and stock practice balances stay outside this view.

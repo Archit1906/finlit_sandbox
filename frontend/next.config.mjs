@@ -19,6 +19,10 @@ export default {
   async rewrites() {
     return [
       {
+        source: "/api/catalogue/:path*",
+        destination: `${api.replace(/\/$/, "")}/catalogue/:path*`,
+      },
+      {
         source: "/api/account/:path*",
         destination: `${api.replace(/\/$/, "")}/account/:path*`,
       },

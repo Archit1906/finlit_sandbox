@@ -1,5 +1,11 @@
 # Technical architecture
 
+## Phase 6.1 public instrument reads
+
+GET /api/v1/catalogue accepts category, q (up to 80 characters), offset (0–100000) and limit (1–50, default 20). Case-insensitive literal name or symbol search precedes pagination in release order. Results carry full typed terms for inline detail and comparison. GET /api/v1/catalogue/capabilities returns classes, version, mode and disabled execution and data flags. GET /api/v1/catalogue/{version}/{instrument_id} resolves an exact public revision or 404.
+
+Next forwards /api/catalogue through the existing API base. The selected session mounts a keyed disclosure. Opening loads public metadata with the shared cancellable query client. A list response supplies all comparison fields, avoiding per-row requests. Session switches discard selection. No user ID, book, amounts, checkpoint or context token is needed for catalogue queries. Private simulation loading still requires authenticated ownership. No financial command is exposed.
+
 ## Phase 6.0 investment boundary
 
 [Investment architecture](INVESTMENT_ARCHITECTURE.md) defines ownership, version bundles and ledger reconciliation. [Proposed source evaluation](MARKET_DATA_SOURCE_EVALUATION.md) lists historical coverage and licensing gates. No external feed or execution.

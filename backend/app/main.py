@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.api.catalogue import router as catalogue_router
 from app.api.profiles import router as profiles_router
 from app.api.account import router as account_router
 from app.api.health import router
@@ -66,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(ledger_router, prefix="/api/v1")
     api.include_router(wallets_router, prefix="/api/v1")
     api.include_router(simulations_router, prefix="/api/v1")
+    api.include_router(catalogue_router, prefix="/api/v1")
     api.include_router(market_router, prefix="/api/v1")
     api.include_router(planning_router, prefix="/api/v1")
 

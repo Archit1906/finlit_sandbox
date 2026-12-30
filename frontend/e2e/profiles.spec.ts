@@ -318,6 +318,47 @@ for (const theme of ["light", "dark"] as const) {
         const go = (name: string) =>
           navigation.getByRole("button", { name, exact: true }).press("Enter");
         await expect(overview).toContainText("life-session-v6");
+        const market = page.locator("#life-marketplace");
+        const snapshot = await overview.innerText();
+        await page.route("**/api/catalogue?*", (route) => route.abort(), {
+          times: 1,
+        });
+        await go("Marketplace");
+        await market
+          .getByRole("button", { name: "Retry catalogue" })
+          .press("Enter");
+        await expect(market).toContainText("6 instruments · catalogue-v1");
+        await expect(market).toContainText("Market data unavailable");
+        await market.getByLabel("Compare SIM-LOOM").press("Space");
+        const classes = market.getByLabel("Asset class");
+        await classes.selectOption("Mutual funds");
+        await expect(market).toContainText("1 instrument ·");
+        await market.getByLabel("Compare SIM-GROVE").check();
+        const comparison = market.getByRole("region", {
+          name: "Instrument comparison",
+        });
+        await expect(comparison).toContainText("₹500.00");
+        await expect(comparison).toContainText("SIM-LOOM");
+        await audit(page);
+        await button("Remove SIM-LOOM").click();
+        await button("Remove SIM-GROVE").click();
+        await classes.selectOption("Bonds");
+        await market
+          .locator("summary")
+          .filter({ hasText: "SIM-SPAN" })
+          .press("Enter");
+        await expect(market.getByText("7% annual")).toBeVisible();
+        const search = market.getByLabel("Symbol or instrument name");
+        await search.fill("Dunegrain");
+        await search.press("Enter");
+        await expect(market).toContainText("No matches");
+        await classes.selectOption("Gold-linked");
+        await expect(market).toContainText("SIM-DUNE");
+        await expect(
+          market.getByRole("button", { name: /buy|sell|deposit|start sip/i }),
+        ).toHaveCount(0);
+        expect(await overview.innerText()).toBe(snapshot);
+        await market.locator("summary").first().press("Enter");
         await go("Cards & loans");
         await page.getByText("Open virtual credit card").press("Enter");
         await page.getByLabel("Card name").fill("Campus");
@@ -469,6 +510,10 @@ for (const theme of ["light", "dark"] as const) {
         await button("View period 1 activity").press("Enter");
         await expect(page.getByLabel("Period number")).toHaveValue("1");
         await expect(overview).toContainText("life-session-v7");
+        await go("Marketplace");
+        await expect(market).toContainText("6 instruments · catalogue-v1");
+        await expect(search).toHaveValue("");
+        await market.getByLabel("Compare SIM-ARC").check();
         await expect(final).toHaveCount(0);
         await page
           .locator(".hub-row")
@@ -477,6 +522,7 @@ for (const theme of ["light", "dark"] as const) {
           .click();
         await expect(overview).toContainText("life-session-v6");
         await expect(final).toContainText("₹1000.00");
+        await expect(market).not.toHaveAttribute("open", "");
         await expect(page.locator("#life-decisions")).not.toHaveAttribute(
           "open",
           "",

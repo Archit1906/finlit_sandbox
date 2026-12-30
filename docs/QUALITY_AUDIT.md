@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Phase 6.1 marketplace
+
+[Checks and limitations](PHASE_6_1_IMPLEMENTATION_REPORT.md) include 193 backend passes, 10 frontend unit passes, 44 passes each on Edge and Firefox and disposable PostgreSQL migration recovery. Zero SQL during catalogue reads. No investment booking, provider or return model tested or enabled.
+
 ## Phase 5.10 and 5.11
 
 [Final audit and prioritized issues](PHASE_5_FINAL_AUDIT.md) and [test log](PHASE_5_11_IMPLEMENTATION_REPORT.md) cover PostgreSQL journeys, browser interruptions, pending process recovery, accessibility, historical compatibility, dependencies and 120-month measurements. Local scope only. Track the Pillow advisory before enabling any untrusted image handling.

@@ -1,5 +1,11 @@
 # Simulation rules for review
 
+## Phase 6.1 fictional instrument terms
+
+catalogue-v1 is synthetic educational metadata only. Stock and ETF increments are one share or unit. A fund unit and gold gram permit a proposed 0.001 step. The fund describes SIP and lump sum with a ₹500 minimum. A single ₹1,000 minimum deposit illustrates 6% simple annual interest over 12 months. A ₹1,000 face-value bond illustrates a 7% annual coupon and 36 months. These are fictional contract examples. No accrual, maturity, sale, settlement or price exists. Where a minimum would depend on a quote it is unspecified. The ledger does not recognize SIM- symbols.
+
+Risk labels reflect the primary exposure by class. Stocks illustrate one company, funds a pooled basket, ETFs tracking divergence, deposits term restrictions, bonds issuer payment risk and gold a single commodity price. They imply no ranking, probability, rating or recommendation. integrated-health-v1 still leaves diversification unassessed.
+
 ## Phase 5.11 reconciliation evidence
 
 [Controlled reconciliation](PHASE_5_FINAL_AUDIT.md#financial-integrity) verifies that explicit borrowing and principal repayment change bank and debt equally. Manual activity leaves earlier statements and their health assessments at the original closing revision. No changes to rates, weights, schedules, event draws or scoring rules.

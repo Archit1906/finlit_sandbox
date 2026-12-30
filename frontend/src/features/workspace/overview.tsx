@@ -49,6 +49,7 @@ const targets = [
   ["events", "Events & recovery"],
   ["decisions", "Timeline"],
   ["health", "Health"],
+  ["marketplace", "Marketplace"],
   ["transactions", "Transactions"],
 ];
 function jump(id: string) {
@@ -74,6 +75,7 @@ export function Navigation({ monthly }: { monthly: boolean }) {
               "controls",
               "decisions",
               "health",
+              "marketplace",
               "transactions",
             ].includes(id),
         )
