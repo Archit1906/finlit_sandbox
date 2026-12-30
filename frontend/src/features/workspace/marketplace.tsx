@@ -1,3 +1,5 @@
+import type { AnalysisProps } from "./activity";
+import { Observations } from "./observations";
 import { formatINR } from "@/lib/financial-display";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -55,7 +57,7 @@ function Terms({ item: i }: { item: Instrument }) {
     "Illustrative coupon": i.coupon,
     "Face value": i.face_value && formatINR(i.face_value),
     Maturity: i.maturity,
-    "Market data": i.market_data,
+    "Historical market data": i.market_data,
     Revision: `${i.id} · ${i.version}`,
   };
   return (
@@ -73,7 +75,7 @@ function Terms({ item: i }: { item: Instrument }) {
   );
 }
 
-function Browse() {
+function Browse(props: AnalysisProps) {
   const [category, setCategory] = useState("");
   const [phrase, setPhrase] = useState("");
   const [offset, setOffset] = useState(0);
@@ -93,8 +95,9 @@ function Browse() {
     <>
       <p>
         Fictional instruments · Synthetic catalogue · INR. Explore terms only.
-        No prices, trading or portfolio changes. Risk labels describe each asset
-        class’s main exposure and are not ratings.
+        Synthetic references are fictional, not forecasts. Trading is disabled.
+        Risk labels describe each asset class’s main exposure and are not
+        ratings.
       </p>
       <form
         className="instrument-filter"
@@ -166,7 +169,8 @@ function Browse() {
             {data.total === 0
               ? "No matches. Change the asset class or search term."
               : `${data.total} ${data.total === 1 ? "instrument" : "instruments"}`}{" "}
-            · {data.version} · Market data unavailable
+            · {data.version} · Historical market data unavailable · Synthetic
+            data in details
           </p>
           {data.items.map((i) => {
             const checked = selected.some((s) => s.id === i.id);
@@ -184,6 +188,7 @@ function Browse() {
                   </p>
                   <p>{i.description}</p>
                   <Terms item={i} />
+                  <Observations {...props} instrument={i.id} />
                 </details>
                 <label>
                   <input
@@ -220,7 +225,7 @@ function Browse() {
   );
 }
 
-export function Marketplace() {
+export function Marketplace(props: AnalysisProps) {
   const [open, setOpen] = useState(false);
   return (
     <details
@@ -230,7 +235,7 @@ export function Marketplace() {
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary>Investment marketplace</summary>
-      {open && <Browse />}
+      {open && <Browse {...props} />}
     </details>
   );
 }

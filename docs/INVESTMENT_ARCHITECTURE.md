@@ -1,5 +1,9 @@
 # Integrated investment architecture
 
+## Phase 6.2 implementation
+
+[Market data v1](MARKET_DATA_ENGINE_SPECIFICATION.md) supplies read-only synthetic references independently of the frozen catalogue and practice quotes. The historical provider is available only through validated internal imports. No trading, funding or valuation rights follow from a reference.
+
 ## Current boundary
 
 The Phase 6.1 service publishes fictional INR instrument characteristics. Its immutable seed, validation and read endpoints have no account inputs. A selected life session hosts the panel. The catalogue is public, identical across owners, and never part of checkpoint state. No market observation, financial action or portfolio exists through this interface. Keep future components in the existing FastAPI application.

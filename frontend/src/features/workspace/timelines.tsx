@@ -395,7 +395,11 @@ export function Timelines() {
                   </p>
                 </div>
               )}
-              <Marketplace key={detail.id} />
+              <Marketplace
+                key={`market:${detail.id}:${detail.revision}`}
+                revision={detail.revision}
+                load={(suffix) => call(`/${detail.id}${suffix}`)}
+              />
               <JournalView
                 key={`journal:${detail.id}:${detail.revision}`}
                 revision={detail.revision}

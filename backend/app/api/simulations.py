@@ -3,6 +3,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.engines import market_data
+from app.schemas.market_data import Series
 from app.engines import debt, health, timeline, overview
 from app.schemas.planning import Amount
 from app.schemas.simulations import (
@@ -113,3 +115,12 @@ def statements(request: Request, response: Response, simulation: UUID, revision:
                before: int = Query(1201, ge=1, le=1201), limit: int = Query(12, ge=1, le=60)):
     rows = simulations.months(request, response, simulation, before, limit, revision=revision)
     return [dict(row, month=overview.breakdown(row["month"])) for row in rows]
+
+
+@router.get("/{simulation}/observations/{instrument}")
+def observations(request: Request, response: Response, simulation: UUID, instrument: str,
+                 revision: int = Query(ge=0), days: int = Query(30, ge=1, le=90)) -> Series:
+    if instrument not in market_data.SPECS:
+        raise HTTPException(404, "Unknown instrument.")
+    return simulations.analysis(request, response, simulation, revision,
+                                market_data.session_series, key=instrument, days=days)

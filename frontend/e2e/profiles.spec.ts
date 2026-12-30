@@ -328,7 +328,9 @@ for (const theme of ["light", "dark"] as const) {
           .getByRole("button", { name: "Retry catalogue" })
           .press("Enter");
         await expect(market).toContainText("6 instruments · catalogue-v1");
-        await expect(market).toContainText("Market data unavailable");
+        await expect(market).toContainText(
+          "Historical market data unavailable",
+        );
         await market.getByLabel("Compare SIM-LOOM").press("Space");
         const classes = market.getByLabel("Asset class");
         await classes.selectOption("Mutual funds");
@@ -348,6 +350,17 @@ for (const theme of ["light", "dark"] as const) {
           .filter({ hasText: "SIM-SPAN" })
           .press("Enter");
         await expect(market.getByText("7% annual")).toBeVisible();
+        await page.route(
+          "**/observations/edu-005?*",
+          (route) => route.abort(),
+          { times: 1 },
+        );
+        await button("View synthetic data").press("Enter");
+        await button("Retry observations").press("Enter");
+        await expect(market).toContainText("Synthetic · cycle-v1");
+        await expect(market.getByRole("img")).toBeVisible();
+        await market.getByText("Observation history · INR").press("Enter");
+        await audit(page);
         const search = market.getByLabel("Symbol or instrument name");
         await search.fill("Dunegrain");
         await search.press("Enter");

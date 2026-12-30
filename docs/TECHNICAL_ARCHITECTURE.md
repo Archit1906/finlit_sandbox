@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.2 data API
+
+GET /api/v1/catalogue/data returns mode and coverage metadata. GET /api/v1/catalogue/data/{instrument}?cutoff={aware timestamp}&days=30 returns synthetic observations and the latest eligible reference. GET /api/v1/account/simulations/{id}/observations/{instrument}?revision={revision}&days=30 verifies ownership, history and revision before deriving the cutoff. Each request covers 1–90 days. See [resolution policy](MARKET_DATA_ENGINE_SPECIFICATION.md).
+
 ## Phase 6.1 public instrument reads
 
 GET /api/v1/catalogue accepts category, q (up to 80 characters), offset (0–100000) and limit (1–50, default 20). Case-insensitive literal name or symbol search precedes pagination in release order. Results carry full typed terms for inline detail and comparison. GET /api/v1/catalogue/capabilities returns classes, version, mode and disabled execution and data flags. GET /api/v1/catalogue/{version}/{instrument_id} resolves an exact public revision or 404.

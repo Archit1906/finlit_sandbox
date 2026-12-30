@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 6.2 market references
+
+[Market data report](PHASE_6_2_IMPLEMENTATION_REPORT.md) covers deterministic references and fixture-only historical ingestion. 4.2 moves to In progress. No authorized historical feed is active.
+
 ## Phase 6.1 read-only marketplace
 
 [Implementation and compatibility evidence](PHASE_6_1_IMPLEMENTATION_REPORT.md) moves 4.1 from Planned to In progress. Six fictional asset classes can be searched, inspected and compared in a selected life session. No trading, datasets, holdings or score changes. 4.2–4.10 and independent practice retain their statuses. The Phase 5 evidence register remains a historical snapshot.
@@ -320,7 +324,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | ID | Feature | Priority | Status |
 |---|---|---|---|
 | 4.1 | Multi-asset investment marketplace | P0 | In progress |
-| 4.2 | Historical market data engine | P0 | Planned |
+| 4.2 | Historical market data engine | P0 | In progress |
 | 4.3 | Investment portfolio management | P0 | In progress |
 | 4.4 | SIP investment engine | P0 | Planned |
 | 4.5 | Lump-sum investment | P0 | Planned |

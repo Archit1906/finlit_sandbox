@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 6.2 synthetic references
+
+[Approved calendar and price conventions](MARKET_DATA_ENGINE_SPECIFICATION.md) are display-only. No change to simulation state, life RNG, health evidence, ledger or independent practice.
+
 ## Phase 6.1 fictional instrument terms
 
 catalogue-v1 is synthetic educational metadata only. Stock and ETF increments are one share or unit. A fund unit and gold gram permit a proposed 0.001 step. The fund describes SIP and lump sum with a ₹500 minimum. A single ₹1,000 minimum deposit illustrates 6% simple annual interest over 12 months. A ₹1,000 face-value bond illustrates a 7% annual coupon and 36 months. These are fictional contract examples. No accrual, maturity, sale, settlement or price exists. Where a minimum would depend on a quote it is unspecified. The ledger does not recognize SIM- symbols.
