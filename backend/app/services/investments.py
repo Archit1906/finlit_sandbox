@@ -1,6 +1,7 @@
 """Read a verified private timeline. There is no investment mutation route."""
 from decimal import Decimal
 
+from app.engines import sip
 from app.engines.investments import draft, replay
 from app.repositories import investments as store
 from app.schemas.investments import Portfolio
@@ -72,4 +73,6 @@ def integrated(context, common, before, limit, snapshot):
                      execution=snapshot["state"] in ("running","paused"),
                      investment_cash=f"{state.amount('INR','investment_cash'):.2f}" if context.active else None,
                      reserved_cash="0.00" if context.active else None,pending="0.00" if context.active else None,
+                     session_date=snapshot["current_date"],running=snapshot["state"]=="running",
+                     mandates=[sip.summary(p,snapshot) for p in context.mandates.values()],
                      positions=state.positions(),transactions=[],receipts=page[:limit],more=len(page)>limit)

@@ -5,7 +5,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatINR } from "@/lib/financial-display";
 
 export type Order = {
-  action: "invest";
+  action: "invest" | "sip";
+  mandate?: string;
+  occurrence?: string;
+  start?: string;
+  end?: string;
+  maximum?: number;
   key: string;
   revision: number;
   ledger_cursor: number;
@@ -23,6 +28,18 @@ export type Terms = {
   date: string;
   revision: number;
   request: string;
+  plan?: {
+    amount: string;
+    start: string;
+    end?: string;
+    maximum?: number;
+    status: string;
+    id: string;
+  };
+  outcome?: string;
+  due?: string;
+  reason?: string;
+  skipped?: { due: string }[];
   realized?: string;
   basis?: string;
   observation?: {
@@ -53,6 +70,22 @@ export function Evidence({ item: t }: { item: Terms }) {
         {t.date} · {t.operation} {t.instrument && names[t.instrument]}{" "}
         {t.amount && formatINR(t.amount)}
       </strong>
+      {t.plan && (
+        <p>
+          SIM-GROVE monthly · {formatINR(t.plan.amount)} from {t.plan.start}{" "}
+          {t.plan.end && `through ${t.plan.end}`}{" "}
+          {t.plan.maximum && `· Up to ${t.plan.maximum} dates`} ·{" "}
+          {t.plan.status} · {t.plan.id}
+        </p>
+      )}
+      {t.due && (
+        <p>
+          {t.due} · {t.outcome} {t.reason}
+        </p>
+      )}
+      {t.skipped?.map((x) => (
+        <p key={x.due}>{x.due} · Skipped while paused</p>
+      ))}
       {t.quantity && (
         <p>
           Units · {t.quantity}{" "}
@@ -74,7 +107,7 @@ export function Evidence({ item: t }: { item: Terms }) {
       )}
       {t.request && (
         <small>
-          Settled · Revision {t.revision} · {t.request}
+          Recorded · Revision {t.revision} · {t.request}
         </small>
       )}
     </div>

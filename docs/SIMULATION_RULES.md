@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 6.5 monthly plans
+
+[Approved manual SIP policy](SIP_ENGINE_SPECIFICATION.md) covers funding, timing, failure and pause rules.
+
 ## Phase 6.4 investing
 
 [Approved execution policy](INVESTMENT_EXECUTION_SPECIFICATION.md) pins the synthetic data, immediate settlement, zero fees, FIFO and confirmed cash restrictions for new v8 books.

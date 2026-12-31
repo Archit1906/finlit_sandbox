@@ -78,6 +78,7 @@ class Context:
         self.state = investments.Projection(uuid5(header["id"],"investment-v1"),header["book_id"],D(0))
         self.active = False
         self.history = []
+        self.mandates = {}
 
     def order(self, s, cmd):
         if (s["state"] not in ("running","paused") or s.get("pending")
@@ -100,7 +101,10 @@ class Context:
             return record.request_id
 
         self.state.balances["INR","available"] = balance(s,"available")
-        if op in ("fund","withdraw","activate"):
+        if cmd.action=="sip":
+            from app.engines import sip
+            terms.update(sip.prepare(self,s,cmd,day,trade))
+        elif op in ("fund","withdraw","activate"):
             if cmd.instrument or cmd.quantity or (cmd.amount is None)!=(op=="activate"):
                 raise ValueError("Check cash amount.")
             if cmd.amount:
@@ -112,8 +116,9 @@ class Context:
             if not cmd.instrument:
                 raise ValueError("Select an instrument.")
             terms.update(trade(cmd.instrument,day,cmd.amount,cmd.quantity,op=="redeem"))
+        if op in ("buy","redeem") or terms.get("outcome")=="executed":
             total,units = terms["amount"],terms["quantity"]
-            if op=="buy":
+            if op!="redeem":
                 hold = add("hold_cash",total)
                 add("acquire",total,units,hold)
             else:

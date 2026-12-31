@@ -1,3 +1,4 @@
+import { Mandates, type Mandate } from "./mandates";
 import { Orders, Evidence, type Terms, type Actions } from "./orders";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,9 @@ import type { AnalysisProps } from "./activity";
 
 type PortfolioData = {
   engine: string;
+  mandates: Mandate[];
+  session_date: string;
+  running: boolean;
   status: "unsupported" | "uninitialized" | "fixture" | "active";
   execution: boolean;
   receipts: Terms[];
@@ -117,6 +121,15 @@ export function Portfolio({
               active={data.status === "active"}
               initial={initial}
               actions={actions}
+            />
+          )}
+          {data.status === "active" && (
+            <Mandates
+              actions={actions}
+              items={data.mandates}
+              today={data.session_date}
+              enabled={data.execution}
+              running={data.running}
             />
           )}
           {data.positions.length ? (

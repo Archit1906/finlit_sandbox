@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.5 SIP commands
+
+[Mandate API](SIP_ENGINE_SPECIFICATION.md) replays schedule changes and installment receipts in the original session transaction and checkpoint chain.
+
 ## Phase 6.4 compatible books
 
 [Execution API](INVESTMENT_EXECUTION_SPECIFICATION.md) uses existing owner locking, ledger replay and checkpoint chains with isolated ledger-life-v2 books.

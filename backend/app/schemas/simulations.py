@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import Field, TypeAdapter, field_validator
 
-from app.schemas.execution import Confirm
+from app.schemas.execution import Confirm, SipConfirm
 from app.schemas.ledger import Cursor, Line, Money
 from app.schemas.planning import Allocation, Amount, Input
 from app.schemas.profiles import Difficulty
@@ -212,7 +212,7 @@ class Resolve(Command):
 
 
 DebtCommand = Loan | Card | Purchase | Repayment | CloseCard
-parse = TypeAdapter(Annotated[Confirm | Resolve | DebtCommand | Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
+parse = TypeAdapter(Annotated[SipConfirm | Confirm | Resolve | DebtCommand | Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
 
 
 class Receipt(Input):

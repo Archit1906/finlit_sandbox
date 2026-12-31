@@ -63,6 +63,9 @@ class Portfolio(BaseModel):
     status: Literal["unsupported", "uninitialized", "fixture","active"]
     execution: bool = False
     receipts: list[dict] = []
+    mandates: list[dict] = []
+    session_date: str | None = None
+    running: bool = False
     valuation: None = None
     investment_cash: str | None
     reserved_cash: str | None

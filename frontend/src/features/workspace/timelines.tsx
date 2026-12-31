@@ -191,7 +191,7 @@ export function Timelines() {
       const path = `/${detail.id}`;
       let message = "";
       try {
-        if (change.action === "invest") {
+        if (change.action === "invest" || change.action === "sip") {
           await post(base + path, change, { session: profiles?.session_id });
           message =
             "Investment instruction recorded. Open Life portfolio for the receipt.";

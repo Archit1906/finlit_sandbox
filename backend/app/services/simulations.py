@@ -13,7 +13,7 @@ from app.services.access import Credentials, authorized, require_owned
 from app.services.ledger import Ledger, conflict, replay, verify, fingerprint
 from app.engines import execution
 from app.repositories import investments as journal_store, ledger as ledger_store
-from app.schemas.execution import Confirm
+from app.schemas.execution import Confirm, SipConfirm
 
 
 def summary(header, revision, state, current_date, updated_at):
@@ -90,7 +90,7 @@ class Timeline:
                 cmd = parse.validate_python(row["command"])
                 cursor = row["snapshot"]["ledger_cursor"]
                 money, journal = evidence[cursor]
-                if isinstance(cmd, Confirm):
+                if isinstance(cmd, (Confirm,SipConfirm)):
                     if not context:
                         conflict("Investment engine unavailable.")
                     postings = context.confirmed(previous,cmd)
@@ -277,7 +277,7 @@ class Timeline:
             conflict("Session changed. Reload the latest checkpoint before retrying.")
         if previous["snapshot"].get("pending") and not isinstance(command, Resolve):
             conflict("Resolve the pending life event first.")
-        if isinstance(command, Confirm):
+        if isinstance(command, (Confirm,SipConfirm)):
             return self.invest(header,previous,command,**batch)
         if isinstance(command, Financial):
             return self.finance(header, previous, command, **batch)
