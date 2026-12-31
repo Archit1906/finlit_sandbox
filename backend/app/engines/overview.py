@@ -1,7 +1,7 @@
 """Read models over a single verified simulation revision. No mutations or speculative draws."""
 from decimal import Decimal as D
 
-from app.engines import health, timeline
+from app.engines import health, timeline, valuation
 from app.engines.monthly import balance, inr
 from app.engines.simulations import TRANSITIONS
 
@@ -47,7 +47,8 @@ def balances(s):
         raise ValueError("Liabilities differ from journal")
     if values["Settled cash"]-values["Liabilities"] != values["Net worth"]:
         raise ValueError("Net worth differs from journal")
-    return {k:inr(v) for k,v in values.items()}
+    valuation.household(s,values)
+    return {k:valuation.amount(v) for k,v in values.items()}
 
 
 def breakdown(month):
@@ -69,7 +70,7 @@ def final(rows, totals, values):
                    "Principal repaid":totals["principal_repayment"], "Interest accrued":totals["interest_accrual"],
                    "Interest paid":totals["interest_payment"], "Credit purchases":totals["card_purchase"],
                    "Refunds":totals["refund"], "Unpaid essentials":values["Essential obligations"]})
-    return {k:inr(D(v)) for k,v in result.items()}
+    return {k:valuation.amount(D(v)) if v is not None else None for k,v in result.items()}
 
 
 def transactions(header, rows, journal, before=None, limit=20):

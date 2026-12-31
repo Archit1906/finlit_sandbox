@@ -48,8 +48,7 @@ class Book(ledger.State):
 
 
 def reference(key, day):
-    result = market_data.resolve(market_data.Synthetic(),key,datetime.combine(day,time.min,market_data.IST),1)
-    return result.latest
+    return market_data.published_reference(key, datetime.combine(day, time.min, market_data.IST))
 
 
 def trade(key, day, amount, quantity, sell):

@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 6.6 valuation
+
+Use [verified checkpoint marks](PORTFOLIO_VALUATION_SPECIFICATION.md) for active v8 accounts. An incomplete mark cannot produce a complete account total or life net worth. Market appreciation never funds purchases. No health weights change.
+
 ## Phase 6.5 monthly plans
 
 [Approved manual SIP policy](SIP_ENGINE_SPECIFICATION.md) covers funding, timing, failure and pause rules.

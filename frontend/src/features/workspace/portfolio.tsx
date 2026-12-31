@@ -1,3 +1,4 @@
+import { Performance, type Mark } from "./performance";
 import { Mandates, type Mandate } from "./mandates";
 import { Orders, Evidence, type Terms, type Actions } from "./orders";
 import { useState } from "react";
@@ -7,6 +8,7 @@ import type { AnalysisProps } from "./activity";
 
 type PortfolioData = {
   engine: string;
+  valuation: Mark | null;
   mandates: Mandate[];
   session_date: string;
   running: boolean;
@@ -100,8 +102,9 @@ export function Portfolio({
                   : "Account not initialized"}
           </p>
           <p>
-            {!data.execution && "Investment execution is disabled."} Valuation
-            unavailable. Independent stock practice is separate.
+            {!data.execution && "Investment execution is disabled."}{" "}
+            {!data.valuation && "Valuation unavailable."} Independent stock
+            practice is separate.
           </p>
           <dl className="clock-facts">
             {Object.entries({
@@ -115,6 +118,13 @@ export function Portfolio({
               </div>
             ))}
           </dl>
+          {data.valuation && (
+            <Performance
+              load={load}
+              revision={revision}
+              mark={data.valuation}
+            />
+          )}
           {data.execution && (
             <Orders
               key={initial}

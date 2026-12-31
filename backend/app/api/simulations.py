@@ -12,7 +12,7 @@ from app.schemas.simulations import (
     Advance, BudgetCommand, BudgetStatement, Choose, Configure, Control, Create, Detail, Fork, GoalPlan,
     MonthlyReceipt, Move, Movement, Page, Receipt, ReservePlan, SavingsStatement, Statement,
 )
-from app.schemas.investments import Portfolio
+from app.schemas.investments import Portfolio, Performance
 from app.schemas.execution import Order, Confirm, Quote, Sip, SipConfirm
 from app.services import simulations, investments
 
@@ -138,3 +138,10 @@ def portfolio(request: Request, response: Response, simulation: UUID,
 @router.post("/{simulation}/investment-preview")
 def investment_preview(request: Request,response: Response,simulation: UUID,command: Order | Sip) -> Quote:
     return investments.preview(request,response,simulation,command)
+
+
+@router.get("/{simulation}/performance")
+def performance(request: Request,response: Response,simulation: UUID,
+                revision: int=Query(ge=0,le=9223372036854775806),before: int | None=Query(None,ge=1),
+                limit: int=Query(12,ge=1,le=36)) -> Performance:
+    return investments.performance(request,response,simulation,revision,before,limit)

@@ -1,7 +1,7 @@
 """Read a verified private timeline. There is no investment mutation route."""
 from decimal import Decimal
 
-from app.engines import sip
+from app.engines import sip, valuation
 from app.engines.investments import draft, replay
 from app.repositories import investments as store
 from app.schemas.investments import Portfolio
@@ -72,7 +72,25 @@ def integrated(context, common, before, limit, snapshot):
                      status="active" if context.active else "uninitialized",
                      execution=snapshot["state"] in ("running","paused"),
                      investment_cash=f"{state.amount('INR','investment_cash'):.2f}" if context.active else None,
-                     reserved_cash="0.00" if context.active else None,pending="0.00" if context.active else None,
+                     reserved_cash=valuation.amount(state.amount("INR","investment_reserved")) if context.active else None,
+                     pending=valuation.amount(state.amount("INR","settlement_claim")) if context.active else None,
+                     valuation=valuation.project(context,snapshot) if context.active else None,
                      session_date=snapshot["current_date"],running=snapshot["state"]=="running",
                      mandates=[sip.summary(p,snapshot) for p in context.mandates.values()],
                      positions=state.positions(),transactions=[],receipts=page[:limit],more=len(page)>limit)
+
+
+def performance(request,response,simulation,revision,before,limit):
+    from app.schemas.investments import Performance
+    with authorized(request) as (db,actor):
+        timeline = Timeline(db,actor,Credentials(request,response))
+        header = timeline.header(simulation)
+        end = min(before if before is not None else revision+1,revision+1)
+        items=[]
+        def capture(context,snapshot):
+            if end-limit-1<=snapshot["revision"]<end:
+                items.append(valuation.project(context,snapshot,details=False))
+        latest = timeline.verified(header,capture=capture)
+        if latest["revision"]!=revision:
+            conflict("Session changed. Review the current checkpoint.")
+        return Performance(items=items[-limit:],more=len(items)>limit)

@@ -4,7 +4,9 @@ A financial education platform for simulated Indian household finances and paper
 
 ## Market data and portfolio status
 
-Use Alembic through 0011_investments. In a saved life session choose **Marketplace**, expand a fictional instrument and choose **View synthetic data**. The last scheduled reference respects the simulation clock. These prices are educational and do not drive orders or net worth. Choose **Life portfolio** to check account availability. Existing engines cannot open investment accounts. No provider credentials are needed. See [market data](docs/MARKET_DATA_ENGINE_SPECIFICATION.md) and [accounting](docs/INVESTMENT_ACCOUNTING_SPECIFICATION.md).
+Apply Alembic through 0012_execution before starting the updated application. Sign in, save a financial profile and open **Saved Simulations → Create a life session**. Check **Enable virtual investments · v8**, create, prepare and start the session. Open **Life portfolio**, review and confirm activation, then fund from the virtual bank. Reopen the portfolio after confirmation for receipts, orders, monthly fund plans and history. Review each due installment manually in a running session. Older sessions keep their original engines.
+
+**Marketplace → View synthetic data** shows fictional references. Eligible trades and marks use only published observations. No brokerage credentials are needed. See [execution](docs/INVESTMENT_EXECUTION_SPECIFICATION.md), [SIPs](docs/SIP_ENGINE_SPECIFICATION.md) and [valuation](docs/PORTFOLIO_VALUATION_SPECIFICATION.md).
 
 ## Investment marketplace
 

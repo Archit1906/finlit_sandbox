@@ -1,5 +1,9 @@
 # Integrated investment architecture
 
+## Phase 6.6 marks
+
+[Valuation and future return interfaces](PORTFOLIO_VALUATION_SPECIFICATION.md) reconcile the activated account by checkpoint. Verified holdings, claims and free and reserved cash feed life net worth once. Practice accounts remain excluded.
+
 ## Phase 6.4 activation
 
 [Execution v1](INVESTMENT_EXECUTION_SPECIFICATION.md) supersedes fixture-only limits solely for newly opted-in v8 accounts.

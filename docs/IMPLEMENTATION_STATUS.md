@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 6.6 portfolio evidence
+
+[Checkpoint valuation and combined verification](PHASE_6_6_IMPLEMENTATION_REPORT.md) extend the investment workspace. No further feature promotions. Synthetic exposure alone does not qualify for diversification scoring. Real history, scheduled automation and advanced returns remain open.
+
 ## Phase 6.5 SIPs
 
 [Manual monthly mandates](PHASE_6_5_IMPLEMENTATION_REPORT.md) move 4.4 to In progress. Automatic integration awaits Phase 6.7.

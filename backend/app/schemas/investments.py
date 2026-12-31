@@ -1,7 +1,9 @@
-"""Dormant portfolio contracts. No user-facing order command."""
-from datetime import date
+"""Investment ledger evidence and read-only portfolio contracts."""
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
+
+from app.schemas.market_data import Observation
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -53,6 +55,58 @@ class Position(BaseModel):
     lots: list[UUID]
 
 
+class Exposure(BaseModel):
+    label: str
+    value: str
+    percent: str | None
+
+
+class OpenLot(BaseModel):
+    id: UUID
+    date: date
+    quantity: str
+    basis: str
+
+
+class HoldingMark(BaseModel):
+    instrument: str
+    category: str
+    quantity: str
+    basis: str
+    market_value: str | None
+    unrealized: str | None
+    unrealized_percent: str | None
+    allocation: str | None
+    observation: Observation | None
+    lots: list[OpenLot]
+
+
+class Mark(BaseModel):
+    revision: int
+    cursor: int
+    cutoff: datetime
+    missing: list[str]
+    subtotal: str
+    value: str | None
+    basis: str
+    realized: str
+    unrealized: str | None
+    net: str | None
+    deposits: str
+    withdrawals: str
+    fees: str
+    income: str
+    holdings: list[HoldingMark]
+    allocation: list[Exposure]
+    policy: Literal["portfolio-v1"] = "portfolio-v1"
+    dataset: Literal["fictional-inr-v1"] = "fictional-inr-v1"
+
+
+class Performance(BaseModel):
+    items: list[Mark]
+    more: bool
+
+
 class Portfolio(BaseModel):
     simulation: UUID
     book: UUID
@@ -66,7 +120,7 @@ class Portfolio(BaseModel):
     mandates: list[dict] = []
     session_date: str | None = None
     running: bool = False
-    valuation: None = None
+    valuation: Mark | None = None
     investment_cash: str | None
     reserved_cash: str | None
     pending: str | None

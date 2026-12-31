@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 6.5–6.6 persistence
+
+No further migration after 0012_execution. Retain a verified backup before upgrading. The downgrade refuses to drop execution history. Recover into a separate database and verify journal, checkpoint and account evidence before switching. After v8 activity, use a compatible application build. The [combined audit](PHASE_6_6_IMPLEMENTATION_REPORT.md) records isolated upgrade and restore checks.
+
 ## Phase 6.4 · 0012_execution
 
 Extends the account rules constraint for reference-v1 and registers two three-decimal EDU units. A trigger restricts EDU commodities to compatible life books. No existing postings or sessions rewritten.

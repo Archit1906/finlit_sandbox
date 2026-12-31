@@ -1,5 +1,16 @@
 # FinLit Sandbox quality audit
 
+## Phase 6.4–6.6 evidence register
+
+[Combined results and gaps](PHASE_6_6_IMPLEMENTATION_REPORT.md) supersede the execution and valuation exclusions in the earlier foundation audit for opt-in v8 only.
+
+| Feature | Evidence | Scope still open |
+| --- | --- | --- |
+| 4.1–4.3 · In progress | test_catalogue.py, test_market_data.py, test_investments.py, test_valuation.py and profiles.spec.ts | Licensed data, broader coverage and branch cloning |
+| 4.4 · In progress | test_sip.py and profiles.spec.ts | Automatic monthly processing |
+| 4.5 · In progress | test_execution.py and profiles.spec.ts | Synthetic reference fills only |
+| 4.6 and 4.8 · Planned | Valuation provides exposure and simple P&L evidence | Scoring and advanced analysis |
+
 ## Phase 6.2 and 6.3 evidence register
 
 | Feature | Status | Evidence | Remaining scope |

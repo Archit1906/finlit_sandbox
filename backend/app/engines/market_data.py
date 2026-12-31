@@ -122,3 +122,19 @@ def session_series(header, rows, journal, key, days):
     current = date.fromisoformat(rows[-1]["snapshot"]["current_date"])
     last = header["start_date"] + DAY * (header["setup"]["duration_days"]-1)
     return resolve(Synthetic(), key, datetime.combine(min(current,last), time.min, IST), days)
+
+
+def published_reference(key: str, when: datetime) -> Observation | None:
+    """Use the exact scheduled vintage for both orders and valuation."""
+    when = when.astimezone(IST)
+    point = resolve(Synthetic(), key, when, 1).latest
+    if (not point or point.instrument != key or point.dataset != SYNTHETIC.version
+            or point.published > when or point.effective > when or point.checksum != checksum(point)):
+        return None
+    day = when.date()
+    while day >= SYNTHETIC.first:
+        times = schedule(SYNTHETIC, key, day)
+        if times and times[1] <= when:
+            return point if (point.effective, point.published) == times else None
+        day -= DAY
+    return None

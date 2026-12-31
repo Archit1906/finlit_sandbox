@@ -15,7 +15,10 @@ def next_date(plan):
         return None
     if plan["count"]>=1201:
         return None
-    due = anniversary(date.fromisoformat(plan["start"]),plan["count"])
+    start = date.fromisoformat(plan["start"])
+    if start.year * 12 + start.month - 1 + plan["count"] >= 10000 * 12:
+        return None
+    due = anniversary(start, plan["count"])
     return due if due.isoformat()<plan["exclusive"] and (not plan["end"] or due.isoformat()<=plan["end"]) else None
 
 

@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.6 valuation reads
+
+[Performance API contract](PORTFOLIO_VALUATION_SPECIFICATION.md) uses a replay callback under authorized timeline verification. The current portfolio includes FIFO detail. Historical pages materialize marks while the corresponding ledger state is in scope. Overview uses the same publication checks. No materialized valuation table or additional migration.
+
 ## Phase 6.5 SIP commands
 
 [Mandate API](SIP_ENGINE_SPECIFICATION.md) replays schedule changes and installment receipts in the original session transaction and checkpoint chain.

@@ -71,7 +71,7 @@ class Timeline:
             conflict("Uncheckpointed ledger change.")
         return evidence, state
 
-    def verified(self, header, through=None, *, history=None, batch=None, movements=None, verified_rows=None):
+    def verified(self, header, through=None, *, history=None, batch=None, movements=None, verified_rows=None, capture=None):
         rows = repo.history(self.db, header["id"], through)
         if not rows or (through is not None and rows[-1]["revision"] != through):
             conflict("Checkpoint unavailable.")
@@ -120,6 +120,8 @@ class Timeline:
                     snapshot = engine.project(header, cmd, money, previous, origin)
                 if context:
                     context.check(money)
+                    if capture and context.active:
+                        capture(context,snapshot)
                 if movements is not None:
                     movements.extend(snapshot.get("movements", []))
                 digest = engine.digest(header, digest, cmd, snapshot, journal)

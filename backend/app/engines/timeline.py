@@ -54,7 +54,11 @@ def comparison(previous, current, immediate):
     if not previous or "funds" not in previous:
         return []
     old, new = position(previous), position(current, immediate)
-    return [dict(name=k, before=inr(v), after=inr(new[k]), change=inr(new[k]-v))
+    def label(name):
+        if "investment" in current.get("versions", {}) and name in ("Assets", "Net worth"):
+            return name + " excluding investments"
+        return name
+    return [dict(name=label(k), before=inr(v), after=inr(new[k]), change=inr(new[k]-v))
             for k, v in old.items() if k in new]
 
 
@@ -132,6 +136,9 @@ def entries(header, rows, journal):
         moves = s.get("movements", [])
         scheduled = {m["posting"] for m in moves if m["automatic"]}
         effects = [t for t in transactions if t["id"] not in scheduled]
+        if action in ("invest", "sip"):
+            add("session", "Investment instruction" if action == "invest" else "SIP instruction",
+                cmd["operation"].replace("_", " ").capitalize() + " · See Life portfolio for receipt", effects)
         if action in ("loan","card","purchase","repay","close_card","move"):
             label = {"loan":"Loan created", "card":"Card opened", "purchase":"Credit purchase",
                      "repay":"Repayment", "close_card":"Card closed", "move":"Manual transfer"}[action]

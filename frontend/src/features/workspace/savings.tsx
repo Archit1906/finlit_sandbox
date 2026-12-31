@@ -384,8 +384,8 @@ export function Balances({ funds }: { funds: Funds }) {
         "Of which general": funds.unallocated,
         "Of which goals": funds.earmarked,
         Emergency: funds.emergency.balance,
-        "Total settled cash": funds.settled,
-        "Net worth before unpaid bills": funds.net_worth,
+        "Household cash excluding investments": funds.settled,
+        "Household cash less debt, excluding investments": funds.net_worth,
       }).map(([k, v]) => (
         <div key={k}>
           <dt>{k}</dt>

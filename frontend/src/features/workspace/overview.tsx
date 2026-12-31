@@ -11,10 +11,10 @@ export type Overview = {
   completed: number;
   revision: number;
   capabilities: string[];
-  balances: Record<string, string>;
+  balances: Record<string, string | null>;
   health: Result;
   event_paid: string | null;
-  final: Record<string, string> | null;
+  final: Record<string, string | null> | null;
   activity: Record<string, string>;
   counts: Record<string, number>;
   dues: {
@@ -26,13 +26,13 @@ export type Overview = {
   }[];
 };
 
-function Metrics({ values }: { values: Record<string, string> }) {
+function Metrics({ values }: { values: Record<string, string | null> }) {
   return (
     <dl className="clock-facts">
       {Object.entries(values).map(([key, value]) => (
         <div key={key}>
           <dt>{key}</dt>
-          <dd>₹{value}</dd>
+          <dd>{value == null ? "Unavailable" : `₹${value}`}</dd>
         </div>
       ))}
     </dl>
@@ -119,10 +119,11 @@ export function Summary({ data: o }: { data: Overview }) {
       </div>
       <Metrics values={rest} />
       <p>
-        Net worth is settled cash minus principal and accrued interest. Settled
-        cash includes reserved funds, emergency cash and savings once. Required
-        installments are part of debt. Unpaid essential bills are separate.
-        Profile wallets and independent stock practice are excluded.
+        Net worth includes settled cash, marked holdings and pending proceeds
+        less principal and accrued interest. Settled cash includes reserved
+        funds, emergency cash and savings once. Required installments are part
+        of debt. Unpaid essential bills are separate. Profile wallets and
+        independent stock practice are excluded.
       </p>
       {!("General savings" in o.balances) && (
         <p>Detailed savings allocations unavailable for this engine.</p>

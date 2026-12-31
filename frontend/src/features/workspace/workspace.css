@@ -276,3 +276,16 @@
   padding: 8px;
   border-block-end: 1px solid var(--border);
 }
+
+.allocation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 6px;
+}
+.allocation-row meter {
+  width: 10rem;
+  max-width: 100%;
+  accent-color: var(--information);
+}

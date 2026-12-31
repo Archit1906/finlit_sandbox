@@ -581,6 +581,59 @@ for (const theme of ["light", "dark"] as const) {
           "open",
           "",
         );
+        await page.reload();
+        await page.getByText("Create a life session").press("Enter");
+        await page.getByLabel(/Enable virtual investments/).check();
+        await page.getByLabel("Simulation start date").fill("2028-01-31");
+        await button("Create session").press("Enter");
+        await expect(overview).toContainText("life-session-v8");
+        await button("Prepare session").click();
+        await button("Start session").click();
+        await expect(
+          page.getByText("Saved · running · Revision 2"),
+        ).toBeVisible();
+        await go("Life portfolio");
+        const confirmTrade = async (rev: number, sip = false) => {
+          await button(sip ? "Confirm SIP" : "Confirm investment").press(
+            "Enter",
+          );
+          await button(sip ? "Commit SIP" : "Commit investment").press("Enter");
+          await expect(
+            page.getByText(`Saved · running · Revision ${rev}`),
+          ).toBeVisible();
+          await go("Life portfolio");
+          await expect(portfolio).toContainText("Active virtual account");
+        };
+        await button("Review activation").press("Enter");
+        await confirmTrade(3);
+        await portfolio.getByLabel("Investment amount (₹)").fill("5000");
+        await button("Preview investment").press("Enter");
+        await confirmTrade(4);
+        await portfolio
+          .getByRole("combobox", { name: "Investment action" })
+          .selectOption("buy");
+        await portfolio.getByLabel("Order entry").selectOption("quantity");
+        await portfolio.getByLabel("Investment quantity").fill("2");
+        await button("Preview investment").press("Enter");
+        await confirmTrade(5);
+        await portfolio.getByText(/Monthly SIPs/).press("Enter");
+        await portfolio.getByLabel("Monthly SIP amount (₹)").fill("500");
+        await button("Review new SIP").click();
+        await confirmTrade(6, true);
+        await portfolio.getByText(/Monthly SIPs/).press("Enter");
+        await button("Review due installment").click();
+        await confirmTrade(7, true);
+        await portfolio.getByText("Portfolio value history").press("Enter");
+        await expect(portfolio.getByRole("img")).toBeVisible();
+        await expect(portfolio).toContainText("executed");
+        await audit(page);
+        await portfolio
+          .getByRole("combobox", { name: "Investment action" })
+          .selectOption("redeem");
+        await portfolio.getByLabel("Investment quantity").fill("1");
+        await button("Preview investment").click();
+        await confirmTrade(8);
+        await expect(portfolio).toContainText("Realized result");
         await page.goto("/dashboard");
         await page.goBack();
         await expect(page.getByText("Financial life sessions")).toBeVisible();
