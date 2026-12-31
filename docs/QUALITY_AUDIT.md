@@ -1,5 +1,9 @@
 # FinLit Sandbox quality audit
 
+## Final Phase 6 evidence
+
+See [verification procedures](PHASE_6_9_IMPLEMENTATION_REPORT.md), [financial and security review](PHASE_6_FINAL_AUDIT.md) and [Module 4 evidence](PHASE_6_FEATURE_AUDIT.md). These supersede earlier exclusions for opted-in v9 only. 4.4 moves to Tested. The outstanding dependency advisory and long-history performance remain tracked.
+
 ## Phase 6.4–6.6 evidence register
 
 [Combined results and gaps](PHASE_6_6_IMPLEMENTATION_REPORT.md) supersede the execution and valuation exclusions in the earlier foundation audit for opt-in v8 only.

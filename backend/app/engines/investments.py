@@ -1,4 +1,4 @@
-"""Pure fixture projection. No commands here are registered with ledger-inr-v1."""
+"""FIFO journal projection. No commands here are registered with ledger-inr-v1."""
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal as D, ROUND_HALF_EVEN, localcontext
@@ -66,7 +66,7 @@ class Projection:
     def amount(self, unit, name):
         return self.balances.get((unit,name), D(0))
 
-    def positions(self):
+    def positions(self, *, validate_only=False):
         result = []
         for key, lots in self.lots.items():
             free, held = self.amount(key,"available"), self.amount(key,"reserved")
@@ -76,13 +76,15 @@ class Projection:
                 cost = sum(lot.basis for lot in lots)
                 if cost >= LIMIT or free+held >= LIMIT:
                     raise ValueError("Position overflow")
+                if validate_only:
+                    continue
                 result.append(Position(instrument=key, category=ASSETS[key].category,
                                        quantity=str(free+held), available=str(free), reserved=str(held),
                                        basis=f"{cost:.2f}", lots=[lot.acquisition for lot in lots]))
         return result
 
     def reconcile(self):
-        self.positions()
+        self.positions(validate_only=True)
         for unit in ("INR", *ASSETS):
             held = sum(v for k,v in self.holds.values() if k == unit)
             if held != self.amount(unit,"investment_reserved" if unit=="INR" else "reserved"):

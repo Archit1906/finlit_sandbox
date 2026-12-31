@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 6 deployment
+
+[Rehearsal and recovery evidence](PHASE_6_FINAL_AUDIT.md) covers a populated 0012_execution upgrade through 0013_automatic, transactional failure and separate restoration. The final audit adds no further schema changes.
+
 ## Phase 6.7 · 0013_automatic
 
 Extend investment_rule_set to allow reference-v1 on life-session-v9 too. Retain immutable checkpoint JSON and existing journal ownership. No conversion. Restore a verified backup separately for recovery.

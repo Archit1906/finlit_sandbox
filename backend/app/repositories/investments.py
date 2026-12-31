@@ -13,11 +13,11 @@ def owned(db, header):
     """), dict(header, engine=header["versions"]["engine"])).scalar_one_or_none()
 
 
-def history(db, account, book):
+def history(db, account, book, after=0):
     rows = db.execute(text("""
         SELECT * FROM investment_entries
-        WHERE account_id=:account AND book_id=:book ORDER BY cursor
-    """), dict(account=account, book=book)).mappings()
+        WHERE account_id=:account AND book_id=:book AND cursor>:after ORDER BY cursor
+    """), dict(account=account, book=book, after=after)).mappings()
     for row in rows:
         data = dict(row)
         for field in ("quantity","amount"):
@@ -53,3 +53,11 @@ def verify(db, header, context, cursor, partial):
         events = [e for e in history(db,account,header["book_id"]) if not partial or e.cursor<=cursor]
         if events != list(context.state.receipts.values()):
             raise ValueError("Investment history mismatch")
+
+
+def verify_appended(db, header, context, postings):
+    """The locked prefix was verified on load. Check all rows after that prefix."""
+    expected = [context.state.receipts[posting.key] for posting in postings]
+    actual = list(history(db, context.state.account, header["book_id"], postings[0].revision))
+    if actual != expected:
+        raise ValueError("Unexpected investment journal suffix")

@@ -24,7 +24,7 @@ for (const theme of ["light", "dark"] as const) {
     browser,
     baseURL,
   }) => {
-    test.setTimeout(300000);
+    test.setTimeout(420000);
     page.setDefaultTimeout(10000);
     const url = process.env.FINLIT_IDENTITY_TEST_DB;
     test.skip(!url, "Requires a disposable profile database");
@@ -634,6 +634,121 @@ for (const theme of ["light", "dark"] as const) {
         await button("Preview investment").click();
         await confirmTrade(8);
         await expect(portfolio).toContainText("Realized result");
+        // Choose a real decision-bearing fixture by inspecting previews. Never edit a seed.
+        for (let candidate = 0; candidate < 40; candidate++) {
+          await page.goto("/saved-simulations");
+          await page.reload();
+          await page.getByText("Create a life session").press("Enter");
+          await page.getByLabel(/Enable virtual investments/).check();
+          await page.getByLabel(/Automatic monthly SIPs/).check();
+          await page.getByLabel("Enable dynamic life events").check();
+          await page.getByLabel("Simulation start date").fill("2028-01-01");
+          await button("Create session").click();
+          await expect(overview).toContainText("life-session-v9");
+          await button("Prepare session").click();
+          await button("Start session").click();
+          await button("Review next month").click();
+          await expect(button("Advance Month")).toBeVisible();
+          if (await page.getByText(/This period will pause/).isVisible()) break;
+        }
+        await expect(page.getByText(/This period will pause/)).toBeVisible();
+        await go("Life portfolio");
+        await button("Review activation").press("Enter");
+        await confirmTrade(3);
+        await portfolio.getByLabel("Investment amount (₹)").fill("8000");
+        await button("Preview investment").press("Enter");
+        await confirmTrade(4);
+        await go("Marketplace");
+        await market
+          .locator("summary")
+          .filter({ hasText: "SIM-LOOM" })
+          .press("Enter");
+        await button("Buy SIM-LOOM").press("Enter");
+        await portfolio.getByLabel("Order entry").selectOption("quantity");
+        await portfolio.getByLabel("Investment quantity").fill("3");
+        await button("Preview investment").click();
+        await confirmTrade(5);
+        await portfolio.getByText("Monthly SIPs · SIM-GROVE").press("Enter");
+        await portfolio.getByLabel("Monthly SIP amount (₹)").fill("500");
+        await button("Review new SIP").click();
+        await confirmTrade(6, true);
+        await expect(button("Review due installment")).toHaveCount(0);
+        await button("Pause session").press("Enter");
+        await button("Resume session").press("Enter");
+        await expect(
+          page.getByText("Saved · running · Revision 8"),
+        ).toBeVisible();
+        let revision = 8;
+        async function closePeriod(last = false) {
+          await go("Controls");
+          await button("Review next month").click();
+          await expect(button("Advance Month")).toBeVisible();
+          const decision = await page
+            .getByText(/This period will pause/)
+            .isVisible();
+          await button("Advance Month").click();
+          await button("Confirm month").click();
+          revision++;
+          if (decision) {
+            await expect(button("Record the unpaid bill")).toBeVisible();
+            await button("Record the unpaid bill").press("Enter");
+            await button("Confirm decision").press("Enter");
+            revision++;
+          }
+          await expect(
+            page.getByText(
+              `Saved · ${last ? "completed" : "running"} · Revision ${revision}`,
+            ),
+          ).toBeVisible();
+          await go("Life portfolio");
+          await expect(portfolio).toContainText("Processed at close");
+        }
+        await closePeriod();
+        expect(revision).toBe(10);
+        await portfolio
+          .locator("summary")
+          .filter({ hasText: "SIM-GROVE", hasNotText: "Monthly SIPs" })
+          .first()
+          .press("Enter");
+        await expect(
+          portfolio.getByRole("heading", { name: "Remaining FIFO lots" }),
+        ).toBeVisible();
+        await portfolio.getByText("Portfolio value history").press("Enter");
+        await portfolio
+          .getByLabel("Chart series")
+          .selectOption("holding_value");
+        await expect(portfolio.getByRole("img")).toBeVisible();
+        await portfolio.getByLabel("Sort holdings").selectOption("value");
+        await portfolio.getByLabel("Find holdings").fill("Loomfin");
+        await portfolio.getByLabel("Search receipts").fill("executed");
+        await audit(page);
+        await button("Redeem SIM-LOOM").click();
+        await portfolio.getByLabel("Investment quantity").fill("1");
+        await button("Preview investment").click();
+        await confirmTrade(++revision);
+        await portfolio
+          .getByRole("combobox", { name: "Investment action" })
+          .selectOption("withdraw");
+        await portfolio.getByLabel("Investment amount (₹)").fill("500");
+        await button("Preview investment").click();
+        await confirmTrade(++revision);
+        await closePeriod();
+        await closePeriod(true);
+        await page.reload();
+        await page
+          .locator(".hub-row")
+          .filter({ hasText: `completed · Revision ${revision}` })
+          .first()
+          .getByRole("button", { name: "Open session" })
+          .click();
+        await expect(final).toBeVisible();
+        await go("Life portfolio");
+        await expect(portfolio).toContainText("Processed at close");
+        await portfolio.getByText("Monthly SIPs · SIM-GROVE").press("Enter");
+        await expect(portfolio).toContainText("3 executed");
+        await expect(button("Preview investment")).toHaveCount(0);
+        await audit(page);
+
         await page.goto("/dashboard");
         await page.goBack();
         await expect(page.getByText("Financial life sessions")).toBeVisible();

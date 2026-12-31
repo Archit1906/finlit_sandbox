@@ -1,5 +1,9 @@
 # Integrated investment architecture
 
+## Phase 6 closeout
+
+[Final findings and measurements](PHASE_6_FINAL_AUDIT.md). History remains authoritative. The monthly transaction verifies its newly appended investment suffix before persisting the checkpoint.
+
 ## Phases 6.7 and 6.8
 
 [Automatic close](MONTHLY_INVESTMENT_INTEGRATION_SPECIFICATION.md) extends v8 by opt-in versioning only. [Dashboard](INVESTMENT_DASHBOARD_SPECIFICATION.md) includes both manual and automatic books.

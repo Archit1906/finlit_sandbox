@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 6 closeout
+
+The [final audit](PHASE_6_FINAL_AUDIT.md) records coverage and exclusions. All v9 monthly due dates use the approved UUID tie-breaker. There is no new fee, funding, health or valuation rule in 6.9.
+
 ## Phase 6.7
 
 [Approved monthly integration](MONTHLY_INVESTMENT_INTEGRATION_SPECIFICATION.md) applies to v9 only. Keep manual processing on v8.

@@ -4,7 +4,15 @@ A financial education platform for simulated Indian household finances and paper
 
 ## Market data and portfolio status
 
-Apply Alembic through 0012_execution before starting the updated application. Sign in, save a financial profile and open **Saved Simulations → Create a life session**. Check **Enable virtual investments · v8**, create, prepare and start the session. Open **Life portfolio**, review and confirm activation, then fund from the virtual bank. Reopen the portfolio after confirmation for receipts, orders, monthly fund plans and history. Review each due installment manually in a running session. Older sessions keep their original engines.
+Back up the database and run `backend\.venv\Scripts\alembic -c backend/alembic.ini upgrade head` through 0013_automatic from the project root. Launch with start.bat.
+
+1. Sign in and save a financial profile. Open **Saved Simulations → Create a life session**.
+2. Check **Enable virtual investments**. Check **Automatic monthly SIPs · v9** for automatic processing or leave it unchecked for manual v8. Older sessions retain their original rules.
+3. Prepare and start the session. Open **Life portfolio**, confirm activation and fund from the virtual bank.
+4. Open **Marketplace** to compare fictional instruments or **Life portfolio** to place orders, set up SIM-GROVE monthly plans and review holdings, analytics and the journal.
+5. Advance one period at a time. Resolve required events before automatic contributions can post. v9 uses the due-date NAV and records acquisitions at close. v8 requires individual confirmation before completion. Only investment cash is used. Skipped or failed dates are never automatically retried.
+
+See [monthly processing](docs/MONTHLY_INVESTMENT_INTEGRATION_SPECIFICATION.md), [dashboard](docs/INVESTMENT_DASHBOARD_SPECIFICATION.md) and [Phase 6 audit](docs/PHASE_6_FINAL_AUDIT.md).
 
 **Marketplace → View synthetic data** shows fictional references. Eligible trades and marks use only published observations. No brokerage credentials are needed. See [execution](docs/INVESTMENT_EXECUTION_SPECIFICATION.md), [SIPs](docs/SIP_ENGINE_SPECIFICATION.md) and [valuation](docs/PORTFOLIO_VALUATION_SPECIFICATION.md).
 

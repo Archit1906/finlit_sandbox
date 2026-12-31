@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.9 verification
+
+[Performance and controls](PHASE_6_FINAL_AUDIT.md) cover the v9 automatic stage. Full verification still precedes mutation under the existing locks. Verify the new investment suffix after appending instead of fetching the verified prefix twice. No background workers, mutable schedules or cross-request private caches.
+
 ## Phase 6.8
 
 [Investment dashboard and portfolio response](INVESTMENT_DASHBOARD_SPECIFICATION.md) use server-side read projections with local interaction state.

@@ -262,7 +262,7 @@ class Timeline:
             if context and "automatic" in header["versions"]:
                 if len(entries) > household:
                     verify(self.db, header["book_id"], state)
-                    journal_store.verify(self.db, header, context, len(state.entries), False)
+                    journal_store.verify_appended(self.db, header, context, entries[household:])
                 context.check(engine.financial(state))
             for entry in plan[0].entries:
                 journal = engine.fingerprint([journal, entry.model_dump(mode="json")])
