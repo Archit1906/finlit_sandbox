@@ -53,7 +53,7 @@ def summary(plan,s):
     return result
 
 
-def prepare(context,s,cmd,today,trade):
+def prepare(context,s,cmd,today,trade,automatic=False):
     op = cmd.operation
     if (cmd.amount is not None)!=(op in ("sip_create","sip_modify")):
         raise ValueError("Check mandate amount.")
@@ -79,10 +79,12 @@ def prepare(context,s,cmd,today,trade):
     due = next_date(plan)
     paused = plan["status"]=="paused"
     if op=="sip_process":
-        if paused or s["state"]!="running" or not due or due>today or str(cmd.occurrence)!=occurrence(plan,due):
+        if (paused and not automatic) or s["state"]!="running" or not due or due>today or str(cmd.occurrence)!=occurrence(plan,due):
             raise ValueError("Only the next due installment in a running session can be processed.")
         outcome=dict(due=due.isoformat(),occurrence=str(cmd.occurrence),requested=plan["amount"])
-        if ASSETS[FUND].methods!="SIP and lump sum":
+        if paused:
+            outcome.update(outcome="skipped",reason="Paused")
+        elif ASSETS[FUND].methods!="SIP and lump sum":
             outcome.update(outcome="failed",reason="Inactive or ineligible instrument.")
         elif context.state.amount("INR","investment_cash")<Decimal(plan["amount"]):
             outcome.update(outcome="skipped",reason="Insufficient investment cash.")

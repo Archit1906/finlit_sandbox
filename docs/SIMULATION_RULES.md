@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 6.7
+
+[Approved monthly integration](MONTHLY_INVESTMENT_INTEGRATION_SPECIFICATION.md) applies to v9 only. Keep manual processing on v8.
+
 ## Phase 6.6 valuation
 
 Use [verified checkpoint marks](PORTFOLIO_VALUATION_SPECIFICATION.md) for active v8 accounts. An incomplete mark cannot produce a complete account total or life net worth. Market appreciation never funds purchases. No health weights change.

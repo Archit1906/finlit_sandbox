@@ -11,7 +11,7 @@ from app.schemas.simulations import Advance, Financial, Complete, Create, Fork, 
 from app.services import profiles
 from app.services.access import Credentials, authorized, require_owned
 from app.services.ledger import Ledger, conflict, replay, verify, fingerprint
-from app.engines import execution
+from app.engines import execution, installments
 from app.repositories import investments as journal_store, ledger as ledger_store
 from app.schemas.execution import Confirm, SipConfirm
 
@@ -45,7 +45,7 @@ class Timeline:
 
     def header(self, simulation):
         row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
-        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.SAVINGS, engine.VERSIONS, engine.EVENTS, engine.INVEST, engine.INVEST_EVENTS):
+        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.SAVINGS, engine.VERSIONS, engine.EVENTS, engine.INVEST, engine.INVEST_EVENTS, engine.AUTO, engine.AUTO_EVENTS):
             conflict("This simulation requires another engine or input version.")
         return row
 
@@ -110,6 +110,7 @@ class Timeline:
                 elif isinstance(cmd, (Advance, Resolve)):
                     plan = (events.resume(header,previous,cmd) if isinstance(cmd,Resolve)
                             else engine.calculate(header, previous, cmd.revision, cmd.ledger_cursor))
+                    installments.finish(context, previous, plan)
                     actual = state.entries[cmd.ledger_cursor:cursor]
                     if [entry.command for entry in actual] != plan[0].entries:
                         conflict("Payment history differs from frozen assumptions.")
@@ -170,7 +171,8 @@ class Timeline:
         simulation = uuid4()
         repo.create(self.db, dict(id=simulation, user_id=self.user, owner_digest=self.owner,
                     book_id=book, profile_id=command.profile_id, profile_version=command.profile_version,
-                    start_date=command.start_date, versions={"create_invest":engine.INVEST,
+                    start_date=command.start_date, versions={"create_invest_auto":engine.AUTO,
+                    "create_invest_auto_events":engine.AUTO_EVENTS,"create_invest":engine.INVEST,
                     "create_invest_events":engine.INVEST_EVENTS,"create_events":engine.EVENTS}.get(command.action,engine.VERSIONS), seed=token_hex(16),
                     parent_id=None, fork_checkpoint=None, original_decision=None, original_choice=None,
                     alternative=None))
@@ -248,7 +250,20 @@ class Timeline:
         try:
             plan = (events.resume(header,previous["snapshot"],command) if isinstance(command,Resolve)
                     else engine.calculate(header, previous["snapshot"], command.revision, command.ledger_cursor))
-            self.ledger.append_month(header["book_id"], header["purpose"], state, plan[0].entries)
+            entries = plan[0].entries
+            household = len(entries)
+            context = getattr(state, "investment", None)
+            installments.finish(context, previous["snapshot"], plan)
+            self.ledger.append_month(header["book_id"], header["purpose"], state, entries[:household])
+            for posting in entries[household:]:
+                entry = state.post(posting)
+                ledger_store.append(self.db, header["book_id"], self.user, state, entry, fingerprint(posting))
+                journal_store.append(self.db, context.state.receipts[posting.key])
+            if context and "automatic" in header["versions"]:
+                if len(entries) > household:
+                    verify(self.db, header["book_id"], state)
+                    journal_store.verify(self.db, header, context, len(state.entries), False)
+                context.check(engine.financial(state))
             for entry in plan[0].entries:
                 journal = engine.fingerprint([journal, entry.model_dump(mode="json")])
             snapshot = engine.close_month(previous["snapshot"], command, engine.financial(state), plan)
@@ -263,7 +278,7 @@ class Timeline:
         prior = repo.prior(self.db, self.user, command.key)
         if prior:
             require_owned(prior["owner_digest"] == self.owner)
-            target = {"create": None, "create_events": None, "create_invest":None, "create_invest_events":None, "fork": prior["parent_id"]}.get(prior["command"]["action"], prior["id"])
+            target = {"create": None, "create_events": None, "create_invest":None, "create_invest_events":None, "create_invest_auto":None, "create_invest_auto_events":None, "fork": prior["parent_id"]}.get(prior["command"]["action"], prior["id"])
             if target != simulation or prior["command"] != command.model_dump(mode="json"):
                 conflict("Simulation command key already used.")
             if isinstance(command, (Advance, Resolve)):

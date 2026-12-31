@@ -1,5 +1,9 @@
 # PostgreSQL schema
 
+## Phase 6.7 · 0013_automatic
+
+Extend investment_rule_set to allow reference-v1 on life-session-v9 too. Retain immutable checkpoint JSON and existing journal ownership. No conversion. Restore a verified backup separately for recovery.
+
 ## Phase 6.5–6.6 persistence
 
 No further migration after 0012_execution. Retain a verified backup before upgrading. The downgrade refuses to drop execution history. Recover into a separate database and verify journal, checkpoint and account evidence before switching. After v8 activity, use a compatible application build. The [combined audit](PHASE_6_6_IMPLEMENTATION_REPORT.md) records isolated upgrade and restore checks.

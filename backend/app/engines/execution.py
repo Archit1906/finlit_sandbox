@@ -1,4 +1,4 @@
-"""Only v8 timeline services may issue these postings."""
+"""Only compatible timeline services may issue these postings."""
 from copy import deepcopy
 from datetime import date, datetime, time
 from decimal import Decimal as D, ROUND_DOWN, localcontext
@@ -79,7 +79,9 @@ class Context:
         self.history = []
         self.mandates = {}
 
-    def order(self, s, cmd):
+    def order(self, s, cmd, *, automatic=False):
+        if cmd.operation == "sip_process" and automatic != ("automatic" in self.header["versions"]):
+            raise ValueError("The session owns installment processing.")
         if (s["state"] not in ("running","paused") or s.get("pending")
                 or cmd.revision!=s["revision"] or cmd.ledger_cursor!=s["ledger_cursor"]):
             raise ValueError("Session changed or investment actions are blocked.")
@@ -102,7 +104,7 @@ class Context:
         self.state.balances["INR","available"] = balance(s,"available")
         if cmd.action=="sip":
             from app.engines import sip
-            terms.update(sip.prepare(self,s,cmd,day,trade))
+            terms.update(sip.prepare(self,s,cmd,day,trade,automatic))
         elif op in ("fund","withdraw","activate"):
             if cmd.instrument or cmd.quantity or (cmd.amount is None)!=(op=="activate"):
                 raise ValueError("Check cash amount.")

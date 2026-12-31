@@ -175,7 +175,7 @@ def history(header, rows, model):
 def page(header, rows, journal, before=None, limit=12):
     version = header["versions"]["engine"]
     model = ((EventCheckpoint if "draws" in header["versions"] else DebtMonthCheckpoint)
-             if version=="life-session-v8" else MODELS.get(version))
+             if version in ("life-session-v8","life-session-v9") else MODELS.get(version))
     if not model or header["parent_id"]:
         return dict(latest=None, items=[], reason="This engine or branch lacks a complete monthly evidence series.")
     with localcontext() as ctx:

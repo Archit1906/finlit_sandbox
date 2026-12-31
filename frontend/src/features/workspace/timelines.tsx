@@ -115,6 +115,7 @@ type Change =
 export function Timelines() {
   const [profiles, setProfiles] = useState<Directory | null>();
   const [profileId, setProfileId] = useState("");
+  const [automatic, setAutomatic] = useState(false);
   const [invest, setInvest] = useState(false);
   const [selected, setSelected] = useState<string>();
   const [events, setEvents] = useState(false);
@@ -221,13 +222,18 @@ export function Timelines() {
       let body: Change;
       if (opening && profile) {
         body = {
-          action: invest
-            ? events
-              ? "create_invest_events"
-              : "create_invest"
-            : events
-              ? "create_events"
-              : action,
+          action:
+            invest && automatic
+              ? events
+                ? "create_invest_auto_events"
+                : "create_invest_auto"
+              : invest
+                ? events
+                  ? "create_invest_events"
+                  : "create_invest"
+                : events
+                  ? "create_events"
+                  : action,
           profile_id: profile.id,
           profile_version: profile.version,
           start_date: date,
@@ -360,8 +366,18 @@ export function Timelines() {
                     checked={invest}
                     onChange={(e) => setInvest(e.target.checked)}
                   />
-                  Enable virtual investments · v8
+                  Enable virtual investments · {automatic ? "v9" : "v8"}
                 </label>
+                {invest && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={automatic}
+                      onChange={(e) => setAutomatic(e.target.checked)}
+                    />
+                    Automatic monthly SIPs · v9
+                  </label>
+                )}
                 <Button disabled={!date} onClick={() => save("create")}>
                   Create session
                 </Button>

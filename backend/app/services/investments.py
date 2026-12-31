@@ -68,6 +68,10 @@ def preview(request,response,simulation,order):
 def integrated(context, common, before, limit, snapshot):
     state = context.state
     page = [row for row in reversed(context.history) if before is None or row["revision"]<before]
+    # Keep siblings from a single close together under the exclusive revision cursor.
+    if len(page)>limit:
+        while limit<len(page) and page[limit]["revision"]==page[limit-1]["revision"]:
+            limit+=1
     return Portfolio(**common, account=state.account if context.active else None,
                      status="active" if context.active else "uninitialized",
                      execution=snapshot["state"] in ("running","paused"),

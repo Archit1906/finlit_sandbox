@@ -29,6 +29,12 @@ def compatible(base):
 
 
 INVEST, INVEST_EVENTS = compatible(VERSIONS), compatible(EVENTS)
+def automatic(base):
+    return dict(base, engine="life-session-v9", snapshot="checkpoint-v9",
+                automatic="automatic-v1", mandate="sip-monthly-v1")
+
+
+AUTO, AUTO_EVENTS = automatic(INVEST), automatic(INVEST_EVENTS)
 TRANSITIONS = {
     ("created", "prepare"): "ready",
     ("ready", "start"): "running",
@@ -66,7 +72,7 @@ def resolve(previous, decision_id, choice):
 
 
 def calculate(header, previous, revision, cursor):
-    if header["versions"] not in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS) or previous["versions"] != header["versions"]:
+    if header["versions"] not in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS, AUTO, AUTO_EVENTS) or previous["versions"] != header["versions"]:
         raise ValueError("Create a new monthly session")
     model = BudgetCheckpoint if "budget" in previous else MonthlyCheckpoint
     if "funds" in previous:
@@ -130,7 +136,7 @@ def close_month(previous, command, money, plan):
 
 def project(header, command, money, previous=None, origin=None):
     if previous is None:
-        if command.action in ("create","create_events","create_invest","create_invest_events") and not header["parent_id"]:
+        if command.action in ("create","create_events","create_invest","create_invest_events","create_invest_auto","create_invest_auto_events") and not header["parent_id"]:
             if (command.start_date, command.profile_id, command.profile_version) != (
                     header["start_date"], header["profile_id"], header["profile_version"]):
                 raise ValueError("Mismatched profile inputs")
@@ -144,7 +150,7 @@ def project(header, command, money, previous=None, origin=None):
                     if header["versions"] != SAVINGS:
                         data["debt"] = debt.initial(header["setup"])
                         debt.summarize(data["debt"])
-                        if header["versions"] in (EVENTS, INVEST_EVENTS):
+                        if header["versions"] in (EVENTS, INVEST_EVENTS, AUTO_EVENTS):
                             data.update(pending=None,recovery=[],reduced_period=None)
                 data.update(schedule=[], income_type="other", cumulative_income="0.00", month=None, arrears=[],
                             assumptions={k: header["setup"][k] for k in ("income", "essential", "discretionary", "debt")})
@@ -163,7 +169,7 @@ def project(header, command, money, previous=None, origin=None):
         if previous.get("pending"):
             raise ValueError("Resolve the event first")
         target = TRANSITIONS.get((previous["state"], command.action))
-        if (command.action == "configure" and header["versions"] in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS)
+        if (command.action == "configure" and header["versions"] in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS, AUTO, AUTO_EVENTS)
                 and previous["state"] in ("created", "ready")):
             target = previous["state"]
         if command.action == "budget" and "budget" in previous and previous["state"] in (
@@ -193,7 +199,7 @@ def project(header, command, money, previous=None, origin=None):
             raise ValueError("Decision required")
     if header["versions"] == LEGACY:
         return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
-    if header["versions"] not in (CALENDAR, CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS):
+    if header["versions"] not in (CALENDAR, CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS, AUTO, AUTO_EVENTS):
         raise ValueError("Unsupported version")
     # Lifecycle commands never move time.
     expected = clock.calendar_at(header["start_date"], header["setup"]["duration_days"], data["period"])

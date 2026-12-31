@@ -24,12 +24,14 @@ export function Mandates({
   today,
   enabled,
   running,
+  automatic,
 }: {
   actions: Actions;
   items: Mandate[];
   today: string;
   enabled: boolean;
   running: boolean;
+  automatic: boolean;
 }) {
   const [result, setResult] = useState<{ order: Order; quote: Quote }>();
   const [busy, setBusy] = useState(false);
@@ -57,10 +59,12 @@ export function Mandates({
     <details className="bill">
       <summary>Monthly SIPs · SIM-GROVE</summary>
       <p>
-        Manual processing only. Review each due contribution while running,
-        before completing the simulation. Uses investment cash and the published
-        NAV at midnight on the due date. Insufficient cash skips that
-        installment. No retries or automatic bank transfers.
+        {automatic
+          ? "Automatic at period close after decisions and savings. Orders use already funded investment cash even when household bills remain unpaid. Acquisitions are recorded at close."
+          : "Manual processing only. Review each due contribution while running, before completing the simulation."}{" "}
+        Uses investment cash and the published NAV at midnight on the due date.
+        Insufficient cash skips that installment. No retries or automatic bank
+        transfers.
       </p>
       {busy && <p role="status">Checking mandate…</p>}
       {error && <p role="alert">{error}</p>}
@@ -102,7 +106,7 @@ export function Mandates({
               )}
               {enabled && p.upcoming.length > 0 && (
                 <>
-                  {p.status === "due" && (
+                  {!automatic && p.status === "due" && (
                     <Button
                       disabled={!running}
                       onClick={() =>

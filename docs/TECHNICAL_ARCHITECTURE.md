@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.7
+
+[Monthly child operations and API](MONTHLY_INVESTMENT_INTEGRATION_SPECIFICATION.md) share the existing transaction, lock and replay path.
+
 ## Phase 6.6 valuation reads
 
 [Performance API contract](PORTFOLIO_VALUATION_SPECIFICATION.md) uses a replay callback under authorized timeline verification. The current portfolio includes FIFO detail. Historical pages materialize marks while the corresponding ledger state is in scope. Overview uses the same publication checks. No materialized valuation table or additional migration.

@@ -1,4 +1,4 @@
-"""No initialization path. Only the test harness inserts dormant accounts."""
+"""Server-owned activation and journal evidence."""
 from sqlalchemy import text
 
 from app.schemas.investments import Entry
@@ -29,8 +29,8 @@ def history(db, account, book):
 def activate(db, header, account):
     db.execute(text("""
         INSERT INTO investment_accounts(id,simulation_id,user_id,owner_digest,book_id,engine,rules,catalogue,basis_policy)
-        VALUES (:account,:id,:user_id,:owner_digest,:book_id,'life-session-v8','reference-v1','catalogue-v1','fifo-v1')
-    """), dict(header,account=account))
+        VALUES (:account,:id,:user_id,:owner_digest,:book_id,:engine,'reference-v1','catalogue-v1','fifo-v1')
+    """), dict(header,account=account,engine=header["versions"]["engine"]))
 
 
 def append(db, e):
@@ -43,8 +43,8 @@ def append(db, e):
 def verify(db, header, context, cursor, partial):
     account = db.scalar(text("""
         SELECT id FROM investment_accounts WHERE simulation_id=:id AND user_id=:user_id
-        AND book_id=:book_id AND owner_digest=:owner_digest AND rules='reference-v1'
-    """),header)
+        AND book_id=:book_id AND owner_digest=:owner_digest AND rules='reference-v1' AND engine=:engine
+    """),dict(header,engine=header["versions"]["engine"]))
     if not context.active and partial:
         return
     if account != (context.state.account if context.active else None):

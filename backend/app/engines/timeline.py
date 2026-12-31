@@ -147,6 +147,12 @@ def entries(header, rows, journal):
                       if activity else moves[0]["label"])
             add("savings" if action=="move" else "debt", label, detail, effects,
                 comparison=comparison(previous, s, False), decision_id=cmd["key"], status="resolved")
+        if monthly and statement.get("installments"):
+            effects = [t for t in effects if t["kind"] != "investment"]
+            for item in statement["installments"]:
+                add("session", "Automatic SIP · " + item["outcome"],
+                    f"Due {item['due']} · Booked {item['date']} · ₹{item['executed']}",
+                    [by_key[key] for key in item["ledger"]])
         if monthly and not decision:
             # Enrich existing entries without shifting stable sequence numbers.
             carried = {line["posting"]: line for line in statement["expenses"]

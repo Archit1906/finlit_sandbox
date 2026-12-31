@@ -140,6 +140,7 @@ export function Portfolio({
               today={data.session_date}
               enabled={data.execution}
               running={data.running}
+              automatic={data.engine === "life-session-v9"}
             />
           )}
           {data.positions.length ? (

@@ -15,7 +15,7 @@ Choice = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
 
 
 class Create(Input):
-    action: Literal["create","create_events","create_invest","create_invest_events"]
+    action: Literal["create","create_events","create_invest","create_invest_events","create_invest_auto","create_invest_auto_events"]
     key: UUID
     profile_id: UUID
     profile_version: int = Field(strict=True, ge=1, le=2147483647)
@@ -472,6 +472,7 @@ class DebtView(Input):
 
 
 class DebtStatement(SavingsStatement):
+    installments: list[dict] | None = Field(None, exclude_if=lambda x: x is None)
     debt: DebtView
     financing: Money
     principal_paid: Money
