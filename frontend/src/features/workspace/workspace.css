@@ -289,3 +289,33 @@
   max-width: 100%;
   accent-color: var(--information);
 }
+
+.investment-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 12px;
+  border-block: 1px solid var(--border);
+}
+#life-portfolio :is(section, details, h4) {
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
+}
+.position-scroll table {
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  min-width: 58rem;
+}
+.position-scroll :is(td, th) {
+  vertical-align: top;
+  text-align: left;
+  min-width: 7rem;
+}
+.position-scroll caption {
+  text-align: left;
+  padding-block: 12px;
+}
+#life-portfolio .instrument-filter .control {
+  min-width: 0;
+  max-width: 100%;
+}

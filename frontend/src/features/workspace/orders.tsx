@@ -1,3 +1,4 @@
+import type { Selection } from "./investment-desk";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -36,6 +37,11 @@ export type Terms = {
     status: string;
     id: string;
   };
+  boundary?: string;
+  lot?: string;
+  ledger?: string[];
+  occurrence?: string;
+  requested?: string;
   outcome?: string;
   due?: string;
   reason?: string;
@@ -80,7 +86,9 @@ export function Evidence({ item: t }: { item: Terms }) {
       )}
       {t.due && (
         <p>
-          {t.due} · {t.outcome} {t.reason}
+          Due {t.due} · {t.outcome} {t.reason}{" "}
+          {t.requested && ` · Requested ${formatINR(t.requested)}`}{" "}
+          {t.boundary && ` · Processed at close ${t.boundary}`}
         </p>
       )}
       {t.skipped?.map((x) => (
@@ -105,6 +113,16 @@ export function Evidence({ item: t }: { item: Terms }) {
           {formatINR(t.realized)}
         </p>
       )}
+      {t.occurrence && (
+        <details>
+          <summary>Installment evidence</summary>
+          <p>Occurrence {t.occurrence}</p>
+          {t.lot && <p>FIFO lot {t.lot}</p>}
+          {t.ledger?.map((id) => (
+            <p key={id}>Posting {id}</p>
+          ))}
+        </details>
+      )}
       {t.request && (
         <small>
           Recorded · Revision {t.revision} · {t.request}
@@ -121,12 +139,12 @@ export function Orders({
 }: {
   active: boolean;
   actions: Actions;
-  initial?: string;
+  initial?: Selection;
 }) {
   const [operation, setOp] = useState(
-    active ? (initial ? "buy" : "fund") : "activate",
+    active ? (initial?.side ?? "fund") : "activate",
   );
-  const [instrument, choose] = useState(initial ?? "edu-001");
+  const [instrument, choose] = useState(initial?.id ?? "edu-001");
   const [mode, setMode] = useState("amount");
   const [result, setResult] = useState<{ order: Order; quote: Quote }>();
   const [error, setError] = useState("");
@@ -160,7 +178,12 @@ export function Orders({
     }
   }
   return (
-    <section aria-label="Virtual investment actions">
+    <section
+      id="investment-orders"
+      tabIndex={-1}
+      aria-label="Virtual investment actions"
+    >
+      <h4>Transfers and orders</h4>
       <p>
         Only virtual funds. Published synthetic references, zero fees and
         immediate settlement. This simplified model does not simulate actual

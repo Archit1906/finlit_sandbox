@@ -1,5 +1,9 @@
 # Technical architecture
 
+## Phase 6.8
+
+[Investment dashboard and portfolio response](INVESTMENT_DASHBOARD_SPECIFICATION.md) use server-side read projections with local interaction state.
+
 ## Phase 6.7
 
 [Monthly child operations and API](MONTHLY_INVESTMENT_INTEGRATION_SPECIFICATION.md) share the existing transaction, lock and replay path.

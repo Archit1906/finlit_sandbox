@@ -117,7 +117,8 @@ export function Timelines() {
   const [profileId, setProfileId] = useState("");
   const [automatic, setAutomatic] = useState(false);
   const [invest, setInvest] = useState(false);
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] =
+    useState<import("./investment-desk").Selection>();
   const [events, setEvents] = useState(false);
   const [date, setDate] = useState("");
   const [page, setPage] = useState<Page>();
@@ -440,6 +441,16 @@ export function Timelines() {
               )}
               <Portfolio
                 initial={selected}
+                select={(id, side) => {
+                  setSelected((prev) => ({
+                    id,
+                    side,
+                    serial: (prev?.serial ?? 0) + 1,
+                  }));
+                  requestAnimationFrame(() =>
+                    document.getElementById("investment-orders")?.focus(),
+                  );
+                }}
                 actions={{
                   revision: detail.revision,
                   cursor: detail.checkpoint.ledger_cursor,
@@ -457,15 +468,25 @@ export function Timelines() {
               />
               <Marketplace
                 pick={
-                  detail.overview.engine === "life-session-v8" &&
-                  ["running", "paused"].includes(detail.state)
-                    ? (id: string) => {
-                        setSelected(id);
+                  ["life-session-v8", "life-session-v9"].includes(
+                    detail.overview.engine,
+                  ) && ["running", "paused"].includes(detail.state)
+                    ? (id: string, side: "buy" | "redeem") => {
+                        setSelected((prev) => ({
+                          id,
+                          side,
+                          serial: (prev?.serial ?? 0) + 1,
+                        }));
                         const panel = document.getElementById("life-portfolio");
                         if (panel instanceof HTMLDetailsElement) {
                           panel.open = true;
                           panel.focus();
                           panel.scrollIntoView();
+                          requestAnimationFrame(() =>
+                            document
+                              .getElementById("investment-orders")
+                              ?.focus(),
+                          );
                         }
                       }
                     : undefined

@@ -1,5 +1,9 @@
 # Integrated investment architecture
 
+## Phases 6.7 and 6.8
+
+[Automatic close](MONTHLY_INVESTMENT_INTEGRATION_SPECIFICATION.md) extends v8 by opt-in versioning only. [Dashboard](INVESTMENT_DASHBOARD_SPECIFICATION.md) includes both manual and automatic books.
+
 ## Phase 6.6 marks
 
 [Valuation and future return interfaces](PORTFOLIO_VALUATION_SPECIFICATION.md) reconcile the activated account by checkpoint. Verified holdings, claims and free and reserved cash feed life net worth once. Practice accounts remain excluded.

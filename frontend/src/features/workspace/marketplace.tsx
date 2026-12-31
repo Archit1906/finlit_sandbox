@@ -75,7 +75,9 @@ function Terms({ item: i }: { item: Instrument }) {
   );
 }
 
-type Props = AnalysisProps & { pick?: (id: string) => void };
+type Props = AnalysisProps & {
+  pick?: (id: string, side: "buy" | "redeem") => void;
+};
 function Browse(props: Props) {
   const [category, setCategory] = useState("");
   const [phrase, setPhrase] = useState("");
@@ -95,10 +97,10 @@ function Browse(props: Props) {
   return (
     <>
       <p>
-        Fictional instruments · Synthetic catalogue · INR. Explore terms only.
-        Synthetic references are fictional, not forecasts. Deposits and bonds
-        are browse-only. Risk labels describe each asset class’s main exposure
-        and are not ratings.
+        Fictional instruments · Synthetic catalogue · INR. Orders require an
+        active compatible life account. Synthetic references are fictional, not
+        forecasts. Deposits and bonds are browse-only. Risk labels describe each
+        asset class’s main exposure and are not ratings.
       </p>
       <form
         className="instrument-filter"
@@ -185,7 +187,10 @@ function Browse(props: Props) {
                     · {i.category}
                   </summary>
                   <p>
-                    {i.subcategory} · {i.status}
+                    {i.subcategory} ·{" "}
+                    {["edu-004", "edu-005"].includes(i.id) || !props.pick
+                      ? "Browse only"
+                      : "Reference trading · account required"}
                   </p>
                   <p>{i.description}</p>
                   <Terms item={i} />
@@ -193,9 +198,17 @@ function Browse(props: Props) {
                     ["edu-001", "edu-002", "edu-003", "edu-006"].includes(
                       i.id,
                     ) && (
-                      <Button onClick={() => props.pick?.(i.id)}>
-                        Open in life portfolio
-                      </Button>
+                      <div className="instrument-filter">
+                        <Button onClick={() => props.pick?.(i.id, "buy")}>
+                          Buy {i.symbol}
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          onClick={() => props.pick?.(i.id, "redeem")}
+                        >
+                          Redeem {i.symbol}
+                        </Button>
+                      </div>
                     )}
                   <Observations {...props} instrument={i.id} />
                 </details>

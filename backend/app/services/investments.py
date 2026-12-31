@@ -65,6 +65,27 @@ def preview(request,response,simulation,order):
             raise HTTPException(409,str(exc) if type(exc) is ValueError else "Check amount and precision.") from exc
 
 
+def schedules(context, snapshot):
+    plans = {k: sip.summary(p, snapshot) for k,p in context.mandates.items()}
+    for p in plans.values():
+        p.update(executed=0, failed=0, skipped=0, contributed="0.00", covered=None)
+    for receipt in context.history:
+        if "plan" not in receipt:
+            continue
+        p = plans[receipt["plan"]["id"]]
+        p["skipped"] += len(receipt.get("skipped", []))
+        if "outcome" in receipt:
+            p[receipt["outcome"]] += 1
+            p["contributed"] = valuation.amount(Decimal(p["contributed"])+Decimal(receipt.get("amount","0")))
+    available = context.state.amount("INR","investment_cash")
+    for p in sorted((p for p in plans.values() if p["status"] in ("due","upcoming")),
+                    key=lambda p:(p["next_due"], p["id"])):
+        p["covered"] = available >= Decimal(p["amount"])
+        if p["covered"]:
+            available -= Decimal(p["amount"])
+    return list(plans.values())
+
+
 def integrated(context, common, before, limit, snapshot):
     state = context.state
     page = [row for row in reversed(context.history) if before is None or row["revision"]<before]
@@ -80,7 +101,7 @@ def integrated(context, common, before, limit, snapshot):
                      pending=valuation.amount(state.amount("INR","settlement_claim")) if context.active else None,
                      valuation=valuation.project(context,snapshot) if context.active else None,
                      session_date=snapshot["current_date"],running=snapshot["state"]=="running",
-                     mandates=[sip.summary(p,snapshot) for p in context.mandates.values()],
+                     mandates=schedules(context,snapshot),
                      positions=state.positions(),transactions=[],receipts=page[:limit],more=len(page)>limit)
 
 

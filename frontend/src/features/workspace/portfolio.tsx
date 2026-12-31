@@ -1,6 +1,7 @@
+import { Holdings, Journal, type Selection } from "./investment-desk";
 import { Performance, type Mark } from "./performance";
 import { Mandates, type Mandate } from "./mandates";
-import { Orders, Evidence, type Terms, type Actions } from "./orders";
+import { Orders, type Terms, type Actions } from "./orders";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/financial-display";
@@ -42,8 +43,13 @@ export function Portfolio({
   load,
   revision,
   initial,
+  select,
   actions,
-}: AnalysisProps & { initial?: string; actions: Actions }) {
+}: AnalysisProps & {
+  initial?: Selection;
+  select: (id: string, side: Selection["side"]) => void;
+  actions: Actions;
+}) {
   const [data, setData] = useState<PortfolioData>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -106,6 +112,54 @@ export function Portfolio({
             {!data.valuation && "Valuation unavailable."} Independent stock
             practice is separate.
           </p>
+          {data.valuation && (
+            <>
+              <nav
+                className="investment-links"
+                aria-label="Investment workspace"
+              >
+                <Button variant="secondary" onClick={browse}>
+                  Marketplace
+                </Button>
+                {Object.entries({
+                  "investment-holdings": "Holdings",
+                  "investment-sips": "SIP plans",
+                  "investment-results": "Analytics",
+                  "investment-history": "Journal",
+                  ...(data.execution ? { "investment-orders": "Orders" } : {}),
+                }).map(([id, title]) => (
+                  <Button
+                    key={id}
+                    variant="secondary"
+                    onClick={() => {
+                      const el = document.getElementById(id);
+                      if (el instanceof HTMLDetailsElement) el.open = true;
+                      (el?.querySelector("summary") &&
+                      el instanceof HTMLDetailsElement
+                        ? el.querySelector("summary")
+                        : el
+                      )?.focus();
+                      el?.scrollIntoView({ block: "start" });
+                    }}
+                  >
+                    {title}
+                  </Button>
+                ))}
+              </nav>
+              <h4>Investment overview</h4>
+              <p>
+                {data.engine === "life-session-v9" ? "Automatic" : "Manual"}{" "}
+                SIPs · {data.mandates.filter((x) => x.covered !== null).length}{" "}
+                active · Next dates{" "}
+                {data.mandates
+                  .filter((x) => x.covered !== null)
+                  .map((x) => x.next_due)
+                  .sort()
+                  .slice(0, 3)
+                  .join(", ") || "None"}
+              </p>
+            </>
+          )}
           <dl className="clock-facts">
             {Object.entries({
               "Investment cash": data.investment_cash,
@@ -127,7 +181,7 @@ export function Portfolio({
           )}
           {data.execution && (
             <Orders
-              key={initial}
+              key={initial?.serial}
               active={data.status === "active"}
               initial={initial}
               actions={actions}
@@ -143,53 +197,20 @@ export function Portfolio({
               automatic={data.engine === "life-session-v9"}
             />
           )}
-          {data.positions.length ? (
-            <section
-              className="position-scroll"
-              aria-label="Portfolio holdings"
-            >
-              <table>
-                <caption>Recorded positions</caption>
-                <thead>
-                  <tr>
-                    {[
-                      "Instrument",
-                      "Asset class",
-                      "Quantity",
-                      "Available",
-                      "Reserved",
-                      "Acquisition cost",
-                    ].map((label) => (
-                      <th key={label} scope="col">
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.positions.map((p) => (
-                    <tr key={p.instrument}>
-                      <th scope="row">{p.instrument}</th>
-                      <td>{p.category}</td>
-                      <td>{p.quantity}</td>
-                      <td>{p.available}</td>
-                      <td>{p.reserved}</td>
-                      <td>{formatINR(p.basis)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
+          {data.valuation ? (
+            <Holdings
+              mark={data.valuation}
+              positions={data.positions}
+              select={data.execution ? select : undefined}
+            />
           ) : (
             <p>No integrated holdings recorded.</p>
           )}
           <Button onClick={browse} variant="secondary">
             Explore marketplace
           </Button>
-          <h4>Investment transactions</h4>
-          {data.receipts.map((r) => (
-            <Evidence item={r} key={r.request} />
-          ))}
+
+          {!!data.receipts.length && <Journal receipts={data.receipts} />}
           {!data.receipts.length && !data.transactions.length && (
             <p>No investment transactions recorded.</p>
           )}

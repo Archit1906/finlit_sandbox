@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 6.8
+
+[Investment dashboard](PHASE_6_8_IMPLEMENTATION_REPORT.md) integrates holdings, execution, plans, history and valuation without changing roadmap scope.
+
 ## Phase 6.7
 
 [Automatic SIP integration](PHASE_6_7_IMPLEMENTATION_REPORT.md) extends 4.4 for new v9 sessions. Feature status awaits final audit.

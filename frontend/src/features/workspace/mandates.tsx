@@ -15,6 +15,12 @@ export type Mandate = {
   status: string;
   occurrence: string;
   upcoming: string[];
+  next_due: string | null;
+  covered: boolean | null;
+  executed: number;
+  skipped: number;
+  failed: number;
+  contributed: string;
   reason?: string;
 };
 
@@ -56,7 +62,7 @@ export function Mandates({
     }
   }
   return (
-    <details className="bill">
+    <details id="investment-sips" className="bill">
       <summary>Monthly SIPs · SIM-GROVE</summary>
       <p>
         {automatic
@@ -91,6 +97,7 @@ export function Mandates({
         </>
       ) : (
         <fieldset disabled={busy}>
+          {!items.length && <p>No monthly plans yet.</p>}
           {items.map((p, n) => (
             <div key={p.id} className="bill">
               <h4>
@@ -100,6 +107,17 @@ export function Mandates({
                 From {p.start} {p.end && `through ${p.end}`} · {p.count}{" "}
                 scheduled dates processed {p.maximum && `of ${p.maximum}`}
               </p>
+              <p>
+                {p.executed} executed · {p.skipped} skipped · {p.failed} failed
+                · Invested {formatINR(p.contributed)}
+              </p>
+              {p.covered !== null && (
+                <p>
+                  Next due {p.next_due} · {p.covered ? "Covered" : "Shortfall"}{" "}
+                  using current cash for one upcoming date per active plan, in
+                  date and ID order. Actual execution may differ.
+                </p>
+              )}
               {p.reason && <p>{p.reason}</p>}
               {p.upcoming.length > 0 && (
                 <p>Scheduled dates · {p.upcoming.join(", ")}</p>

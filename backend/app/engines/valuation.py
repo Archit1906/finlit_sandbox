@@ -6,7 +6,7 @@ from decimal import Decimal as D, ROUND_HALF_EVEN, localcontext
 from app.engines import market_data as md
 from app.engines.ledger import CENT
 from app.engines.monthly import balance
-from app.schemas.investments import Mark
+from app.schemas.investments import ASSETS, Mark
 
 
 def cutoff(s):
@@ -45,12 +45,13 @@ def household(s, values):
         if units:
             value,_=mark(key,units,cutoff(s))
             if value is None:
-                values["Net worth"]=values["Investment holdings"]=None
+                values["Net worth"]=values["Investment holdings"]=values["Investment account value"]=None
                 return
             holdings+=value
     values["Investment holdings"]=holdings
     values["Pending settlement"]=claims
-    values["Net worth"]+=extra+claims+holdings
+    values["Investment account value"]=extra+claims+holdings
+    values["Net worth"]+=values["Investment account value"]
 
 
 def project(context,s,details=True):
@@ -81,7 +82,8 @@ def _project(context,s,details):
             subtotal+=value
             classes[pos.category]+=value
         change=None if value is None else value-basis
-        positions.append(dict(instrument=key,category=pos.category,quantity=pos.quantity,basis=pos.basis,
+        positions.append(dict(name=ASSETS[key].name, symbol=ASSETS[key].symbol,
+                              average=amount(basis/D(pos.quantity)) if D(pos.quantity) else None, instrument=key,category=pos.category,quantity=pos.quantity,basis=pos.basis,
                               market_value=amount(value),unrealized=amount(change),
                               unrealized_percent=percent(change,basis),
                               observation=point,
@@ -101,7 +103,8 @@ def _project(context,s,details):
     if net is not None and net!=realized+unrealized+flows["income"]-flows["fee"]:
         raise ValueError("Portfolio returns do not reconcile")
     exposures={**classes,"Unallocated cash":cash,"Reserved cash":reserved,"Pending settlement":claims}
-    return Mark(revision=s["revision"],cursor=s["ledger_cursor"],cutoff=when,missing=missing,
+    return Mark(holding_value=None if missing else amount(subtotal-cash-reserved-claims),
+                net_contributions=amount(flows["fund"]-flows["withdraw"]),revision=s["revision"],cursor=s["ledger_cursor"],cutoff=when,missing=missing,
                 subtotal=amount(subtotal),value=amount(total),basis=amount(cost),
                 realized=amount(realized),unrealized=amount(unrealized),net=amount(net),
                 deposits=amount(flows["fund"]),withdrawals=amount(flows["withdraw"]),

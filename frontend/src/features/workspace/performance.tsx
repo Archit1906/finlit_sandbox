@@ -5,6 +5,9 @@ import type { AnalysisProps } from "./activity";
 import { names } from "./orders";
 
 type Holding = {
+  name: string;
+  symbol: string;
+  average: string | null;
   instrument: string;
   category: string;
   quantity: string;
@@ -17,6 +20,9 @@ type Holding = {
   lots: { id: string; date: string; quantity: string; basis: string }[];
 };
 export type Mark = {
+  dataset: string;
+  holding_value: string | null;
+  net_contributions: string;
   cutoff: string;
   revision: number;
   missing: string[];
@@ -45,6 +51,8 @@ function Flow({ m }: { m: Mark }) {
     <dl className="clock-facts">
       {Object.entries({
         "Account value": m.value,
+        "Holdings market value": m.holding_value,
+        "Net contributions": m.net_contributions,
         "Net investment result": m.net,
         "Remaining basis": m.basis,
         "Unrealized P&L": m.unrealized,
@@ -82,8 +90,17 @@ function HistoryView({ load, revision }: AnalysisProps) {
       setBusy(false);
     }
   }
-  const items = page?.items ?? [];
-  const values = items.map((m) => Number(m.value));
+  const [from, setFrom] = useState("");
+  const [until, setUntil] = useState("");
+  const [metric, choose] = useState<
+    "value" | "holding_value" | "basis" | "net"
+  >("value");
+  const items = (page?.items ?? []).filter(
+    (m) =>
+      (!from || m.cutoff.slice(0, 10) >= from) &&
+      (!until || m.cutoff.slice(0, 10) <= until),
+  );
+  const values = items.map((m) => Number(m[metric]));
   const low = Math.min(...values),
     high = Math.max(...values);
   return (
@@ -99,11 +116,58 @@ function HistoryView({ load, revision }: AnalysisProps) {
           Could not verify history. Retry or reopen this session.
         </p>
       )}
-      {items.length > 1 && items.every((m) => m.value !== null) && (
+      {page && (
+        <>
+          <p>
+            Filter loaded checkpoints by simulated date. Each step is a
+            revision, including changes on the same day.
+          </p>
+          <div className="instrument-filter">
+            <label className="field">
+              From date
+              <input
+                className="control"
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              Through date
+              <input
+                className="control"
+                type="date"
+                value={until}
+                onChange={(e) => setUntil(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              Chart series
+              <select
+                className="control"
+                value={metric}
+                onChange={(e) => choose(e.target.value as typeof metric)}
+              >
+                <option value="value">Account value</option>
+                <option value="holding_value">Holdings market value</option>
+                <option value="basis">Remaining cost</option>
+                <option value="net">Net result</option>
+              </select>
+            </label>
+          </div>
+          {from && until && from > until ? (
+            <p role="alert">Choose an end date on or after the start.</p>
+          ) : !items.length ? (
+            <p>No matching checkpoints loaded.</p>
+          ) : null}
+        </>
+      )}
+      {items.length > 1 && items.every((m) => m[metric] !== null) && (
         <figure className="market-trend">
           <figcaption>
-            Account value by checkpoint · {cash(items[0].value)} to{" "}
-            {cash(items[items.length - 1].value)}. Includes transfers.
+            {metric.replace("_", " ")} by checkpoint · {cash(items[0][metric])}{" "}
+            to {cash(items[items.length - 1][metric])}. Account value includes
+            transfers.
           </figcaption>
           <svg
             viewBox="0 0 300 80"
@@ -129,7 +193,18 @@ function HistoryView({ load, revision }: AnalysisProps) {
           <summary>
             Revision {m.revision} · {m.cutoff.slice(0, 10)} · {cash(m.value)}
           </summary>
+          {m.missing.length > 0 && (
+            <p>
+              Incomplete · {m.missing.join(", ")} · Supported subtotal{" "}
+              {cash(m.subtotal)}
+            </p>
+          )}
           <Flow m={m} />
+          {m.holdings.map((h) => (
+            <p key={h.instrument}>
+              {h.symbol} · {cash(h.market_value)} · {pct(h.allocation)}
+            </p>
+          ))}
           {m.allocation.map((a) => (
             <p key={a.label}>
               {a.label} · {cash(a.value)} · {pct(a.percent)}
@@ -152,7 +227,9 @@ export function Performance({
 }: AnalysisProps & { mark: Mark }) {
   return (
     <section aria-label="Portfolio valuation">
-      <h4>Synthetic valuation · {m.cutoff.slice(0, 10)} midnight IST</h4>
+      <h4>
+        {m.dataset} · Synthetic valuation · {m.cutoff.slice(0, 10)} midnight IST
+      </h4>
       {m.missing.length > 0 && (
         <p role="status">
           Incomplete coverage · {m.missing.map((k) => names[k]).join(", ")}{" "}
@@ -164,7 +241,9 @@ export function Performance({
         Net result is account value plus withdrawals less deposits. Holding
         percentages measure unrealized change on remaining cost.
       </p>
-      <h4>Allocation by asset class</h4>
+      <h4 id="investment-results" tabIndex={-1}>
+        Allocation by asset class
+      </h4>
       {m.allocation.map((a) => (
         <div key={a.label} className="allocation-row">
           <span>

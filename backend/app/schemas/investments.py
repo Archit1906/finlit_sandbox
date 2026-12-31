@@ -69,6 +69,9 @@ class OpenLot(BaseModel):
 
 
 class HoldingMark(BaseModel):
+    name: str
+    symbol: str
+    average: str | None
     instrument: str
     category: str
     quantity: str
@@ -82,6 +85,8 @@ class HoldingMark(BaseModel):
 
 
 class Mark(BaseModel):
+    holding_value: str | None
+    net_contributions: str
     revision: int
     cursor: int
     cutoff: datetime

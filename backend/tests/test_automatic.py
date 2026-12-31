@@ -50,6 +50,10 @@ def test_automatic(app):
     fresh=browser(app)
     fresh.cookies.update(c.cookies)
     history=book(fresh,path)
+    assert history["mandates"][0]["executed"]==4
+    assert history["mandates"][0]["contributed"]==history["valuation"]["basis"]
+    assert history["valuation"]["net_contributions"]=="2000.00"
+    assert history["valuation"]["holding_value"]==history["valuation"]["holdings"][0]["market_value"]
     assert len(history["valuation"]["holdings"][0]["lots"])==4
     assert Decimal(history["investment_cash"])==2000-sum(Decimal(r["amount"]) for r in rows)
     assert read(fresh,path+"/overview") and read(fresh,path+"/timeline")
