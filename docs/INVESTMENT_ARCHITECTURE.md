@@ -1,5 +1,9 @@
 # Integrated investment architecture
 
+## Phase 6.4 activation
+
+[Execution v1](INVESTMENT_EXECUTION_SPECIFICATION.md) supersedes fixture-only limits solely for newly opted-in v8 accounts.
+
 ## Phase 6.3 implementation
 
 [Approved FIFO and fixture contracts](INVESTMENT_ACCOUNTING_SPECIFICATION.md) implement the accounting foundation. The service validates account ownership and ledger references. The test projection is separate from live posting rights. The earlier design below describes future integration where it goes beyond this boundary.

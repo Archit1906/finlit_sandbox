@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import Field, TypeAdapter, field_validator
 
+from app.schemas.execution import Confirm
 from app.schemas.ledger import Cursor, Line, Money
 from app.schemas.planning import Allocation, Amount, Input
 from app.schemas.profiles import Difficulty
@@ -14,7 +15,7 @@ Choice = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
 
 
 class Create(Input):
-    action: Literal["create","create_events"]
+    action: Literal["create","create_events","create_invest","create_invest_events"]
     key: UUID
     profile_id: UUID
     profile_version: int = Field(strict=True, ge=1, le=2147483647)
@@ -211,7 +212,7 @@ class Resolve(Command):
 
 
 DebtCommand = Loan | Card | Purchase | Repayment | CloseCard
-parse = TypeAdapter(Annotated[Resolve | DebtCommand | Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
+parse = TypeAdapter(Annotated[Confirm | Resolve | DebtCommand | Move | ReservePlan | GoalPlan | BudgetCommand | Configure | Advance | Create | Control | Require | Complete | Choose | Fork, Field(discriminator="action")])
 
 
 class Receipt(Input):

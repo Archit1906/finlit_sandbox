@@ -1,3 +1,4 @@
+import { Orders, Evidence, type Terms, type Actions } from "./orders";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/financial-display";
@@ -5,7 +6,9 @@ import type { AnalysisProps } from "./activity";
 
 type PortfolioData = {
   engine: string;
-  status: "unsupported" | "uninitialized" | "fixture";
+  status: "unsupported" | "uninitialized" | "fixture" | "active";
+  execution: boolean;
+  receipts: Terms[];
   investment_cash: string | null;
   reserved_cash: string | null;
   pending: string | null;
@@ -29,7 +32,12 @@ type PortfolioData = {
   more: boolean;
 };
 
-export function Portfolio({ load, revision }: AnalysisProps) {
+export function Portfolio({
+  load,
+  revision,
+  initial,
+  actions,
+}: AnalysisProps & { initial?: string; actions: Actions }) {
   const [data, setData] = useState<PortfolioData>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -37,12 +45,14 @@ export function Portfolio({ load, revision }: AnalysisProps) {
     setBusy(true);
     setError("");
     try {
-      const cursor = data?.transactions.at(-1)?.cursor;
+      const cursor =
+        data?.receipts.at(-1)?.revision ?? data?.transactions.at(-1)?.cursor;
       const result = await load<PortfolioData>(
         `/portfolio?revision=${revision}${cursor ? `&before=${cursor}` : ""}`,
       );
       setData({
         ...result,
+        receipts: [...(data?.receipts ?? []), ...result.receipts],
         transactions: [...(data?.transactions ?? []), ...result.transactions],
       });
     } catch {
@@ -81,11 +91,13 @@ export function Portfolio({ load, revision }: AnalysisProps) {
               ? "Investment accounts are unavailable for this engine."
               : data.status === "fixture"
                 ? "Isolated accounting fixture"
-                : "Account not initialized"}
+                : data.status === "active"
+                  ? "Active virtual account"
+                  : "Account not initialized"}
           </p>
           <p>
-            Investment execution is disabled. Valuation unavailable. Independent
-            stock practice is separate.
+            {!data.execution && "Investment execution is disabled."} Valuation
+            unavailable. Independent stock practice is separate.
           </p>
           <dl className="clock-facts">
             {Object.entries({
@@ -99,6 +111,14 @@ export function Portfolio({ load, revision }: AnalysisProps) {
               </div>
             ))}
           </dl>
+          {data.execution && (
+            <Orders
+              key={initial}
+              active={data.status === "active"}
+              initial={initial}
+              actions={actions}
+            />
+          )}
           {data.positions.length ? (
             <section
               className="position-scroll"
@@ -143,7 +163,10 @@ export function Portfolio({ load, revision }: AnalysisProps) {
             Explore marketplace
           </Button>
           <h4>Investment transactions</h4>
-          {!data.transactions.length && (
+          {data.receipts.map((r) => (
+            <Evidence item={r} key={r.request} />
+          ))}
+          {!data.receipts.length && !data.transactions.length && (
             <p>No investment transactions recorded.</p>
           )}
           {data.transactions.map((t) => (

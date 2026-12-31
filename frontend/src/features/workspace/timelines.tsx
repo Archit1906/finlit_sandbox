@@ -1,4 +1,5 @@
 import { get, post } from "@/lib/api";
+import type { Order, Quote } from "./orders";
 import { Portfolio } from "./portfolio";
 import { Marketplace } from "./marketplace";
 import { Navigation, Summary, JournalView, type Overview } from "./overview";
@@ -102,6 +103,7 @@ function SessionClock({ detail }: { detail: Detail }) {
 }
 
 type Change =
+  | (Order & { proof: string; confirmed: true })
   | (MonthlyChange & { revision: number })
   | { action: string; revision: number; choice?: string; decision_id?: string }
   | {
@@ -113,6 +115,8 @@ type Change =
 export function Timelines() {
   const [profiles, setProfiles] = useState<Directory | null>();
   const [profileId, setProfileId] = useState("");
+  const [invest, setInvest] = useState(false);
+  const [selected, setSelected] = useState<string>();
   const [events, setEvents] = useState(false);
   const [date, setDate] = useState("");
   const [page, setPage] = useState<Page>();
@@ -179,19 +183,26 @@ export function Timelines() {
       setBusy(false);
     }
   }
-  function monthly(change: MonthlyChange) {
+  function monthly(
+    change: MonthlyChange | (Order & { proof: string; confirmed: true }),
+  ) {
     return run(async () => {
       if (!detail) return;
       const path = `/${detail.id}`;
       let message = "";
       try {
-        await call(path, { ...change, revision: detail.revision });
+        if (change.action === "invest") {
+          await post(base + path, change, { session: profiles?.session_id });
+          message =
+            "Investment instruction recorded. Open Life portfolio for the receipt.";
+        } else await call(path, { ...change, revision: detail.revision });
       } catch (e) {
         message =
           (e instanceof Error ? e.message : "Could not confirm the command.") +
           " Latest checkpoint reloaded. Check before trying again.";
       }
       const latest = await call<Detail>(`${path}/overview`);
+      setSelected(undefined);
       setDetail(latest);
       setPage(
         (old) =>
@@ -210,7 +221,13 @@ export function Timelines() {
       let body: Change;
       if (opening && profile) {
         body = {
-          action: events ? "create_events" : action,
+          action: invest
+            ? events
+              ? "create_invest_events"
+              : "create_invest"
+            : events
+              ? "create_events"
+              : action,
           profile_id: profile.id,
           profile_version: profile.version,
           start_date: date,
@@ -243,6 +260,7 @@ export function Timelines() {
               items: old.items.map((row) => (row.id === next.id ? next : row)),
             },
         );
+      setSelected(undefined);
       setDetail(next);
       key.current = null;
     });
@@ -336,6 +354,14 @@ export function Timelines() {
                   />
                   Enable dynamic life events
                 </label>
+                <label className="hub-check">
+                  <input
+                    type="checkbox"
+                    checked={invest}
+                    onChange={(e) => setInvest(e.target.checked)}
+                  />
+                  Enable virtual investments · v8
+                </label>
                 <Button disabled={!date} onClick={() => save("create")}>
                   Create session
                 </Button>
@@ -397,11 +423,37 @@ export function Timelines() {
                 </div>
               )}
               <Portfolio
+                initial={selected}
+                actions={{
+                  revision: detail.revision,
+                  cursor: detail.checkpoint.ledger_cursor,
+                  preview: (body: Order) =>
+                    post<Quote>(
+                      `${base}/${detail.id}/investment-preview`,
+                      body,
+                      { session: profiles?.session_id },
+                    ),
+                  commit: monthly,
+                }}
                 key={`portfolio:${detail.id}:${detail.revision}`}
                 revision={detail.revision}
                 load={(suffix) => call(`/${detail.id}${suffix}`)}
               />
               <Marketplace
+                pick={
+                  detail.overview.engine === "life-session-v8" &&
+                  ["running", "paused"].includes(detail.state)
+                    ? (id: string) => {
+                        setSelected(id);
+                        const panel = document.getElementById("life-portfolio");
+                        if (panel instanceof HTMLDetailsElement) {
+                          panel.open = true;
+                          panel.focus();
+                          panel.scrollIntoView();
+                        }
+                      }
+                    : undefined
+                }
                 key={`market:${detail.id}:${detail.revision}`}
                 revision={detail.revision}
                 load={(suffix) => call(`/${detail.id}${suffix}`)}
@@ -444,6 +496,7 @@ export function Timelines() {
                   run(async () => {
                     setDetail(undefined);
                     key.current = null;
+                    setSelected(undefined);
                     setDetail(await call<Detail>(`/${row.id}/overview`));
                   })
                 }

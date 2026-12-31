@@ -21,6 +21,14 @@ VERSIONS = dict(CALENDAR, engine="life-session-v6", rules="servicing-v1", snapsh
                 debt="debt-v1", posting="liabilities-v1", utilization="75", repeated="2")
 EVENTS = dict(VERSIONS, engine="life-session-v7", rules="recovery-v1", snapshot="checkpoint-v7",
               catalog="events-v1", draws="pcg64-word-v1")
+def compatible(base):
+    return dict(base,engine="life-session-v8",snapshot="checkpoint-v8",ledger="ledger-life-v2",
+                dataset="fictional-inr-v1",generator="cycle-v1",calendar="fictional-ist-v1",
+                catalogue="catalogue-v1",investment="reference-v1",pricing="published-v1",
+                settlement="immediate-v1",fees="zero-v1",basis="fifo-v1",units="edu-v1")
+
+
+INVEST, INVEST_EVENTS = compatible(VERSIONS), compatible(EVENTS)
 TRANSITIONS = {
     ("created", "prepare"): "ready",
     ("ready", "start"): "running",
@@ -58,7 +66,7 @@ def resolve(previous, decision_id, choice):
 
 
 def calculate(header, previous, revision, cursor):
-    if header["versions"] not in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS) or previous["versions"] != header["versions"]:
+    if header["versions"] not in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS) or previous["versions"] != header["versions"]:
         raise ValueError("Create a new monthly session")
     model = BudgetCheckpoint if "budget" in previous else MonthlyCheckpoint
     if "funds" in previous:
@@ -122,7 +130,7 @@ def close_month(previous, command, money, plan):
 
 def project(header, command, money, previous=None, origin=None):
     if previous is None:
-        if command.action in ("create","create_events") and not header["parent_id"]:
+        if command.action in ("create","create_events","create_invest","create_invest_events") and not header["parent_id"]:
             if (command.start_date, command.profile_id, command.profile_version) != (
                     header["start_date"], header["profile_id"], header["profile_version"]):
                 raise ValueError("Mismatched profile inputs")
@@ -136,7 +144,7 @@ def project(header, command, money, previous=None, origin=None):
                     if header["versions"] != SAVINGS:
                         data["debt"] = debt.initial(header["setup"])
                         debt.summarize(data["debt"])
-                        if header["versions"] == EVENTS:
+                        if header["versions"] in (EVENTS, INVEST_EVENTS):
                             data.update(pending=None,recovery=[],reduced_period=None)
                 data.update(schedule=[], income_type="other", cumulative_income="0.00", month=None, arrears=[],
                             assumptions={k: header["setup"][k] for k in ("income", "essential", "discretionary", "debt")})
@@ -155,7 +163,7 @@ def project(header, command, money, previous=None, origin=None):
         if previous.get("pending"):
             raise ValueError("Resolve the event first")
         target = TRANSITIONS.get((previous["state"], command.action))
-        if (command.action == "configure" and header["versions"] in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS)
+        if (command.action == "configure" and header["versions"] in (CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS)
                 and previous["state"] in ("created", "ready")):
             target = previous["state"]
         if command.action == "budget" and "budget" in previous and previous["state"] in (
@@ -185,7 +193,7 @@ def project(header, command, money, previous=None, origin=None):
             raise ValueError("Decision required")
     if header["versions"] == LEGACY:
         return Checkpoint.model_validate({**data, **money}).model_dump(mode="json")
-    if header["versions"] not in (CALENDAR, CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS):
+    if header["versions"] not in (CALENDAR, CASHFLOW, BUDGET, SAVINGS, VERSIONS, EVENTS, INVEST, INVEST_EVENTS):
         raise ValueError("Unsupported version")
     # Lifecycle commands never move time.
     expected = clock.calendar_at(header["start_date"], header["setup"]["duration_days"], data["period"])

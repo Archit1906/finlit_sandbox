@@ -75,7 +75,8 @@ function Terms({ item: i }: { item: Instrument }) {
   );
 }
 
-function Browse(props: AnalysisProps) {
+type Props = AnalysisProps & { pick?: (id: string) => void };
+function Browse(props: Props) {
   const [category, setCategory] = useState("");
   const [phrase, setPhrase] = useState("");
   const [offset, setOffset] = useState(0);
@@ -95,9 +96,9 @@ function Browse(props: AnalysisProps) {
     <>
       <p>
         Fictional instruments · Synthetic catalogue · INR. Explore terms only.
-        Synthetic references are fictional, not forecasts. Trading is disabled.
-        Risk labels describe each asset class’s main exposure and are not
-        ratings.
+        Synthetic references are fictional, not forecasts. Deposits and bonds
+        are browse-only. Risk labels describe each asset class’s main exposure
+        and are not ratings.
       </p>
       <form
         className="instrument-filter"
@@ -188,6 +189,14 @@ function Browse(props: AnalysisProps) {
                   </p>
                   <p>{i.description}</p>
                   <Terms item={i} />
+                  {props.pick &&
+                    ["edu-001", "edu-002", "edu-003", "edu-006"].includes(
+                      i.id,
+                    ) && (
+                      <Button onClick={() => props.pick?.(i.id)}>
+                        Open in life portfolio
+                      </Button>
+                    )}
                   <Observations {...props} instrument={i.id} />
                 </details>
                 <label>
@@ -225,7 +234,7 @@ function Browse(props: AnalysisProps) {
   );
 }
 
-export function Marketplace(props: AnalysisProps) {
+export function Marketplace(props: Props) {
   const [open, setOpen] = useState(false);
   return (
     <details

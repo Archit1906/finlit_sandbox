@@ -7,12 +7,12 @@ from app.engines.ledger import VERSION, places
 from app.engines.quotes import VERSION as INPUT_VERSION
 
 
-def create(db, owner, spec):
+def create(db, owner, spec, investment=False):
     return db.scalar(text("""
         INSERT INTO ledger_books(id,owner_digest,purpose,currency,version,input_version,parent_id,fork_revision)
         VALUES (:id,:owner,:purpose,'INR',:version,:inputs,:parent_id,:fork_revision)
         ON CONFLICT (id) DO NOTHING RETURNING id
-    """), dict(spec.model_dump(), owner=owner, version=VERSION, inputs=INPUT_VERSION))
+    """), dict(spec.model_dump(), owner=owner, version="ledger-life-v2" if investment else VERSION, inputs="fictional-inr-v1" if investment else INPUT_VERSION))
 
 
 def lock(db, owner, book):
@@ -66,7 +66,7 @@ def append(db, book, actor, state, entry, fingerprint):
         INSERT INTO ledger_receipts(book_id,request_id,revision,fingerprint)
         VALUES (:book,:key,:revision,:fingerprint)
     """), args)
-    rows = [dict(book=book, revision=len(state.entries), unit=u, account=a, places=places(u),
+    rows = [dict(book=book, revision=len(state.entries), unit=u, account=a, places=getattr(state,"places",places)(u),
                  delta=v, balance=state.balances[u, a]) for (u, a), v in sorted(entry.legs.items())]
     db.execute(text("""
         INSERT INTO ledger_accounts(book_id,account,commodity,places)

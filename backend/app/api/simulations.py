@@ -13,6 +13,7 @@ from app.schemas.simulations import (
     MonthlyReceipt, Move, Movement, Page, Receipt, ReservePlan, SavingsStatement, Statement,
 )
 from app.schemas.investments import Portfolio
+from app.schemas.execution import Order, Confirm, Quote
 from app.services import simulations, investments
 
 
@@ -45,7 +46,7 @@ def detail(request: Request, response: Response, simulation: UUID,
 
 @router.post("/{simulation}")
 def update(request: Request, response: Response, simulation: UUID,
-           command: Resolve | DebtCommand | Control | Choose | Fork | Configure | BudgetCommand | GoalPlan | ReservePlan | Move | Advance) -> PendingReceipt | MonthlyReceipt | Receipt:
+           command: Confirm | Resolve | DebtCommand | Control | Choose | Fork | Configure | BudgetCommand | GoalPlan | ReservePlan | Move | Advance) -> PendingReceipt | MonthlyReceipt | Receipt:
     return simulations.mutate(request, response, command, simulation)
 
 
@@ -132,3 +133,8 @@ def portfolio(request: Request, response: Response, simulation: UUID,
               revision: int = Query(ge=0), before: int | None = Query(None, ge=1),
               limit: int = Query(20, ge=1, le=60)) -> Portfolio:
     return investments.portfolio(request, response, simulation, revision, before, limit)
+
+
+@router.post("/{simulation}/investment-preview")
+def investment_preview(request: Request,response: Response,simulation: UUID,command: Order) -> Quote:
+    return investments.preview(request,response,simulation,command)

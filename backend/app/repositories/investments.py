@@ -24,3 +24,32 @@ def history(db, account, book):
             if data[field] is not None:
                 data[field] = str(data[field])
         yield Entry(**data)
+
+
+def activate(db, header, account):
+    db.execute(text("""
+        INSERT INTO investment_accounts(id,simulation_id,user_id,owner_digest,book_id,engine,rules,catalogue,basis_policy)
+        VALUES (:account,:id,:user_id,:owner_digest,:book_id,'life-session-v8','reference-v1','catalogue-v1','fifo-v1')
+    """), dict(header,account=account))
+
+
+def append(db, e):
+    db.execute(text("""
+        INSERT INTO investment_entries(account_id,book_id,cursor,request_id,effective,kind,instrument,quantity,amount,related)
+        VALUES (:account_id,:book_id,:cursor,:request_id,:effective,:kind,:instrument,:quantity,:amount,:related)
+    """),e.model_dump())
+
+
+def verify(db, header, context, cursor, partial):
+    account = db.scalar(text("""
+        SELECT id FROM investment_accounts WHERE simulation_id=:id AND user_id=:user_id
+        AND book_id=:book_id AND owner_digest=:owner_digest AND rules='reference-v1'
+    """),header)
+    if not context.active and partial:
+        return
+    if account != (context.state.account if context.active else None):
+        raise ValueError("Investment activation mismatch")
+    if account:
+        events = [e for e in history(db,account,header["book_id"]) if not partial or e.cursor<=cursor]
+        if events != list(context.state.receipts.values()):
+            raise ValueError("Investment history mismatch")

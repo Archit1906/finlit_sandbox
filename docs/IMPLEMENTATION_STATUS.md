@@ -2,6 +2,10 @@
 
 Phase 4.8 governs active scope. [90 retained features](#product-inventory) across 12 modules use their original identifiers. [24 retired features and dependency manifest](PHASE_4_8_MANIFEST.md) preserve prior statuses. Earlier phase records describe their original releases only.
 
+## Phase 6.4 reference trading
+
+[Verification](PHASE_6_4_IMPLEMENTATION_REPORT.md) moves 4.5 to In progress for opt-in v8 sessions. No advanced order model or contractual assets.
+
 ## Phase 6.3 portfolio foundations
 
 [Investment accounting](INVESTMENT_ACCOUNTING_SPECIFICATION.md) and [verification evidence](PHASE_6_3_IMPLEMENTATION_REPORT.md) cover 4.3. It remains In progress. v1–v7 have no investment execution, portfolio valuation or diversification score. 4.1 and 4.2 also remain In progress. See the [current test evidence](QUALITY_AUDIT.md).
@@ -331,7 +335,7 @@ The inventory remains at 95 planned and 19 deferred product features. Run the pr
 | 4.2 | Historical market data engine | P0 | In progress |
 | 4.3 | Investment portfolio management | P0 | In progress |
 | 4.4 | SIP investment engine | P0 | Planned |
-| 4.5 | Lump-sum investment | P0 | Planned |
+| 4.5 | Lump-sum investment | P0 | In progress |
 | 4.6 | Portfolio diversification analysis | P1 | Planned |
 | 4.7 | Market news and economic events | P1 | Planned |
 | 4.8 | Risk and return analytics | P1 | Planned |

@@ -1,5 +1,9 @@
 # Simulation rules for review
 
+## Phase 6.4 investing
+
+[Approved execution policy](INVESTMENT_EXECUTION_SPECIFICATION.md) pins the synthetic data, immediate settlement, zero fees, FIFO and confirmed cash restrictions for new v8 books.
+
 ## Phase 6.3 fixture accounting
 
 [Investment accounting](INVESTMENT_ACCOUNTING_SPECIFICATION.md) defines approved FIFO, paise residual handling and reserved-unit conservation. These rules run on controlled fixtures only. No change to live engine versions, medical or practice journals, integrated-health-v1 or portfolio valuation.

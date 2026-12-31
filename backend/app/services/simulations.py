@@ -10,7 +10,10 @@ from app.schemas.ledger import BookSpec
 from app.schemas.simulations import Advance, Financial, Complete, Create, Fork, Move, Require, Resolve, parse
 from app.services import profiles
 from app.services.access import Credentials, authorized, require_owned
-from app.services.ledger import Ledger, conflict, replay, verify
+from app.services.ledger import Ledger, conflict, replay, verify, fingerprint
+from app.engines import execution
+from app.repositories import investments as journal_store, ledger as ledger_store
+from app.schemas.execution import Confirm
 
 
 def summary(header, revision, state, current_date, updated_at):
@@ -42,7 +45,7 @@ class Timeline:
 
     def header(self, simulation):
         row = require_owned(repo.owned(self.db, self.user, self.owner, simulation))
-        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.SAVINGS, engine.VERSIONS, engine.EVENTS):
+        if row["versions"] not in (engine.LEGACY, engine.CALENDAR, engine.CASHFLOW, engine.BUDGET, engine.SAVINGS, engine.VERSIONS, engine.EVENTS, engine.INVEST, engine.INVEST_EVENTS):
             conflict("This simulation requires another engine or input version.")
         return row
 
@@ -72,6 +75,7 @@ class Timeline:
         rows = repo.history(self.db, header["id"], through)
         if not rows or (through is not None and rows[-1]["revision"] != through):
             conflict("Checkpoint unavailable.")
+        context = execution.Context(header) if "investment" in header["versions"] else None
         previous, digest, origin = None, None, None
         if header["parent_id"]:
             # The parent checkpoint is immutable. Bind this fork to its exact prior digest.
@@ -86,7 +90,14 @@ class Timeline:
                 cmd = parse.validate_python(row["command"])
                 cursor = row["snapshot"]["ledger_cursor"]
                 money, journal = evidence[cursor]
-                if isinstance(cmd, Financial):
+                if isinstance(cmd, Confirm):
+                    if not context:
+                        conflict("Investment engine unavailable.")
+                    postings = context.confirmed(previous,cmd)
+                    if [e.command for e in state.entries[cmd.ledger_cursor:cursor]] != postings:
+                        conflict("Investment journal mismatch.")
+                    snapshot = execution.close(previous,money)
+                elif isinstance(cmd, Financial):
                     plan = debt.manual(header, previous, cmd)
                     if [e.command for e in state.entries[cmd.ledger_cursor:cursor]] != plan[0]:
                         conflict("Debt history differs from journal.")
@@ -107,6 +118,8 @@ class Timeline:
                         history.append(statement(header, row))
                 else:
                     snapshot = engine.project(header, cmd, money, previous, origin)
+                if context:
+                    context.check(money)
                 if movements is not None:
                     movements.extend(snapshot.get("movements", []))
                 digest = engine.digest(header, digest, cmd, snapshot, journal)
@@ -114,6 +127,9 @@ class Timeline:
                         engine.fingerprint(snapshot) != engine.fingerprint(row["snapshot"]) or digest != row["digest"]):
                     conflict("Checkpoint does not match the journal and events.")
                 previous = snapshot
+            if context:
+                journal_store.verify(self.db,header,context,cursors[-1],through is not None)
+                state.investment = context
         except (ValueError, TypeError, LookupError, ArithmeticError) as exc:
             raise HTTPException(409, "Cannot reproduce checkpoint.") from exc
         if verified_rows is not None:
@@ -146,17 +162,21 @@ class Timeline:
             clock.calendar_at(command.start_date, profile["setup"]["duration_days"])
         except ValueError as exc:
             raise HTTPException(422, "Start date exceeds calendar range.") from exc
-        book = self.ledger.create_book(BookSpec(id=uuid4(), purpose="life"))
+        investment = command.action.startswith("create_invest")
+        book = self.ledger.create_book(BookSpec(id=uuid4(), purpose="life"), investment)
         self.ledger.open_profile(book, profile["setup"])
         simulation = uuid4()
         repo.create(self.db, dict(id=simulation, user_id=self.user, owner_digest=self.owner,
                     book_id=book, profile_id=command.profile_id, profile_version=command.profile_version,
-                    start_date=command.start_date, versions=engine.EVENTS if command.action=="create_events" else engine.VERSIONS, seed=token_hex(16),
+                    start_date=command.start_date, versions={"create_invest":engine.INVEST,
+                    "create_invest_events":engine.INVEST_EVENTS,"create_events":engine.EVENTS}.get(command.action,engine.VERSIONS), seed=token_hex(16),
                     parent_id=None, fork_checkpoint=None, original_decision=None, original_choice=None,
                     alternative=None))
         return self.save(self.header(simulation), command)
 
     def fork(self, parent, command):
+        if "investment" in parent["versions"]:
+            conflict("Investment forks unavailable.")
         if command.checkpoint >= command.revision:
             conflict("Select the checkpoint before a recorded choice.")
         origin = self.verified(parent, command.checkpoint)
@@ -175,6 +195,29 @@ class Timeline:
                     fork_checkpoint=command.checkpoint, original_decision=command.decision_id,
                     original_choice=original["choice"], alternative=command.alternative))
         return self.save(self.header(simulation), command, origin=origin)
+
+    def invest(self,header,previous,command,state,journal):
+        context = getattr(state,"investment",None)
+        if not context:
+            conflict("Create an investment-enabled session.")
+        try:
+            postings = context.confirmed(previous["snapshot"],command)
+            if command.operation=="activate":
+                journal_store.activate(self.db,header,context.state.account)
+            for posting in postings:
+                entry = state.post(posting)
+                ledger_store.append(self.db,header["book_id"],self.user,state,entry,fingerprint(posting))
+                journal_store.append(self.db,context.state.receipts[posting.key])
+                journal = engine.fingerprint([journal,posting.model_dump(mode="json")])
+            verify(self.db,header["book_id"],state)
+            money = engine.financial(state)
+            context.check(money)
+            journal_store.verify(self.db,header,context,len(state.entries),False)
+            snapshot = execution.close(previous["snapshot"],money)
+        except (ValueError,ArithmeticError) as exc:
+            raise HTTPException(409,"Investment could not be confirmed. Refresh and review again.") from exc
+        digest = engine.digest(header,previous["digest"],command,snapshot,journal)
+        return repo.append(self.db,header,command,snapshot,digest)
 
     def finance(self, header, previous, command, state, journal):
         try:
@@ -218,7 +261,7 @@ class Timeline:
         prior = repo.prior(self.db, self.user, command.key)
         if prior:
             require_owned(prior["owner_digest"] == self.owner)
-            target = {"create": None, "create_events": None, "fork": prior["parent_id"]}.get(prior["command"]["action"], prior["id"])
+            target = {"create": None, "create_events": None, "create_invest":None, "create_invest_events":None, "fork": prior["parent_id"]}.get(prior["command"]["action"], prior["id"])
             if target != simulation or prior["command"] != command.model_dump(mode="json"):
                 conflict("Simulation command key already used.")
             if isinstance(command, (Advance, Resolve)):
@@ -234,6 +277,8 @@ class Timeline:
             conflict("Session changed. Reload the latest checkpoint before retrying.")
         if previous["snapshot"].get("pending") and not isinstance(command, Resolve):
             conflict("Resolve the pending life event first.")
+        if isinstance(command, Confirm):
+            return self.invest(header,previous,command,**batch)
         if isinstance(command, Financial):
             return self.finance(header, previous, command, **batch)
         if isinstance(command, Move):

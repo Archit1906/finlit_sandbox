@@ -21,6 +21,8 @@ def portfolio(request, response, simulation, revision, before, limit):
         book = header["book_id"]
         common = dict(simulation=simulation, book=book, engine=header["versions"]["engine"],
                       revision=revision, cursor=latest["snapshot"]["ledger_cursor"])
+        if hasattr(ledger,"investment"):
+            return integrated(ledger.investment,common,before,limit,latest["snapshot"])
         account = store.owned(db, header) if request.app.state.settings.environment=="test" else None
         if account is None:
             return Portfolio(**common, account=None, status="unsupported", investment_cash=None,
@@ -44,3 +46,30 @@ def portfolio(request, response, simulation, revision, before, limit):
                          reserved_cash=f"{state.amount('INR','investment_reserved'):.2f}",
                          pending=f"{state.amount('INR','settlement_claim'):.2f}",
                          positions=state.positions(), transactions=page[:limit], more=len(page)>limit)
+
+
+def preview(request,response,simulation,order):
+    from fastapi import HTTPException
+    with authorized(request) as (db,actor):
+        timeline = Timeline(db,actor,Credentials(request,response))
+        header = timeline.header(simulation)
+        batch = {}
+        s = timeline.verified(header,batch=batch)["snapshot"]
+        context = getattr(batch["state"],"investment",None)
+        if not context:
+            conflict("Create an investment-enabled session.")
+        try:
+            return context.order(s,order)[0]
+        except (ValueError,ArithmeticError) as exc:
+            raise HTTPException(409,str(exc) if type(exc) is ValueError else "Check amount and precision.") from exc
+
+
+def integrated(context, common, before, limit, snapshot):
+    state = context.state
+    page = [row for row in reversed(context.history) if before is None or row["revision"]<before]
+    return Portfolio(**common, account=state.account if context.active else None,
+                     status="active" if context.active else "uninitialized",
+                     execution=snapshot["state"] in ("running","paused"),
+                     investment_cash=f"{state.amount('INR','investment_cash'):.2f}" if context.active else None,
+                     reserved_cash="0.00" if context.active else None,pending="0.00" if context.active else None,
+                     positions=state.positions(),transactions=[],receipts=page[:limit],more=len(page)>limit)

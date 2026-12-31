@@ -23,12 +23,16 @@ def replay(db, book, through=None, observe=None, on_entry=None):
     end = book["revision"] if through is None else through
     if not 0 <= end <= book["revision"]:
         conflict("Unavailable journal revision.")
-    state = ledger.State(book["purpose"])
+    from app.engines.execution import Book
+    from app.schemas.execution import Posting
+    integrated = book["version"]=="ledger-life-v2"
+    state = (Book if integrated else ledger.State)(book["purpose"])
     if observe:
         observe(state)
     for row in repo.history(db, book["id"], through=end):
         try:
-            cmd = parse.validate_python(row["command"])
+            cmd = (Posting.model_validate(row["command"]) if integrated and row["kind"]=="investment"
+                   else parse.validate_python(row["command"]))
             entry = state.post(cmd)
             recorded = {(u, a): Decimal(v) for u, a, v in row["legs"]}
         except (ValueError, ArithmeticError):
@@ -79,11 +83,13 @@ class Ledger:
     def lock(self, book_id, purpose):
         book = require_owned(repo.lock(self.db, self.owner(purpose), book_id))
         require_owned(book["purpose"] == purpose)
+        if purpose=="life" and book["version"]=="ledger-life-v2" and book["input_version"]=="fictional-inr-v1":
+            return book
         if book["version"] != ledger.VERSION or book["input_version"] != quotes.VERSION:
             conflict("Unsupported ledger or input version.")
         return book
 
-    def create_book(self, spec: BookSpec):
+    def create_book(self, spec: BookSpec, investment=False):
         owner = self.owner(spec.purpose)
         parent = None
         if spec.parent_id:
@@ -93,7 +99,7 @@ class Ledger:
                 conflict("Unsupported parent version.")
             if spec.fork_revision > parent["revision"]:
                 conflict("Parent revision unavailable.")
-        created = repo.create(self.db, owner, spec)
+        created = repo.create(self.db, owner, spec, investment)
         book = self.lock(spec.id, spec.purpose)
         if (book["parent_id"], book["fork_revision"]) != (spec.parent_id, spec.fork_revision):
             conflict("Book identifier already used.")

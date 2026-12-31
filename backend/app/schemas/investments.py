@@ -60,8 +60,9 @@ class Portfolio(BaseModel):
     revision: int
     cursor: int
     account: UUID | None
-    status: Literal["unsupported", "uninitialized", "fixture"]
-    execution: Literal[False] = False
+    status: Literal["unsupported", "uninitialized", "fixture","active"]
+    execution: bool = False
+    receipts: list[dict] = []
     valuation: None = None
     investment_cash: str | None
     reserved_cash: str | None
